@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { ChannelPage, Grid, ScreenPage } from '@/components/pages';
+import { DetailsPage, Grid, LaunchPage, ScreenPage } from '@/components/pages';
 import { Shell } from '@/components/Shell';
 import { site } from '@/config/site';
 import { channels, findChannel, localize } from '@/data/channels';
@@ -16,7 +16,6 @@ export const font = localFont({
     { path: '../fonts/m-plus-rounded-1c-latin-300-normal.woff2', weight: '300' },
     { path: '../fonts/m-plus-rounded-1c-latin-500-normal.woff2', weight: '500' },
     { path: '../fonts/m-plus-rounded-1c-latin-700-normal.woff2', weight: '700' },
-    { path: '../fonts/m-plus-rounded-1c-latin-800-normal.woff2', weight: '800' },
   ],
   variable: '--font-rounded',
   display: 'swap',
@@ -26,12 +25,15 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#eef1f3',
+  themeColor: '#fbfcfc',
 };
 
 export const allRoutes: Route[] = [
   { kind: 'home' },
-  ...channels.map(({ slug }): Route => ({ kind: 'channel', slug })),
+  ...channels.flatMap(({ slug }): Route[] => [
+    { kind: 'channel', slug },
+    { kind: 'details', slug },
+  ]),
   ...SCREENS.map((id): Route => ({ kind: 'screen', id })),
 ];
 
@@ -43,19 +45,25 @@ export interface PageProps {
 
 async function resolve({ params }: PageProps, lang: Lang): Promise<Route> {
   const route = parseSegments((await params).path ?? [], lang);
-  if (!route || (route.kind === 'channel' && !findChannel(route.slug))) notFound();
+  if (!route || ('slug' in route && !findChannel(route.slug))) notFound();
   return route;
 }
 
 export async function metadataFor(props: PageProps, lang: Lang): Promise<Metadata> {
   const route = await resolve(props, lang);
   const t = getDictionary(lang);
-  const channel = route.kind === 'channel' ? findChannel(route.slug) : undefined;
+  const channel = 'slug' in route ? findChannel(route.slug) : undefined;
   let title = t.meta.title;
   let description = t.meta.description;
   if (channel) {
-    title = `${localize(channel.title, lang)} | ${site.studio}`;
-    description = `${channel.subtitle[lang]}. ${channel.description[lang]}`.slice(0, 300);
+    const name = localize(channel.title, lang);
+    if (route.kind === 'details') {
+      title = `${name} ${t.details} | ${site.studio}`;
+      description = channel.description[lang].slice(0, 300);
+    } else {
+      title = `${name} | ${site.studio}`;
+      description = `${channel.subtitle[lang]}. ${channel.pitch.map((sentence) => sentence[lang]).join(' ')}`;
+    }
   } else if (route.kind === 'screen') {
     const name = route.id === 'settings' || route.id === 'contact' ? t[route.id].title : t.legalNav[route.id];
     title = `${name} | ${site.studio}`;
@@ -91,7 +99,8 @@ export async function metadataFor(props: PageProps, lang: Lang): Promise<Metadat
 export async function renderPage(props: PageProps, lang: Lang) {
   const route = await resolve(props, lang);
   if (route.kind === 'home') return null;
-  if (route.kind === 'channel') return <ChannelPage slug={route.slug} lang={lang} />;
+  if (route.kind === 'channel') return <LaunchPage slug={route.slug} lang={lang} />;
+  if (route.kind === 'details') return <DetailsPage slug={route.slug} lang={lang} />;
   return <ScreenPage id={route.id} lang={lang} />;
 }
 

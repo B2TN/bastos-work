@@ -17,6 +17,7 @@ test('aucune page ne déborde en largeur', async ({ page }) => {
 });
 
 test('deux colonnes, barre toujours visible, position gardée au retour', async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 640 });
   await page.goto('/');
   const columns = await page
     .locator('.grid-page')
@@ -24,11 +25,19 @@ test('deux colonnes, barre toujours visible, position gardée au retour', async 
     .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
   expect(columns).toBe(2);
   await expect(page.locator('.hand')).toHaveCount(0);
-  await page.evaluate(() => scrollTo(0, 200));
+  await page.evaluate(() => scrollTo(0, 60));
   const before = await page.evaluate(() => scrollY);
+  expect(before).toBe(60);
   await expect(page.locator('.bar')).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: 'test-results/captures/menu-mobile.png' });
-  await tile(page, 'gunbam-evolution').tap();
+  // Premier appui : le nom seulement. Deuxième appui : la chaîne s'ouvre.
+  const gunbam = tile(page, 'gunbam-evolution');
+  await gunbam.tap();
+  await expect(gunbam.locator('.tile-label')).toHaveCSS('opacity', '1');
+  await expect(page).toHaveURL('/');
+  // Playwright fait défiler la page s'il touche une case encore en mouvement : on attend la fin du rebond.
+  await page.waitForTimeout(600);
+  await gunbam.tap();
   await opened(page);
   await page.screenshot({ path: 'test-results/captures/chaine-mobile.png' });
   await page.getByRole('link', { name: 'Menu', exact: true }).tap();

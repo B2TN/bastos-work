@@ -3,12 +3,12 @@
 import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
-import { site } from '@/config/site';
 import { getDictionary } from '@/i18n/dictionary';
 import { home, type Lang } from '@/i18n/routes';
 import { arrowDirection, markHydrated, nearest, originElement } from '@/lib/navigation';
 import { useFinePointer, usePrefs, useReduced, watchEnvironment } from '@/lib/prefs';
 import { initSound, playSound } from '@/lib/sound';
+import { setLive } from '@/lib/stage';
 import { BottomBar } from './BottomBar';
 import { ConsentBanner } from './Consent';
 
@@ -28,14 +28,12 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
   const { cursor } = usePrefs();
   const finePointer = useFinePointer();
   const reduced = useReduced();
-  // Un seul h1 par page : celui de l'écran ouvert, sinon le nom sur le cartouche.
-  const Title = isHome ? 'h1' : 'p';
 
   useEffect(() => {
     markHydrated();
     const stopSound = initSound();
     const stopWatching = watchEnvironment();
-    const live = setTimeout(() => document.documentElement.setAttribute('data-live', ''), 1000);
+    const live = setTimeout(setLive, 1000);
     return () => {
       clearTimeout(live);
       stopSound();
@@ -55,7 +53,7 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
       const direction = arrowDirection[event.key];
       if (!direction || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
       const items = [...(menu.current?.querySelectorAll<HTMLElement>('[data-nav]') ?? [])].filter(
-        (item) => !item.closest('[inert]'),
+        (item) => !item.closest('[inert]') && !item.matches(':disabled'),
       );
       const current = items.find((item) => item === document.activeElement);
       const others = items.filter((item) => item !== current);
@@ -81,10 +79,8 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
           className="menu-main"
           tabIndex={-1}
         >
-          <div className="plate">
-            <Title className="plate-name">{site.owner}</Title>
-            <p className="plate-role">{t.tagline}</p>
-          </div>
+          {/* Rien n'est affiché en haut du menu ; le titre reste pour les lecteurs d'écran et les moteurs. */}
+          {isHome ? <h1 className="sr-only">{t.menuTitle}</h1> : null}
           <p className="sr-only">{t.menuHelp}</p>
           <noscript>
             <p className="noscript">{t.noscript}</p>

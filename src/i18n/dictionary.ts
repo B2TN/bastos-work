@@ -6,11 +6,10 @@ const fr = {
     description:
       'Le portfolio de Bastos Dev, présenté comme un menu de console : applications TV, sites web, outils Windows, jeux et agents IA.',
   },
-  tagline: 'Bastos Dev : applications, sites et jeux',
+  menuTitle: 'Emmanuel Bastos, Bastos Dev : menu des chaînes',
   menuHelp: 'Flèches pour se déplacer, Entrée pour ouvrir, Échap pour revenir.',
   skip: 'Aller au contenu',
   noscript: 'Le menu fonctionne mieux avec JavaScript. Toutes les pages restent lisibles sans.',
-  soon: 'Bientôt',
   previousPage: 'Page de chaînes précédente',
   nextPage: 'Page de chaînes suivante',
   openSettings: 'Paramètres de Bastos',
@@ -30,6 +29,10 @@ const fr = {
   captures: 'Captures',
   visuals: 'Aperçu',
   features: 'Ce que ça fait',
+  access: 'Comment l’avoir et l’utiliser',
+  further: 'Pour aller plus loin',
+  film: 'Le film de la chaîne, en trois phrases',
+  details: 'en détail',
   settings: {
     title: 'Paramètres',
     display: 'Affichage',
@@ -70,6 +73,7 @@ const fr = {
   },
   contact: {
     title: 'Contact',
+    to: 'À',
     intro: 'Une mission, un projet, une question sur une application ? Écrivez-moi.',
     github: 'GitHub',
     email: 'E-mail',
@@ -116,11 +120,10 @@ const en: Dictionary = {
     description:
       'The Bastos Dev portfolio, laid out like a console menu: TV apps, websites, Windows tools, games and AI agents.',
   },
-  tagline: 'Bastos Dev: apps, websites and games',
+  menuTitle: 'Emmanuel Bastos, Bastos Dev: channel menu',
   menuHelp: 'Arrow keys to move, Enter to open, Escape to go back.',
   skip: 'Skip to content',
   noscript: 'The menu works better with JavaScript. Every page can still be read without it.',
-  soon: 'Coming soon',
   previousPage: 'Previous channel page',
   nextPage: 'Next channel page',
   openSettings: 'Bastos settings',
@@ -140,6 +143,10 @@ const en: Dictionary = {
   captures: 'Screenshots',
   visuals: 'Preview',
   features: 'What it does',
+  access: 'How to get it and use it',
+  further: 'Going further',
+  film: 'The channel film, in three sentences',
+  details: 'in detail',
   settings: {
     title: 'Settings',
     display: 'Display',
@@ -180,6 +187,7 @@ const en: Dictionary = {
   },
   contact: {
     title: 'Contact',
+    to: 'To',
     intro: 'A job, a project, a question about an app? Write to me.',
     github: 'GitHub',
     email: 'Email',

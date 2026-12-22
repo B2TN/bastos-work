@@ -1,7 +1,7 @@
 'use client';
 
 import Link, { useLinkStatus } from 'next/link';
-import type { ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { leaveMenu } from '@/lib/navigation';
 import { playSound } from '@/lib/sound';
 
@@ -13,7 +13,14 @@ interface Props {
   children: ReactNode;
 }
 
+/**
+ * Case de plastique : l'image occupe tout, le nom n'apparaît qu'au survol ou au focus.
+ * Au doigt, le premier appui montre le nom et le deuxième ouvre la chaîne.
+ */
 export function ChannelTile({ slug, href, title, subtitle, children }: Props) {
+  const [named, setNamed] = useState(false);
+  /** Le toucher en cours doit-il seulement montrer le nom ? */
+  const reveal = useRef(false);
   return (
     <li>
       <Link
@@ -21,22 +28,37 @@ export function ChannelTile({ slug, href, title, subtitle, children }: Props) {
         scroll={false}
         className="tile"
         data-nav
+        data-named={named || undefined}
         data-origin={`channel:${slug}`}
         onPointerEnter={(event) => {
           if (event.pointerType === 'mouse') playSound('hover');
         }}
+        onPointerDown={(event) => {
+          // Un lecteur d'écran a déjà mis le focus sur la case et lu son nom : il ouvre du premier coup.
+          reveal.current =
+            event.pointerType === 'touch' && !named && document.activeElement !== event.currentTarget;
+        }}
+        onBlur={() => setNamed(false)}
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+          if (reveal.current) {
+            reveal.current = false;
+            event.preventDefault();
+            event.currentTarget.focus({ preventScroll: true });
+            setNamed(true);
+            playSound('hover');
+            return;
+          }
           leaveMenu(`channel:${slug}`, event.currentTarget);
           playSound('open');
         }}
       >
-        <span className="tile-scene">{children}</span>
-        <Pending />
-        <span className="tile-label">
-          <strong>{title}</strong>
-          <span className="tile-subtitle">{subtitle}</span>
+        <span className="tile-frame">
+          <span className="tile-face">{children}</span>
+          <Pending />
         </span>
+        <span className="tile-label">{title}</span>
+        <span className="sr-only">, {subtitle}</span>
       </Link>
     </li>
   );
@@ -46,18 +68,4 @@ export function ChannelTile({ slug, href, title, subtitle, children }: Props) {
 function Pending() {
   const { pending } = useLinkStatus();
   return pending ? <span className="tile-pending" aria-hidden="true" /> : null;
-}
-
-/** Case vide : filigrane en relief sur des ondes, parcouru de temps en temps par un reflet. */
-export function EmptyTile({ label }: { label: string }) {
-  return (
-    <li className="tile-empty">
-      <span className="ripples" aria-hidden="true" />
-      <span className="emboss" aria-hidden="true">
-        Bastos
-      </span>
-      <span className="sheen" aria-hidden="true" />
-      <span className="soon">{label}</span>
-    </li>
-  );
 }

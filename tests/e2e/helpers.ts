@@ -4,7 +4,10 @@ import { SCREENS, toPath, type Lang, type Route } from '../../src/i18n/routes';
 
 export const routes: Route[] = [
   { kind: 'home' },
-  ...channels.map(({ slug }): Route => ({ kind: 'channel', slug })),
+  ...channels.flatMap(({ slug }): Route[] => [
+    { kind: 'channel', slug },
+    { kind: 'details', slug },
+  ]),
   ...SCREENS.map((id): Route => ({ kind: 'screen', id })),
 ];
 export const paths = (lang: Lang) => routes.map((route) => toPath(route, lang));

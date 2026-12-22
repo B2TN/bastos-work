@@ -1,14 +1,21 @@
 import { identity, site } from '../config/site.ts';
 import type { Localized } from '../i18n/routes.ts';
 
-/** Ajouter un projet = ajouter une entrée dans `channels`. Les cases vides se complètent seules. */
-export type SceneId =
-  'agent' | 'iptv' | 'studoo' | 'olympus' | 'gunbam' | 'about' | 'skills' | 'lab' | 'site' | 'code';
+/**
+ * Ajouter un projet = ajouter une entrée dans `projects`, plus son film dans video/src.
+ * « Ce site », « Compétences » et « À propos » restent toujours en dernier ; les cases vides se complètent seules.
+ */
+/** Nom des fichiers de la chaîne dans public/films (dessinés dans video/src). */
+export type FilmId = 'agent' | 'iptv' | 'studoo' | 'olympus' | 'gunbam' | 'lab' | 'site' | 'skills' | 'about';
+
+/** Durée d'une scène de film, en secondes. À garder égale à SCENE dans video/src/kit.tsx. */
+export const FILM_SCENE = 4.5;
 
 export type Status = 'live' | 'development' | 'open';
 
-export type StartAction =
-  { kind: 'external'; href: string } | { kind: 'contact'; label: Localized } | { kind: 'soon' };
+/** Action principale de la page détaillée. `null` : rien à ouvrir pour l'instant. */
+export type MainAction =
+  { kind: 'external'; href: string; label: Localized } | { kind: 'contact'; label: Localized };
 
 export interface Capture {
   src: string;
@@ -17,7 +24,7 @@ export interface Capture {
   alt: Localized;
   caption: Localized;
 }
-/** Dessin original (scenes/Art.tsx), pour un projet sans capture publiable. */
+/** Dessin original (components/Art.tsx), pour un projet sans capture publiable. */
 export interface Illustration {
   art: ArtId;
   alt: Localized;
@@ -38,10 +45,14 @@ export interface Channel {
   license?: string;
   /** Couleur d'accent de la page (doit rester lisible avec du texte blanc). */
   color: string;
-  scene: SceneId;
-  /** Bandeau de la page : fond prolongé sur toute la largeur et cadrage propre au dessin (viewBox 16:9). */
-  hero: { background: string; view?: string };
-  start: StartAction;
+  film: FilmId;
+  /** Fond du film (haut, milieu, bas) : il prolonge l'image au-delà de ses bords. */
+  sky: [string, string, string];
+  /** Une phrase courte par scène du film. */
+  pitch: [Localized, Localized, Localized];
+  /** Comment l'obtenir ou l'utiliser, étape par étape. */
+  access: Localized[];
+  action: MainAction | null;
   links?: { label: Localized; href: string }[];
   features?: { title: Localized; text: Localized }[];
   captures?: (Capture | Illustration)[];
@@ -60,7 +71,7 @@ export const statusLabels: Record<Status, Localized> = {
 
 const same = (text: string): Localized => ({ fr: text, en: text });
 
-export const channels: Channel[] = [
+const projects: Channel[] = [
   {
     slug: 'ia-agent',
     title: { fr: 'IA Agent', en: 'AI Agent' },
@@ -73,9 +84,24 @@ export const channels: Channel[] = [
     statusNote: { fr: 'pas encore de dépôt public', en: 'no public repository yet' },
     stack: ['Python', 'TypeScript', 'API de modèles de langage', 'MCP'],
     color: '#0b7a70',
-    scene: 'agent',
-    hero: { background: 'linear-gradient(#e4fff7, #8fe5d6 55%, #2faea4)' },
-    start: { kind: 'soon' },
+    film: 'agent',
+    sky: ['#f2fffb', '#cdf5ea', '#a3e8d8'],
+    pitch: [
+      { fr: 'Un agent lit votre demande.', en: 'An agent reads your request.' },
+      { fr: 'Il choisit le bon outil, puis agit.', en: 'It picks the right tool, then acts.' },
+      { fr: 'Vous validez avant tout envoi.', en: 'You approve before anything is sent.' },
+    ],
+    access: [
+      {
+        fr: 'Rien à télécharger pour l’instant : il n’y a pas encore de dépôt public.',
+        en: 'Nothing to download for now: there is no public repository yet.',
+      },
+      {
+        fr: 'Une tâche répétitive à confier à un agent ? Décrivez-la dans le formulaire de contact.',
+        en: 'Got a repetitive task for an agent? Describe it in the contact form.',
+      },
+    ],
+    action: { kind: 'contact', label: { fr: 'En parler', en: 'Talk about it' } },
     features: [
       {
         title: { fr: 'Trier et répondre', en: 'Sort and reply' },
@@ -138,13 +164,33 @@ export const channels: Channel[] = [
     platforms: same('Android TV, Fire TV, Windows'),
     license: 'GPL-3.0',
     color: '#0a5fb4',
-    scene: 'iptv',
-    hero: { background: 'linear-gradient(#031c56, #0a56b8 55%, #17a3e6)' },
-    start: { kind: 'external', href: 'https://github.com/b2tn/aero-iptv' },
+    film: 'iptv',
+    sky: ['#e9f9ff', '#b9e8fd', '#8fd4f7'],
+    pitch: [
+      { fr: 'Votre liste IPTV, sur la télé ou le PC.', en: 'Your IPTV playlist, on the TV or the PC.' },
+      { fr: 'Tout se pilote à la télécommande.', en: 'Everything works with the remote.' },
+      { fr: 'La lecture reprend où vous l’aviez laissée.', en: 'Playback resumes where you left it.' },
+    ],
+    access: [
+      {
+        fr: 'Téléchargez la dernière version sur GitHub : Android TV, Fire TV ou Windows.',
+        en: 'Download the latest version from GitHub: Android TV, Fire TV or Windows.',
+      },
+      { fr: 'Installez-la, puis ouvrez l’application.', en: 'Install it, then open the app.' },
+      {
+        fr: 'Ajoutez votre liste M3U ou votre compte Xtream Codes. Aucune chaîne n’est fournie.',
+        en: 'Add your M3U playlist or Xtream Codes account. No channels are provided.',
+      },
+    ],
+    action: {
+      kind: 'external',
+      href: 'https://github.com/b2tn/aero-iptv/releases/latest',
+      label: { fr: 'Télécharger', en: 'Download' },
+    },
     links: [
       {
-        label: { fr: 'Télécharger la dernière version', en: 'Download the latest version' },
-        href: 'https://github.com/b2tn/aero-iptv/releases/latest',
+        label: { fr: 'Code source sur GitHub', en: 'Source code on GitHub' },
+        href: 'https://github.com/b2tn/aero-iptv',
       },
     ],
     features: [
@@ -214,9 +260,35 @@ export const channels: Channel[] = [
     platforms: { fr: 'Navigateur, ordinateur et téléphone', en: 'Browser, computer and phone' },
     license: 'GPL-3.0',
     color: '#b02a6b',
-    scene: 'studoo',
-    hero: { background: '#fffaf0', view: '12 0 306 172' },
-    start: { kind: 'external', href: 'https://studoo-app.vercel.app' },
+    film: 'studoo',
+    sky: ['#fffdf6', '#fff8e9', '#fff3dc'],
+    pitch: [
+      { fr: 'Enregistrez un cours : Studoo l’écrit.', en: 'Record a lesson: Studoo writes it down.' },
+      {
+        fr: 'Il en fait des fiches, podcasts, vidéos et exercices.',
+        en: 'It makes notes, podcasts, videos and exercises.',
+      },
+      { fr: 'Et vous révisez pour de vrai.', en: 'And you really get to study.' },
+    ],
+    access: [
+      {
+        fr: 'Ouvrez Studoo dans votre navigateur. C’est gratuit, il n’y a rien à installer.',
+        en: 'Open Studoo in your browser. It is free, with nothing to install.',
+      },
+      {
+        fr: 'Reliez votre Google Drive : c’est là que vos cours sont rangés.',
+        en: 'Connect your Google Drive: that is where your lessons are stored.',
+      },
+      {
+        fr: 'Ajoutez un enregistrement ou la photo d’une feuille, puis choisissez quoi en faire.',
+        en: 'Add a recording or a photo of a sheet, then choose what to make from it.',
+      },
+    ],
+    action: {
+      kind: 'external',
+      href: 'https://studoo-app.vercel.app',
+      label: { fr: 'Ouvrir Studoo', en: 'Open Studoo' },
+    },
     links: [
       {
         label: { fr: 'Code source sur GitHub', en: 'Source code on GitHub' },
@@ -299,13 +371,36 @@ export const channels: Channel[] = [
     platforms: same('Windows'),
     license: 'MIT',
     color: '#7d5a12',
-    scene: 'olympus',
-    hero: { background: 'linear-gradient(#0b1a33, #15305a 70%, #27507f)' },
-    start: { kind: 'external', href: 'https://github.com/b2tn/OlympusOverlay' },
+    film: 'olympus',
+    sky: ['#f7f3ff', '#e2daff', '#cfe4ff'],
+    pitch: [
+      { fr: 'Un compagnon léger pour League of Legends.', en: 'A light companion for League of Legends.' },
+      { fr: 'Runes et objets s’adaptent à la partie.', en: 'Runes and items adapt to the game.' },
+      { fr: 'L’écart d’or se lit en direct.', en: 'See the gold difference live.' },
+    ],
+    access: [
+      {
+        fr: 'Téléchargez la dernière version pour Windows sur GitHub.',
+        en: 'Download the latest Windows version from GitHub.',
+      },
+      {
+        fr: 'Lancez Olympus Overlay, puis League of Legends.',
+        en: 'Start Olympus Overlay, then League of Legends.',
+      },
+      {
+        fr: 'Rien d’autre à régler : ni compte, ni clé d’API.',
+        en: 'Nothing else to set up: no account, no API key.',
+      },
+    ],
+    action: {
+      kind: 'external',
+      href: 'https://github.com/b2tn/OlympusOverlay/releases/latest',
+      label: { fr: 'Télécharger', en: 'Download' },
+    },
     links: [
       {
-        label: { fr: 'Télécharger pour Windows', en: 'Download for Windows' },
-        href: 'https://github.com/b2tn/OlympusOverlay/releases/latest',
+        label: { fr: 'Code source sur GitHub', en: 'Source code on GitHub' },
+        href: 'https://github.com/b2tn/OlympusOverlay',
       },
     ],
     features: [
@@ -381,9 +476,30 @@ export const channels: Channel[] = [
     stack: ['Roblox Studio', 'Luau', 'Blender'],
     platforms: same('Roblox'),
     color: '#b3421a',
-    scene: 'gunbam',
-    hero: { background: 'linear-gradient(#4a2a7b, #e8605a 50%, #ffc46b)' },
-    start: identity.gunbamUrl ? { kind: 'external', href: identity.gunbamUrl } : { kind: 'soon' },
+    film: 'gunbam',
+    sky: ['#fff9ee', '#ffe9d3', '#ffd6bf'],
+    pitch: [
+      { fr: 'Pilotez votre Mobile Block.', en: 'Pilot your own Mobile Block.' },
+      { fr: 'Deux équipes, une arène, sur Roblox.', en: 'Two teams, one arena, on Roblox.' },
+      { fr: 'Le jeu fait peau neuve en ce moment.', en: 'The game is getting a new look right now.' },
+    ],
+    access: [
+      {
+        fr: 'Le jeu n’est pas encore ouvert au public : il tourne en interne pendant sa refonte.',
+        en: 'The game is not open to the public yet: it runs internally while it is reworked.',
+      },
+      {
+        fr: 'Le lien Roblox apparaîtra ici à l’ouverture. Aucune date n’est annoncée.',
+        en: 'The Roblox link will appear here once it opens. No date is announced.',
+      },
+    ],
+    action: identity.gunbamUrl
+      ? {
+          kind: 'external',
+          href: identity.gunbamUrl,
+          label: { fr: 'Jouer sur Roblox', en: 'Play on Roblox' },
+        }
+      : null,
     features: [
       {
         title: { fr: 'Fait', en: 'Done' },
@@ -431,39 +547,6 @@ export const channels: Channel[] = [
     missingCaptures: { fr: 'captures de Gunbam Evolution', en: 'Gunbam Evolution screenshots' },
   },
   {
-    slug: 'a-propos',
-    title: { fr: 'À propos', en: 'About' },
-    subtitle: { fr: 'Emmanuel Bastos, Bastos Dev', en: 'Emmanuel Bastos, Bastos Dev' },
-    description: {
-      fr: 'Je m’appelle Emmanuel Bastos et je développe sous le nom de Bastos Dev. Je construis des applications que j’ai envie d’utiliser moi-même : un lecteur pour la télé, un site pour réviser, un overlay de jeu. Le code de mes projets publiés est ouvert.',
-      en: 'My name is Emmanuel Bastos and I develop under the name Bastos Dev. I build apps that I want to use myself: a player for the TV, a study site, a game overlay. The code of my published projects is open.',
-    },
-    status: 'open',
-    stack: [],
-    color: '#0b6c92',
-    scene: 'about',
-    hero: { background: 'linear-gradient(#d8f1fc, #9fd4ee 81%, #e9f0f3 81%, #c3d2da)' },
-    start: { kind: 'contact', label: { fr: 'Me contacter', en: 'Contact me' } },
-    links: [{ label: { fr: 'Profil GitHub', en: 'GitHub profile' }, href: site.github }],
-    extra: 'about',
-  },
-  {
-    slug: 'competences',
-    title: { fr: 'Compétences', en: 'Skills' },
-    subtitle: { fr: 'Cinq terrains, un projet pour chacun', en: 'Five fields, one project for each' },
-    description: {
-      fr: 'Pas de jauges ni de pourcentages : chaque compétence renvoie au projet où elle a servi.',
-      en: 'No gauges and no percentages: each skill links to the project where it was used.',
-    },
-    status: 'open',
-    stack: [],
-    color: '#0b6c92',
-    scene: 'skills',
-    hero: { background: 'linear-gradient(#ffffff, #dff3fb 60%, #aedff2)' },
-    start: { kind: 'contact', label: { fr: 'Proposer un projet', en: 'Suggest a project' } },
-    extra: 'skills',
-  },
-  {
     slug: 'lab',
     title: 'Lab',
     subtitle: { fr: 'Expérimentations et prototypes', en: 'Experiments and prototypes' },
@@ -474,11 +557,27 @@ export const channels: Channel[] = [
     status: 'open',
     stack: [],
     color: '#5b3fa8',
-    scene: 'lab',
-    hero: { background: 'linear-gradient(#efe6ff, #b9a2ee)' },
-    start: { kind: 'external', href: site.github },
+    film: 'lab',
+    sky: ['#fbf7ff', '#ebe0ff', '#dccbfb'],
+    pitch: [
+      { fr: 'Ici, on essaie.', en: 'This is where things get tried.' },
+      { fr: 'Un curseur, des sons, des miniatures…', en: 'A cursor, sounds, thumbnails…' },
+      { fr: 'Un bon essai peut devenir une chaîne.', en: 'A good trial can become a channel.' },
+    ],
+    access: [
+      {
+        fr: 'Les premiers essais tournent déjà sur ce site : bougez la souris, montez le son, revenez au menu.',
+        en: 'The first trials already run on this site: move the mouse, turn up the sound, go back to the menu.',
+      },
+      { fr: 'Leur code est public, sur GitHub.', en: 'Their code is public, on GitHub.' },
+    ],
+    action: { kind: 'external', href: site.repository, label: { fr: 'Voir le code', en: 'See the code' } },
     extra: 'lab',
   },
+];
+
+/** Toujours à la fin du menu, dans cet ordre, quels que soient les projets ajoutés avant. */
+const pinned: Channel[] = [
   {
     slug: 'ce-site',
     title: { fr: 'Ce site', en: 'This site' },
@@ -491,15 +590,27 @@ export const channels: Channel[] = [
     stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Motion', 'Cloudflare Pages'],
     platforms: { fr: 'Navigateur, ordinateur et téléphone', en: 'Browser, computer and phone' },
     color: '#345c94',
-    scene: 'site',
-    hero: { background: 'linear-gradient(#f4fbff, #cfeafa 60%, #9fd2ee)' },
-    start: { kind: 'external', href: site.repository },
+    film: 'site',
+    sky: ['#fbfeff', '#e4f5fd', '#c9eafa'],
+    pitch: [
+      { fr: 'Un menu de console, dans le navigateur.', en: 'A console menu, in the browser.' },
+      { fr: 'Entièrement dessiné et codé pour ce site.', en: 'Drawn and coded from scratch for this site.' },
+      { fr: 'Au clavier, à la souris ou au doigt.', en: 'By keyboard, mouse or touch.' },
+    ],
+    access: [
+      { fr: 'Vous y êtes : rien à installer.', en: 'You are on it: nothing to install.' },
+      {
+        fr: 'Le code est public sur GitHub, films des chaînes compris.',
+        en: 'The code is public on GitHub, channel films included.',
+      },
+    ],
+    action: { kind: 'external', href: site.repository, label: { fr: 'Voir le code', en: 'See the code' } },
     features: [
       {
         title: { fr: 'Dessiné en code', en: 'Drawn in code' },
         text: {
-          fr: 'Les chaînes, le curseur et les icônes sont des dessins vectoriels ; les sons sont calculés en direct.',
-          en: 'Channels, cursor and icons are vector drawings; sounds are computed live.',
+          fr: 'Miniatures et films des chaînes sont dessinés et animés en React, avec Remotion ; les sons sont calculés en direct.',
+          en: 'Channel thumbnails and films are drawn and animated in React with Remotion; sounds are computed live.',
         },
       },
       {
@@ -530,49 +641,71 @@ export const channels: Channel[] = [
     },
   },
   {
-    slug: 'code-ouvert',
-    title: { fr: 'Code ouvert', en: 'Open source' },
-    subtitle: { fr: 'Trois projets à lire et à réutiliser', en: 'Three projects to read and reuse' },
+    slug: 'competences',
+    title: { fr: 'Compétences', en: 'Skills' },
+    subtitle: { fr: 'Cinq terrains, un projet pour chacun', en: 'Five fields, one project for each' },
     description: {
-      fr: 'Le code des trois projets publiés est sur GitHub. Chacun peut le lire, signaler un problème ou s’en servir, dans le cadre de sa licence.',
-      en: 'The code of the three published projects is on GitHub. Anyone can read it, report a problem or use it, within the terms of its license.',
+      fr: 'Pas de jauges ni de pourcentages : chaque compétence renvoie au projet où elle a servi.',
+      en: 'No gauges and no percentages: each skill links to the project where it was used.',
     },
-    status: 'live',
-    stack: ['Dart', 'Python', 'JavaScript'],
-    color: '#1b6b52',
-    scene: 'code',
-    hero: { background: 'linear-gradient(#0c2f35, #14595a 60%, #2a8f7a)' },
-    start: { kind: 'external', href: site.github },
-    links: [
-      { label: same('aero-iptv'), href: 'https://github.com/b2tn/aero-iptv' },
-      { label: same('studoo'), href: 'https://github.com/b2tn/studoo' },
-      { label: same('OlympusOverlay'), href: 'https://github.com/b2tn/OlympusOverlay' },
+    status: 'open',
+    stack: [],
+    color: '#0b6c92',
+    film: 'skills',
+    sky: ['#fffdf4', '#fff3cf', '#ffe7ad'],
+    pitch: [
+      { fr: 'Cinq terrains de jeu.', en: 'Five fields to play in.' },
+      { fr: 'Un vrai projet pour chacun.', en: 'A real project for each one.' },
+      { fr: 'Sans jauge ni pourcentage.', en: 'No gauges, no percentages.' },
     ],
-    features: [
+    access: [
       {
-        title: same('Aero IPTV'),
-        text: {
-          fr: 'Lecteur pour la TV et le PC, en Dart. Licence GPL-3.0.',
-          en: 'Player for TV and PC, in Dart. GPL-3.0 license.',
-        },
+        fr: 'Ouvrez la chaîne liée à une compétence pour voir où elle a servi.',
+        en: 'Open the channel linked to a skill to see where it was used.',
       },
       {
-        title: same('Studoo'),
-        text: {
-          fr: 'Site de révision, en Python et JavaScript. Licence GPL-3.0.',
-          en: 'Study site, in Python and JavaScript. GPL-3.0 license.',
-        },
-      },
-      {
-        title: same('Olympus Overlay'),
-        text: {
-          fr: 'Overlay pour Windows, en Python. Licence MIT.',
-          en: 'Windows overlay, in Python. MIT license.',
-        },
+        fr: 'Un besoin précis ? Passez par le formulaire de contact.',
+        en: 'Something specific in mind? Use the contact form.',
       },
     ],
+    action: { kind: 'contact', label: { fr: 'Proposer un projet', en: 'Suggest a project' } },
+    extra: 'skills',
+  },
+  {
+    slug: 'a-propos',
+    title: { fr: 'À propos', en: 'About' },
+    subtitle: { fr: 'Emmanuel Bastos, Bastos Dev', en: 'Emmanuel Bastos, Bastos Dev' },
+    description: {
+      fr: 'Je m’appelle Emmanuel Bastos et je développe sous le nom de Bastos Dev. Je construis des applications que j’ai envie d’utiliser moi-même : un lecteur pour la télé, un site pour réviser, un overlay de jeu. Le code de mes projets publiés est ouvert.',
+      en: 'My name is Emmanuel Bastos and I develop under the name Bastos Dev. I build apps that I want to use myself: a player for the TV, a study site, a game overlay. The code of my published projects is open.',
+    },
+    status: 'open',
+    stack: [],
+    color: '#0b6c92',
+    film: 'about',
+    sky: ['#eefaff', '#cdeefd', '#b3e4fb'],
+    pitch: [
+      { fr: 'Bonjour, ici Bastos Dev.', en: 'Hello, this is Bastos Dev.' },
+      { fr: 'Des applications que j’ai envie d’utiliser.', en: 'Apps I want to use myself.' },
+      { fr: 'Un projet en tête ? Écrivez-moi.', en: 'Got a project in mind? Write to me.' },
+    ],
+    access: [
+      {
+        fr: 'Le formulaire de contact arrive directement dans ma boîte.',
+        en: 'The contact form lands straight in my inbox.',
+      },
+      {
+        fr: 'Le code de mes projets publiés est sur GitHub.',
+        en: 'The code of my published projects is on GitHub.',
+      },
+    ],
+    action: { kind: 'contact', label: { fr: 'Me contacter', en: 'Contact me' } },
+    links: [{ label: { fr: 'Profil GitHub', en: 'GitHub profile' }, href: site.github }],
+    extra: 'about',
   },
 ];
+
+export const channels: Channel[] = [...projects, ...pinned];
 
 export const CHANNELS_PER_PAGE = 12;
 

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import { test } from 'node:test';
 import { channels, paginate } from '../../src/data/channels.ts';
 import { LANGS, parseSegments, SCREENS, toPath, toSegments, translatePath } from '../../src/i18n/routes.ts';
@@ -25,10 +26,28 @@ test('chaînes : identifiants uniques, textes présents dans les deux langues', 
   }
 });
 
+test('ordre : Ce site, Compétences et À propos toujours en dernier', () => {
+  assert.deepEqual(
+    channels.slice(-3).map(({ slug }) => slug),
+    ['ce-site', 'competences', 'a-propos'],
+  );
+});
+
+test('films : chaque chaîne a sa boucle et son film, légers, avec image d’attente', () => {
+  const limits = { webm: 130, mp4: 130, webp: 20, '-film.webm': 450, '-film.mp4': 500, '-film.webp': 40 };
+  for (const { film } of channels) {
+    for (const [suffix, limit] of Object.entries(limits)) {
+      const name = `public/films/${film}${suffix.startsWith('-') ? '' : '.'}${suffix}`;
+      assert.ok(statSync(name).size < limit * 1024, name);
+    }
+  }
+});
+
 test('adresses : aller-retour dans chaque langue', () => {
   const routes = [
     { kind: 'home' } as const,
     { kind: 'channel', slug: 'studoo' } as const,
+    { kind: 'details', slug: 'studoo' } as const,
     ...SCREENS.map((id) => ({ kind: 'screen', id }) as const),
   ];
   for (const route of routes) {

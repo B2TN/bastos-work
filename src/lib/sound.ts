@@ -4,9 +4,9 @@ import { getPrefs, subscribePrefs } from './prefs';
 
 /**
  * Tout le son du site, synthétisé en Web Audio (aucun fichier audio).
- * Le contexte n'est créé qu'à la première interaction de l'utilisateur.
+ * La musique essaie de partir dès l'arrivée ; si le navigateur l'interdit, elle part au premier geste.
  */
-export type SoundName = 'hover' | 'click' | 'open' | 'close' | 'sent' | 'error';
+export type SoundName = 'hover' | 'click' | 'open' | 'start' | 'close' | 'sent' | 'error';
 
 interface Note {
   /** Fréquence en Hz. */
@@ -32,6 +32,13 @@ const sounds: Record<SoundName, Note[]> = {
     { f: 880, at: 0.14, length: 0.6, gain: 0.1 },
     { f: 1760, at: 0.14, length: 0.5, gain: 0.025 },
   ],
+  start: [
+    { f: 523.3, length: 0.3, gain: 0.11 },
+    { f: 659.3, at: 0.06, length: 0.3, gain: 0.1 },
+    { f: 784, at: 0.12, length: 0.34, gain: 0.1 },
+    { f: 1046.5, at: 0.2, length: 0.7, gain: 0.1 },
+    { f: 2093, at: 0.2, length: 0.5, gain: 0.02 },
+  ],
   close: [
     { f: 784, length: 0.22, gain: 0.1 },
     { f: 523.3, at: 0.07, length: 0.34, gain: 0.1 },
@@ -52,6 +59,8 @@ let master: GainNode | null = null;
 let musicBus: GainNode | null = null;
 let musicTimer: ReturnType<typeof setTimeout> | undefined;
 let bar = 0;
+/** Le visiteur a déjà cliqué, touché ou tapé : le navigateur accepte le son. */
+let touched = false;
 
 function playNote(ctx: AudioContext, out: AudioNode, note: Note, start: number, attack = 0.006) {
   const { f, to, length = 0.2, gain = 0.1, type = 'sine' } = note;
@@ -101,7 +110,8 @@ function sync() {
   const now = context.currentTime;
   // Courbe quadratique : le bas du curseur reste réglable finement.
   master.gain.setTargetAtTime((volume / 100) ** 2 * 1.6, now, 0.03);
-  const playing = music && !document.hidden;
+  // Un contexte suspendu garde ses notes en attente : on n'en programme aucune avant le départ.
+  const playing = music && !document.hidden && context.state === 'running';
   musicBus.gain.setTargetAtTime(playing ? 1 : 0, now, 0.4);
   if (playing && musicTimer === undefined) playBar();
   if (!playing) {
@@ -110,36 +120,47 @@ function sync() {
   }
 }
 
-function unlock() {
-  if (context) {
-    if (context.state === 'suspended') void context.resume();
-    return;
-  }
-  if (typeof AudioContext === 'undefined') return;
+function start() {
+  if (context || typeof AudioContext === 'undefined') return;
   context = new AudioContext();
+  context.addEventListener('statechange', sync);
   master = context.createGain();
-  master.gain.value = 0;
+  master.gain.value = (getPrefs().volume / 100) ** 2 * 1.6;
   const soften = context.createBiquadFilter();
   soften.type = 'lowpass';
   soften.frequency.value = 5200;
-  master.connect(soften).connect(context.destination);
+  // À plein volume, musique et effets s'ajoutent : le compresseur évite la saturation.
+  const limiter = context.createDynamicsCompressor();
+  limiter.threshold.value = -8;
+  limiter.ratio.value = 12;
+  master.connect(soften).connect(limiter).connect(context.destination);
   musicBus = context.createGain();
   musicBus.gain.value = 0;
   musicBus.connect(master);
-  master.gain.value = (getPrefs().volume / 100) ** 2 * 1.6;
   sync();
+}
+
+function unlock() {
+  touched = true;
+  start();
+  if (context?.state === 'suspended') void context.resume().catch(() => {});
 }
 
 /** À appeler une fois, côté navigateur. */
 export function initSound() {
   const options = { capture: true, passive: true } as const;
-  window.addEventListener('pointerdown', unlock, options);
-  window.addEventListener('keydown', unlock, options);
+  // Au doigt, seul le relâchement compte comme un geste pour le navigateur.
+  const gestures = ['pointerdown', 'pointerup', 'click', 'keydown'] as const;
+  gestures.forEach((gesture) => window.addEventListener(gesture, unlock, options));
+  // Une seconde après l'arrivée, pour ne pas retarder le premier affichage.
+  const attempt = setTimeout(() => {
+    if (getPrefs().music) start();
+  }, 1000);
   document.addEventListener('visibilitychange', sync);
   const unsubscribe = subscribePrefs(sync);
   return () => {
-    window.removeEventListener('pointerdown', unlock, options);
-    window.removeEventListener('keydown', unlock, options);
+    clearTimeout(attempt);
+    gestures.forEach((gesture) => window.removeEventListener(gesture, unlock, options));
     document.removeEventListener('visibilitychange', sync);
     unsubscribe();
   };
@@ -147,6 +168,7 @@ export function initSound() {
 
 export function playSound(name: SoundName) {
   if (!context || !master || !getPrefs().sound) return;
+  if (context.state !== 'running' && !touched) return;
   const now = context.currentTime + 0.005;
   for (const note of sounds[name]) playNote(context, master, note, now);
 }

@@ -8,6 +8,7 @@ import { usePrefs } from '@/lib/prefs';
 import { playSound } from '@/lib/sound';
 import { Clock } from './Clock';
 import { EnvelopeIcon } from './Icons';
+import { Wave } from './Wave';
 
 const hover = () => playSound('hover');
 
@@ -17,7 +18,7 @@ export function BottomBar({ lang }: { lang: Lang }) {
 
   return (
     <nav className="bar" aria-label="Bastos">
-      <BarShape />
+      <Wave />
       <Link
         href={screenPath('settings', lang)}
         scroll={false}
@@ -33,7 +34,7 @@ export function BottomBar({ lang }: { lang: Lang }) {
       >
         <span aria-hidden="true">Bastos</span>
       </Link>
-      <Clock lang={lang} />
+      <Clock lang={lang} inline />
       <Link
         href={screenPath('contact', lang)}
         scroll={false}
@@ -55,30 +56,5 @@ export function BottomBar({ lang }: { lang: Lang }) {
         )}
       </Link>
     </nav>
-  );
-}
-
-/** Barre argentée : haute sur les côtés, creusée au centre. L'horloge tient entièrement sous le trait. */
-function BarShape() {
-  const curve = 'M0 8H150C235 8 235 34 330 34H670C765 34 765 8 850 8H1000';
-  return (
-    <svg
-      className="bar-shape"
-      viewBox="0 0 1000 150"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-      focusable="false"
-    >
-      <defs>
-        <linearGradient id="bar-metal" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0" stopColor="var(--bar-top)" />
-          <stop offset="0.5" stopColor="var(--bar-mid)" />
-          <stop offset="1" stopColor="var(--bar-low)" />
-        </linearGradient>
-      </defs>
-      <path d={`${curve}V150H0Z`} fill="url(#bar-metal)" />
-      <path d={curve} className="bar-glow" transform="translate(0 4)" />
-      <path d={curve} className="bar-line" />
-    </svg>
   );
 }

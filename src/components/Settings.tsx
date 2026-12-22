@@ -22,7 +22,7 @@ export function Settings({ lang }: { lang: Lang }) {
   };
 
   return (
-    <div className="page">
+    <div className="page page-list">
       <h1 tabIndex={-1}>{t.title}</h1>
       <div className="settings">
         <section className="panel" aria-labelledby="display-title">

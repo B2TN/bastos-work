@@ -10,51 +10,89 @@ import { channels, findChannel, localize, paginate, statusLabels, type Channel }
 import { experiments } from '@/data/lab';
 import { skills } from '@/data/skills';
 import { getDictionary } from '@/i18n/dictionary';
-import { channelPath, screenPath, type Lang, type ScreenId } from '@/i18n/routes';
+import { channelPath, detailsPath, screenPath, type Lang, type ScreenId } from '@/i18n/routes';
+import { Art } from './Art';
 import { ChannelGrid } from './ChannelGrid';
-import { ChannelTile, EmptyTile } from './ChannelTile';
+import { ChannelTile } from './ChannelTile';
 import { Contact } from './Contact';
 import { SkillGlyph } from './Icons';
-import { Art } from './scenes/Art';
-import { Scene } from './scenes/Scene';
-import { Screen } from './Screen';
+import { Launch } from './Launch';
+import { Loop } from './Loop';
+import { ActionLink, Screen } from './Screen';
 import { Settings } from './Settings';
 
 /** Grille du menu, rendue une fois par langue dans le layout. */
 export function Grid({ lang }: { lang: Lang }) {
-  const t = getDictionary(lang);
-  const pages = paginate(channels).map((page) =>
-    page.map((channel, index) =>
-      channel ? (
-        <ChannelTile
-          key={channel.slug}
-          slug={channel.slug}
-          href={channelPath(channel.slug, lang)}
-          title={localize(channel.title, lang)}
-          subtitle={channel.subtitle[lang]}
-        >
-          <Scene id={channel.scene} uid={`tile-${channel.slug}`} />
-        </ChannelTile>
-      ) : (
-        <EmptyTile key={index} label={t.soon} />
-      ),
-    ),
+  const pages = paginate(channels);
+  // Version de test : une deuxième page, pour essayer les flèches avant d'en avoir besoin.
+  if (process.env.NEXT_PUBLIC_DEMO_PAGES) pages.push(...paginate(channels.slice(0, 5)));
+  return (
+    <ChannelGrid
+      lang={lang}
+      pages={pages.map((page) =>
+        page.map((channel, index) =>
+          channel ? (
+            <ChannelTile
+              key={channel.slug}
+              slug={channel.slug}
+              href={channelPath(channel.slug, lang)}
+              title={localize(channel.title, lang)}
+              subtitle={channel.subtitle[lang]}
+            >
+              <Loop film={channel.film} layer="menu" eager={index < 4} />
+            </ChannelTile>
+          ) : (
+            <li key={index} className="tile-empty" aria-hidden="true" />
+          ),
+        ),
+      )}
+    />
   );
-  return <ChannelGrid lang={lang} pages={pages} />;
 }
 
-export function ChannelPage({ slug, lang }: { slug: string; lang: Lang }) {
+/** Ce que l'on voit en ouvrant une chaîne : son film, et deux boutons. */
+export function LaunchPage({ slug, lang }: { slug: string; lang: Lang }) {
+  const channel = findChannel(slug);
+  if (!channel) return null;
+  const t = getDictionary(lang);
+  return (
+    <Screen
+      key={slug}
+      lang={lang}
+      origin={`channel:${slug}`}
+      action={{ kind: 'start', href: detailsPath(slug, lang) }}
+      immersive
+    >
+      <Launch
+        film={channel.film}
+        sky={channel.sky}
+        title={localize(channel.title, lang)}
+        pitch={channel.pitch.map((sentence) => sentence[lang])}
+        label={t.film}
+      />
+    </Screen>
+  );
+}
+
+/** Derrière « Démarrer » : ce qu'est le projet, et comment l'avoir. */
+export function DetailsPage({ slug, lang }: { slug: string; lang: Lang }) {
   const channel = findChannel(slug);
   if (!channel) return null;
   const t = getDictionary(lang);
   const status = [statusLabels[channel.status][lang], channel.statusNote?.[lang]].filter(Boolean).join(', ');
 
   return (
-    <Screen key={slug} lang={lang} origin={`channel:${slug}`} start={channel.start} accent={channel.color}>
-      <header className="banner" style={{ background: channel.hero.background }}>
+    <Screen
+      key={`${slug}-details`}
+      lang={lang}
+      origin={`channel:${slug}`}
+      action={channel.action}
+      accent={channel.color}
+    >
+      <header className="banner" style={{ background: `linear-gradient(${channel.sky.join(', ')})` }}>
         <div className="banner-inner">
           <div className="banner-scene">
-            <Scene id={channel.scene} uid={`banner-${slug}`} view={channel.hero.view} />
+            <Loop film={channel.film} layer="screen" eager />
           </div>
           <div className="banner-title">
             <h1 tabIndex={-1}>{localize(channel.title, lang)}</h1>
@@ -65,6 +103,15 @@ export function ChannelPage({ slug, lang }: { slug: string; lang: Lang }) {
       <div className="channel-body">
         <div className="channel-text">
           <p className="lead">{channel.description[lang]}</p>
+          <section className="access" aria-labelledby="access-title">
+            <h2 id="access-title">{channel.extra ? t.further : t.access}</h2>
+            <ol>
+              {channel.access.map((step) => (
+                <li key={step.fr}>{step[lang]}</li>
+              ))}
+            </ol>
+            {channel.action ? <ActionLink lang={lang} action={channel.action} /> : null}
+          </section>
           {channel.extra ? <Extra kind={channel.extra} lang={lang} /> : null}
           {channel.features ? (
             <section aria-label={t.features}>

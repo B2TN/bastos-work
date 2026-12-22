@@ -18,17 +18,18 @@ const shoot = async (path, name, css) => {
   await page.waitForTimeout(2600);
   await page.screenshot({ path: `public/og/${name}.png` });
 };
-const hide = '.actions, .hand { display: none !important }';
-await shoot('/', 'accueil', hide);
+const hide = '.actions, .hand, .bar { display: none !important }';
+await shoot('/', 'accueil', `${hide} .arrow { visibility: hidden } .menu { padding: 0 !important }`);
+// Animations réduites : l'écran de lancement montre son image fixe et ses trois phrases.
+await page.emulateMedia({ reducedMotion: 'reduce' });
 for (const slug of slugs) {
   await shoot(
     `/chaine/${slug}`,
     slug,
-    `${hide} .banner { border: 0 !important }
-     .banner-inner { height: 100dvh !important; max-width: none !important; padding: 0 56px 52px !important }
-     .banner-scene { height: 88% !important; right: 20px !important }
-     .banner-title { max-width: 560px !important; padding: 26px 40px 32px !important }
-     .banner-title h1 { font-size: 68px !important } .banner-subtitle { font-size: 28px !important }`,
+    `${hide} .launch-film { height: 630px !important }
+     .launch-text { bottom: 20px !important; padding: 12px 44px 16px !important }
+     .launch-text h1 { font-size: 40px !important } .pitch { font-size: 0 !important }
+     .pitch li:first-child { font-size: 26px !important }`,
   );
 }
 await page.setViewportSize({ width: 180, height: 180 });

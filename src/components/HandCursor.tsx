@@ -11,7 +11,8 @@ const TARGET = 'a, button, label, [role=switch], [role=radio], input[type=checkb
 export default function HandCursor() {
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const spring = { stiffness: 1100, damping: 58, mass: 0.7 };
+  // Léger retard et petit dépassement : la main semble tirée par un élastique.
+  const spring = { stiffness: 620, damping: 34, mass: 0.6 };
   const smoothX = useSpring(x, spring);
   const smoothY = useSpring(y, spring);
   const lean = useTransform(useVelocity(smoothX), [-2400, 0, 2400], [-20, 0, 20], { clamp: true });

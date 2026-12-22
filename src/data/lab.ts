@@ -26,11 +26,11 @@ export const experiments: Experiment[] = [
     tools: ['Web Audio'],
   },
   {
-    title: { fr: 'Des miniatures sans vidéo', en: 'Thumbnails without video' },
+    title: { fr: 'Des films écrits en code', en: 'Films written in code' },
     text: {
-      fr: 'Les aperçus du menu sont des dessins vectoriels animés en CSS, nets à toutes les tailles.',
-      en: 'The previews in the menu are vector drawings animated with CSS, sharp at every size.',
+      fr: 'Les miniatures et les films des chaînes sont des composants React : chaque image est calculée, puis compressée en vidéo légère.',
+      en: 'Channel thumbnails and films are React components: every frame is computed, then compressed into light video.',
     },
-    tools: ['SVG', 'CSS'],
+    tools: ['Remotion', 'GSAP', 'SVG'],
   },
 ];

@@ -32,10 +32,11 @@ npm start
 
 Premier lancement des tests navigateur : `npx playwright install chromium`. Les captures arrivent dans `test-results/captures/`.
 
-Pour voir et tester le bandeau de consentement, absent du site tant qu'il n'y a aucun traceur :
+Pour voir et tester le bandeau de consentement, absent du site tant qu'il n'y a aucun traceur, et les flèches avec une deuxième page de chaînes :
 
 ```powershell
-$env:NEXT_PUBLIC_CONSENT_DEMO='1'; npm run build; Remove-Item Env:NEXT_PUBLIC_CONSENT_DEMO
+$env:NEXT_PUBLIC_CONSENT_DEMO='1'; $env:NEXT_PUBLIC_DEMO_PAGES='1'; npm run build
+Remove-Item Env:NEXT_PUBLIC_CONSENT_DEMO, Env:NEXT_PUBLIC_DEMO_PAGES
 Move-Item out out-demo
 $env:TEST_OUT='out-demo'; npx playwright test consent.spec; Remove-Item Env:TEST_OUT
 npm run build
@@ -47,15 +48,29 @@ Tout est dans `src/config/site.ts`. Une valeur `null` ne s'affiche pas sur le si
 
 ## Ajouter une chaîne
 
-1. Dans `src/data/channels.ts`, copier un objet de la liste et changer `slug`, les textes FR et EN, la couleur, le fond du bandeau (`hero`) et `start` :
-   - `{ kind: 'external', href: '…' }` ouvre un lien dans un nouvel onglet ;
-   - `{ kind: 'soon' }` affiche « Bientôt » ;
-   - `{ kind: 'contact', label: … }` mène au formulaire.
-2. Choisir une illustration existante, ou en ajouter une dans `src/components/scenes/Scene.tsx`.
-3. Déposer les captures en WebP dans `public/captures/` et les déclarer dans `captures`, avec une légende courte. Sans capture publiable, un dessin de `src/components/scenes/Art.tsx` peut la remplacer.
+1. Dans `src/data/channels.ts`, copier un objet de `projects` et changer `slug`, les textes FR et EN, la couleur, puis :
+   - `pitch` : les trois phrases du film ;
+   - `access` : comment avoir le projet et s'en servir, étape par étape ;
+   - `action` : `{ kind: 'external', href: '…', label: … }` pour un lien, `{ kind: 'contact', label: … }` pour le formulaire, `null` s'il n'y a rien à ouvrir ;
+   - `film` et `sky` : le nom et les trois couleurs de fond du film.
+2. Dessiner la miniature et le film (voir ci-dessous).
+3. Déposer les captures en WebP dans `public/captures/` et les déclarer dans `captures`, avec une légende courte. Sans capture publiable, un dessin de `src/components/Art.tsx` peut la remplacer.
 4. `npm run build`, `npm start`, puis `npm run og` dans un autre terminal pour l'image de partage, et de nouveau `npm run build`.
 
-La case prend la place d'un « Bientôt ». L'adresse, le plan du site et les tests suivent tout seuls. À la 13ᵉ chaîne, une deuxième page et ses flèches apparaissent.
+La case prend la place d'une case vide. « Ce site », « Compétences » et « À propos » restent en dernier. L'adresse, le plan du site et les tests suivent tout seuls. À la 13ᵉ chaîne, une deuxième page apparaît et les flèches s'activent.
+
+## Miniatures et films
+
+Ils sont écrits en React avec Remotion, dans `video/`, un projet à part que Cloudflare ne compile pas. Chaque fichier de `video/src` dessine une chaîne : une boucle de 5 s et trois scènes de 4,5 s.
+
+```powershell
+cd video; npm install
+npm run studio                    # aperçu en direct
+node render.mjs --planche studoo  # planches d'images dans video/out
+node render.mjs studoo            # rend public/films/studoo.* ; sans nom, tout est rendu
+```
+
+Il faut `ffmpeg` dans le PATH. Remotion est gratuit pour une personne seule ou une petite entreprise.
 
 ## Structure
 
@@ -69,6 +84,7 @@ src/lib/                son, préférences, consentement, navigation
 src/app/                points d'entrée Next.js et styles
 functions/api/contact.ts  envoi du formulaire (Cloudflare Pages Function)
 public/_headers         en-têtes de sécurité
+video/                  miniatures et films des chaînes (Remotion), projet à part
 scripts/postbuild.mjs   CSP par empreinte, ajoutée à chaque page après la compilation
 server/                 serveur Contabo : Docker, Caddy, sauvegardes
 tests/                  unitaires et navigateur

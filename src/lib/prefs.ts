@@ -18,23 +18,41 @@ export interface Prefs {
 export const defaultPrefs: Prefs = {
   theme: 'light',
   sound: true,
-  volume: 35,
-  music: false,
+  volume: 100,
+  music: true,
   cursor: true,
   reduced: null,
   mailSeen: false,
 };
 
+/**
+ * Seuls les réglages changés par le visiteur sont enregistrés : un nouveau réglage de départ s'applique
+ * donc à tous les autres. `v` date le format ; les premières versions enregistraient tout.
+ */
+type Stored = Partial<Prefs> & { v?: number };
+const FORMAT = 2;
+
+/** Avant le format 2, « musique coupée, volume 35 » était le réglage de départ, pas un choix. */
+export function upgradePrefs(raw: Stored): Stored {
+  if (raw.v === FORMAT || raw.music !== false || raw.volume !== 35) return raw;
+  const kept = { ...raw };
+  delete kept.music;
+  delete kept.volume;
+  return kept;
+}
+
+let stored: Stored = {};
 let cache: Prefs | null = null;
 const listeners = new Set<() => void>();
 
 function read(): Prefs {
   if (cache) return cache;
   try {
-    const raw = localStorage.getItem(PREFS_KEY);
-    cache = raw ? { ...defaultPrefs, ...(JSON.parse(raw) as Partial<Prefs>) } : defaultPrefs;
+    stored = upgradePrefs((JSON.parse(localStorage.getItem(PREFS_KEY) ?? 'null') as Stored | null) ?? {});
+    cache = { ...defaultPrefs, ...stored };
   } catch {
     // Stockage bloqué ou illisible : le site marche avec les réglages par défaut.
+    stored = {};
     cache = defaultPrefs;
   }
   return cache;
@@ -62,8 +80,9 @@ export const motionReduced = () => isReduced(read());
 
 export function setPrefs(patch: Partial<Prefs>) {
   cache = { ...read(), ...patch };
+  stored = { ...stored, ...patch, v: FORMAT };
   try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(cache));
+    localStorage.setItem(PREFS_KEY, JSON.stringify(stored));
   } catch {
     // Le réglage vaut au moins pour cette visite.
   }
@@ -76,6 +95,7 @@ export function resetPrefs() {
   } catch {
     // Rien à effacer.
   }
+  stored = {};
   cache = defaultPrefs;
   notify();
 }

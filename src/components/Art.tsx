@@ -1,6 +1,51 @@
 import type { ReactNode } from 'react';
 import type { ArtId } from '@/data/channels';
-import { Block, Gradient } from './Scene';
+
+function Gradient({
+  id,
+  stops,
+  angle = 90,
+}: {
+  id: string;
+  stops: [number, string, number?][];
+  angle?: number;
+}) {
+  return (
+    <linearGradient id={id} gradientTransform={`rotate(${angle})`}>
+      {stops.map(([offset, color, opacity]) => (
+        <stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity ?? 1} />
+      ))}
+    </linearGradient>
+  );
+}
+
+function Block({
+  x,
+  y,
+  w,
+  h,
+  d = 8,
+  face,
+  top,
+  side,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  d?: number;
+  face: string;
+  top: string;
+  side: string;
+}) {
+  return (
+    <g>
+      <path d={`M${x} ${y}l${d}-${d}h${w}l-${d} ${d}Z`} fill={top} />
+      <path d={`M${x + w} ${y}l${d}-${d}v${h}l-${d} ${d}Z`} fill={side} />
+      <rect x={x} y={y} width={w} height={h} fill={face} />
+    </g>
+  );
+}
 
 /** Illustrations originales, pour les projets sans capture publiable. Fixes : elles accompagnent un texte. */
 const INK = '#0b3f45';

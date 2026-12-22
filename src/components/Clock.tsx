@@ -47,7 +47,8 @@ function subscribe(tick: () => void) {
 }
 const currentMinute = () => Math.floor(Date.now() / 60_000);
 
-export function Clock({ lang }: { lang: Lang }) {
+/** `inline` : ajoute le script du premier affichage. Inutile dans un écran, où l'horloge est secondaire. */
+export function Clock({ lang, inline = false }: { lang: Lang; inline?: boolean }) {
   const minute = useSyncExternalStore<number | null>(subscribe, currentMinute, () => null);
   const now = minute === null ? null : new Date(minute * 60_000);
   const hours = now ? pad(now.getHours()) : '';
@@ -72,7 +73,7 @@ export function Clock({ lang }: { lang: Lang }) {
           {date}
         </span>
       </time>
-      <script dangerouslySetInnerHTML={{ __html: firstPaint(lang) }} />
+      {inline ? <script dangerouslySetInnerHTML={{ __html: firstPaint(lang) }} /> : null}
     </>
   );
 }

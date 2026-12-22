@@ -6,6 +6,7 @@ const config = [
     ignores: [
       '.next/**',
       'out/**',
+      'video/out/**',
       'out-demo/**',
       'revue/**',
       '.wrangler/**',

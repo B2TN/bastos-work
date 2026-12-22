@@ -1,0 +1,23 @@
+{
+  "name": "bastos-work-video",
+  "private": true,
+  "type": "module",
+  "description": "Miniatures et films des chaînes, dessinés avec Remotion. Séparé du site : rien d'ici n'est installé par Cloudflare.",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "render": "node render.mjs"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^6.0.3"
+  },
+  "dependencies": {
+    "@remotion/bundler": "^4.0.551",
+    "@remotion/cli": "^4.0.551",
+    "@remotion/renderer": "^4.0.551",
+    "gsap": "^3.15.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.551"
+  }
+}

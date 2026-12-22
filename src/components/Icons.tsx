@@ -38,17 +38,43 @@ function Icon({ d, size = 24 }: { d: string; size?: number }) {
   );
 }
 
+/** Enveloppe pleine, bleu ciel, cachetée d'une pastille orange. */
 export const EnvelopeIcon = () => (
-  <svg viewBox="0 0 48 36" aria-hidden="true" focusable="false" className="envelope">
-    <rect x="2" y="2" width="44" height="32" rx="6" />
-    <path d="M4 6l17 14a5 5 0 0 0 6 0L44 6M4 31l13-12M44 31L31 19" />
+  <svg viewBox="0 0 72 56" aria-hidden="true" focusable="false" className="envelope">
+    <defs>
+      <linearGradient id="mail-body" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stopColor="#9fe3fb" />
+        <stop offset="1" stopColor="#46b6e6" />
+      </linearGradient>
+      <linearGradient id="mail-flap" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stopColor="#e9faff" />
+        <stop offset="1" stopColor="#8ed9f7" />
+      </linearGradient>
+    </defs>
+    <rect x="3" y="6" width="66" height="48" rx="11" fill="#1f7ba6" opacity="0.22" />
+    <rect x="3" y="3" width="66" height="48" rx="11" fill="url(#mail-body)" />
+    <path d="M7 47L27 28M65 47L45 28" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.65" />
+    <path
+      d="M8 5h56c4 0 5 4 2 7L43 32c-4 4-10 4-14 0L6 12C3 9 4 5 8 5Z"
+      fill="url(#mail-flap)"
+      stroke="#fff"
+      strokeWidth="2"
+    />
+    <circle cx="36" cy="31" r="7.5" fill="#ffa063" stroke="#fff" strokeWidth="2" />
   </svg>
 );
 export const ExternalIcon = () => (
   <Icon size={18} d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
 );
-export const ChevronLeft = () => <Icon size={32} d="M15 4l-8 8 8 8" />;
-export const ChevronRight = () => <Icon size={32} d="M9 4l8 8-8 8" />;
+/** Flèche de page : triangle de plastique arrondi. */
+export const PageArrow = ({ side }: { side: 'left' | 'right' }) => (
+  <svg viewBox="0 0 40 60" aria-hidden="true" focusable="false">
+    <g transform={side === 'left' ? 'translate(40 0) scale(-1 1)' : undefined}>
+      <path className="arrow-body" d="M10 11L31 30 10 49Z" />
+      <path className="arrow-shine" d="M10 13L24 26" />
+    </g>
+  </svg>
+);
 
 /** Marque Bastos : un « B » fait d'une barre et de deux chaînes empilées. */
 export function Mark({ size = 40 }: { size?: number }) {

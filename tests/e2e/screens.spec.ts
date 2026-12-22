@@ -12,7 +12,7 @@ test('paramètres : thème et son sont gardés d’une visite à l’autre', asy
   await expect(sound).toHaveAttribute('aria-checked', 'false');
   await expect(page.getByRole('switch', { name: 'Musique d’ambiance' })).toHaveAttribute(
     'aria-checked',
-    'false',
+    'true',
   );
   await page.screenshot({ path: 'test-results/captures/parametres-nuit.png' });
   await page.reload();
@@ -87,39 +87,39 @@ test('contact : une panne du serveur garde le message saisi', async ({ page }) =
   await expect(page.getByLabel('Name')).toHaveValue('Camille Test');
 });
 
-test('son : rien avant le premier geste, musique seulement sur demande, coupure respectée', async ({
-  page,
-}) => {
+test('musique : part seule ou au premier geste, et reste coupée une fois coupée', async ({ page }) => {
   await page.addInitScript(() => {
-    const notes = { contexts: 0, started: 0 };
+    const notes = { started: 0 };
     Object.assign(window, { notes });
-    const Original = window.AudioContext;
-    window.AudioContext = class extends Original {
-      constructor() {
-        super();
-        notes.contexts += 1;
-      }
-    };
     const start = OscillatorNode.prototype.start;
     OscillatorNode.prototype.start = function (when) {
       notes.started += 1;
       start.call(this, when);
     };
   });
-  const notes = () =>
-    page.evaluate(() => (window as unknown as { notes: { contexts: number; started: number } }).notes);
+  const started = () =>
+    page.evaluate(() => (window as unknown as { notes: { started: number } }).notes.started);
+
+  await page.goto('/');
+  await page.waitForTimeout(1500);
+  await page.mouse.click(3, 3);
+  await expect.poll(started).toBeGreaterThan(3);
 
   await page.goto('/parametres');
-  await page.mouse.move(300, 300);
-  await expect(page.getByRole('switch', { name: 'Effets sonores' })).toBeVisible();
-  expect(await notes()).toEqual({ contexts: 0, started: 0 });
+  await page.getByRole('switch', { name: 'Musique d’ambiance' }).click();
+  await page.reload();
+  await expect(page.getByRole('switch', { name: 'Musique d’ambiance' })).toHaveAttribute(
+    'aria-checked',
+    'false',
+  );
+  await page.waitForTimeout(1500);
+  await page.mouse.click(3, 3);
+  await page.waitForTimeout(500);
+  expect(await started()).toBe(0);
 
   // Effets coupés : cliquer ne joue plus rien.
   await page.getByRole('switch', { name: 'Effets sonores' }).click();
-  const muted = (await notes()).started;
+  const muted = await started();
   await page.getByText('Nuit', { exact: true }).click();
-  expect(await notes()).toEqual({ contexts: 1, started: muted });
-
-  await page.getByRole('switch', { name: 'Musique d’ambiance' }).click();
-  await expect.poll(async () => (await notes()).started).toBeGreaterThan(muted);
+  expect(await started()).toBe(muted);
 });

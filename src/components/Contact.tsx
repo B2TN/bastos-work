@@ -7,6 +7,7 @@ import { getDictionary } from '@/i18n/dictionary';
 import { screenPath, type Lang } from '@/i18n/routes';
 import { LIMITS, validateContact, type ContactField } from '@/lib/contact';
 import { playSound } from '@/lib/sound';
+import { EnvelopeIcon } from './Icons';
 
 type State =
   { kind: 'idle' | 'sending' | 'sent' } | { kind: 'failed'; reason: 'rate' | 'unavailable' | 'network' };
@@ -17,48 +18,54 @@ export function Contact({ lang }: { lang: Lang }) {
     <div className="page">
       <h1 tabIndex={-1}>{t.title}</h1>
       <p className="lead">{t.intro}</p>
-      <div className="contact">
-        <dl className="panel contact-links">
+      <div className="letter">
+        <p className="letter-head">
+          <EnvelopeIcon />
+          <strong>
+            <span>{t.to}</span> {site.owner}
+          </strong>
+        </p>
+        <ContactForm lang={lang} />
+      </div>
+      <dl className="contact-links">
+        <div>
+          <dt>{t.github}</dt>
+          <dd>
+            <a href={site.github} target="_blank" rel="noopener me">
+              github.com/b2tn
+            </a>
+          </dd>
+        </div>
+        {/* Une ligne sans valeur dans src/config/site.ts ne s'affiche pas. */}
+        {identity.email ? (
           <div>
-            <dt>{t.github}</dt>
+            <dt>{t.email}</dt>
             <dd>
-              <a href={site.github} target="_blank" rel="noopener me">
-                github.com/b2tn
+              <a href={`mailto:${identity.email}`}>{identity.email}</a>
+            </dd>
+          </div>
+        ) : null}
+        {identity.instagram ? (
+          <div>
+            <dt>{t.instagram}</dt>
+            <dd>
+              <a href={`https://www.instagram.com/${identity.instagram}`} target="_blank" rel="noopener me">
+                @{identity.instagram}
               </a>
             </dd>
           </div>
-          {/* Une ligne sans valeur dans src/config/site.ts ne s'affiche pas. */}
-          {identity.email ? (
-            <div>
-              <dt>{t.email}</dt>
-              <dd>
-                <a href={`mailto:${identity.email}`}>{identity.email}</a>
-              </dd>
-            </div>
-          ) : null}
-          {identity.instagram ? (
-            <div>
-              <dt>{t.instagram}</dt>
-              <dd>
-                <a href={`https://www.instagram.com/${identity.instagram}`} target="_blank" rel="noopener me">
-                  @{identity.instagram}
-                </a>
-              </dd>
-            </div>
-          ) : null}
-          {identity.cv ? (
-            <div>
-              <dt>{t.cv}</dt>
-              <dd>
-                <a href={identity.cv} download>
-                  {t.cvDownload}
-                </a>
-              </dd>
-            </div>
-          ) : null}
-        </dl>
-        <ContactForm lang={lang} />
-      </div>
+        ) : null}
+        {identity.cv ? (
+          <div>
+            <dt>{t.cv}</dt>
+            <dd>
+              <a href={identity.cv} download>
+                {t.cvDownload}
+              </a>
+            </dd>
+          </div>
+        ) : null}
+      </dl>
     </div>
   );
 }
@@ -126,7 +133,7 @@ function ContactForm({ lang }: { lang: Lang }) {
 
   if (state.kind === 'sent') {
     return (
-      <div className="panel sent">
+      <div className="letter-body sent">
         {/* Le bouton qui avait le focus vient de disparaître : on le reprend ici. */}
         <p role="status" tabIndex={-1} ref={(element) => element?.focus()}>
           {t.sent}
@@ -155,7 +162,7 @@ function ContactForm({ lang }: { lang: Lang }) {
     ) : null;
 
   return (
-    <form ref={form} className="panel form" onSubmit={submit} noValidate>
+    <form ref={form} className="letter-body form" onSubmit={submit} noValidate>
       <div className="field half">
         <label htmlFor="contact-name">{t.name}</label>
         <input {...field('name')} type="text" autoComplete="name" required maxLength={LIMITS.name} />
