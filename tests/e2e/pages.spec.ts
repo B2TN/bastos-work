@@ -66,3 +66,15 @@ test('sécurité : en-têtes et CSP sans script intégré libre', async ({ reque
   expect(meta).toContain("'sha256-");
   expect(meta).not.toContain('unsafe-inline');
 });
+
+test('films : adresse liée au contenu, pour ne jamais resservir une ancienne vidéo', async ({ page }) => {
+  await page.goto('/chaine/studoo');
+  const urls = await page
+    .locator('video, .loop img, source')
+    .evaluateAll((all) =>
+      all.map((element) => element.getAttribute('poster') ?? element.getAttribute('src')),
+    );
+  const films = urls.filter((url) => url?.includes('/films/'));
+  expect(films.length).toBeGreaterThan(2);
+  for (const url of films) expect(url).toMatch(/\?v=[0-9a-f]{10}$/);
+});

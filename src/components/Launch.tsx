@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
-import { FILM_SCENE } from '@/data/channels';
+import { FILM_SCENE, filmUrl } from '@/data/channels';
 import { usePlaying } from '@/lib/stage';
 import { useSources } from './Loop';
 
@@ -48,7 +48,7 @@ export function Launch({ film, sky, title, pitch, label }: Props) {
         <video
           key={sources.length}
           ref={video}
-          poster={`/films/${film}-film.webp`}
+          poster={filmUrl(film, '-film.webp')}
           width={1280}
           height={720}
           muted

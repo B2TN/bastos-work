@@ -736,3 +736,7 @@ export function paginate<T>(items: T[], size = CHANNELS_PER_PAGE): (T | null)[][
 export const findChannel = (slug: string) => channels.find((channel) => channel.slug === slug);
 export const localize = (value: string | Localized, lang: 'fr' | 'en') =>
   typeof value === 'string' ? value : value[lang];
+
+/** Adresse d'un fichier de film, par exemple `filmUrl('studoo', '-film.webp')`. */
+export const filmUrl = (name: string, suffix: string) =>
+  `/films/${name}${suffix}?v=${process.env.FILMS_VERSION}`;

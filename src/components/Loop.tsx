@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/i18n/routes';
-import { filmName, type FilmId } from '@/data/channels';
+import { filmName, filmUrl, type FilmId } from '@/data/channels';
 import { usePlaying, type Layer } from '@/lib/stage';
 
 /**
@@ -40,7 +40,7 @@ export function Loop({
       {/* Image déjà compressée à la bonne taille : next/image n'apporterait rien en export statique. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`/films/${name}.webp`}
+        src={filmUrl(name, '.webp')}
         width={640}
         height={360}
         alt=""
@@ -77,8 +77,8 @@ export function Loop({
 export function useSources(name: string, onRetry?: () => void) {
   const [mp4Only, setMp4Only] = useState(false);
   const all = [
-    <source key="webm" src={`/films/${name}.webm`} type="video/webm" />,
-    <source key="mp4" src={`/films/${name}.mp4`} type="video/mp4" />,
+    <source key="webm" src={filmUrl(name, '.webm')} type="video/webm" />,
+    <source key="mp4" src={filmUrl(name, '.mp4')} type="video/mp4" />,
   ];
   return {
     name,
