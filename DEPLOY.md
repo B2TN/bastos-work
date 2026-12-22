@@ -25,7 +25,7 @@ Fait : <https://github.com/B2TN/bastos-work>, public, branche `main`. `.gitignor
 
 ### 4. Projet Pages
 
-Dans Cloudflare : **Workers & Pages > Create application**, lien **Continue to Pages** en bas de page, **Import an existing Git repository**.
+Fait : projet `bastos-work`, relié au dépôt GitHub. L'application Cloudflare n'a accès qu'à ce dépôt. Pour le recréer : **Workers & Pages > Create application**, lien **Continue to Pages**, **Import an existing Git repository**, avec ces réglages :
 
 | Réglage                         | Valeur                |
 | ------------------------------- | --------------------- |
@@ -48,7 +48,7 @@ La version de Node est lue dans `.node-version`. Ensuite, chaque `git push` publ
 | `EMAIL_API_KEY`     | clé Brevo                                          |
 | `CONTACT_TO`        | adresse qui reçoit les messages                    |
 | `CONTACT_FROM`      | expéditeur vérifié, par exemple `site@bastos.work` |
-| `RATE_LIMIT_SECRET` | 32 caractères aléatoires ou plus                   |
+| `RATE_LIMIT_SECRET` | déjà défini (aléatoire, jamais affiché)            |
 
 4. Relancer un déploiement : les secrets ne s'appliquent qu'au suivant.
 
@@ -56,11 +56,11 @@ Pour Resend : `EMAIL_PROVIDER = "resend"` dans `wrangler.toml`, et adapter la po
 
 ### 6. Domaine et vérifications
 
-1. Projet Pages, **Custom domains** : ajouter `bastos.work` et `www.bastos.work`. Supprimer d'abord les quatre anciens enregistrements DNS de Porkbun : les deux `A` de `bastos.work`, puis les `CNAME` `*` et `www`.
+1. Fait : `bastos.work` et `www.bastos.work` sont rattachés (**Custom domains**) et les quatre anciens enregistrements DNS de Porkbun sont supprimés.
 2. Fait : redirection 301 de `www` vers `bastos.work` (**Rules > Redirect Rules**).
 3. Fait : **Always Use HTTPS** (**SSL/TLS > Edge Certificates**).
 4. Laisser **Web Analytics** désactivé : le site annonce n'utiliser aucune mesure d'audience.
-5. Envoyer un vrai message par le formulaire, ouvrir une adresse au hasard (page 404), puis partager un lien de chaîne pour voir son image.
+5. Vérifié en ligne : pages, page 404, images de partage, HTTPS et en-têtes. Reste à envoyer un vrai message par le formulaire une fois Brevo prêt.
 
 Le site impose HTTPS à **tous les sous-domaines** pendant un an (HSTS). Ne pas créer de sous-domaine en HTTP simple.
 

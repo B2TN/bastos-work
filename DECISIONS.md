@@ -46,6 +46,12 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 - Sur connexion lente, un reflet parcourt la case cliquée en attendant la page.
 - Aucun bandeau de cookies tant qu'aucun traceur n'est déclaré dans `src/data/trackers.ts`.
 
+## Mise en ligne
+
+- **Cloudflare Pages, relié à GitHub.** Site statique plus une fonction : Pages suffit, gratuitement. Chaque envoi sur `main` publie le site.
+- **Dépôt public**, car la chaîne « Ce site » renvoie vers son code. Les commits utilisent l'adresse anonyme de GitHub.
+- **`www` redirige vers `bastos.work`** en 301, pour une seule adresse dans les moteurs de recherche.
+
 ## Serveur
 
 - **Un seul port d'entrée** : Caddy. Base de données et Ollama ne publient aucun port.
