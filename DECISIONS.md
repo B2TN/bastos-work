@@ -33,7 +33,8 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 - Thème clair par défaut ; « Nuit » et « Système » dans les paramètres.
 - Sons actifs dès le premier geste, à volume modéré ; musique coupée par défaut. Tout est synthétisé, sans fichier audio.
 - Les cases « Bientôt » ne sont pas cliquables, car elles ne mènent nulle part. Ondes gravées, reflet lent ; immobiles si les animations sont réduites.
-- **Horloge écrite avant le premier affichage** par un court script placé juste après elle, autorisé par son empreinte dans la CSP. C'était aussi la cause de la lenteur mobile : l'horloge, plus grand élément de l'écran, attendait tout le JavaScript.
+- **Horloge écrite avant le premier affichage** par un court script placé juste après elle, autorisé par son empreinte dans la CSP. C'était aussi la cause de la lenteur mobile : l'horloge, plus grand élément de l'écran, attendait tout le JavaScript. Les noms de jours et de mois sont écrits dans le code : le premier appel à `Intl` bloquait un téléphone lent.
+- **Dessins animés mis en route une seconde après l'activation de la page**, et seulement dans les cases visibles (`content-visibility`). Ils causaient plus de la moitié du blocage au démarrage sur mobile.
 - **L'heure et la date tiennent sous le trait bleu**, quelle que soit la taille d'écran.
 - **Cartouche en haut du menu** avec le nom. C'est aussi le titre principal de la page.
 - **Bandeau des fiches à 40 % de la hauteur.** Le dessin est montré entier à droite et son fond se prolonge sur la largeur ; chaque projet règle son cadrage (`hero`). La carte de titre s'aligne sur le texte, et la description passe dans la page.

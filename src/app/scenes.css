@@ -161,8 +161,11 @@ html:not([data-motion]) .s-back {
   opacity: 0;
 }
 
-/* Le menu recouvert par un écran ne consomme rien ; un onglet caché non plus (navigateur). */
-[data-covered] .menu :is(.scene *, .ripples, .sheen) {
+/*
+ * Le menu recouvert par un écran ne consomme rien ; un onglet caché non plus (navigateur).
+ * Au chargement, les dessins attendent que la page réponde aux clics (`data-live`, posé par Shell).
+ */
+:is([data-covered] .menu, html:not([data-live])) :is(.scene *, .ripples, .sheen) {
   animation-play-state: paused;
 }
 

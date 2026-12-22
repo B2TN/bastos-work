@@ -35,7 +35,9 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
     markHydrated();
     const stopSound = initSound();
     const stopWatching = watchEnvironment();
+    const live = setTimeout(() => document.documentElement.setAttribute('data-live', ''), 1000);
     return () => {
+      clearTimeout(live);
       stopSound();
       stopWatching();
     };

@@ -209,6 +209,8 @@
   .tile-scene {
     position: absolute;
     inset: 0;
+    /* Hors écran, la case n'est ni dessinée ni animée : sur téléphone, plus de la moitié. */
+    content-visibility: auto;
   }
   /* Reflet de plastique : une courbe claire sur le haut de la case. */
   .tile-scene::after {

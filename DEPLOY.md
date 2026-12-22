@@ -13,46 +13,15 @@ Partie A : le portfolio, gratuit sur Cloudflare Pages. Partie B : le serveur Con
 
 ### 1. Domaine
 
-Créer un compte Cloudflare avec la double authentification, puis **Domain Registration > Register Domains** et chercher `bastos.work`. S'il est pris ou refusé : `bastos.one`, puis `bastos.site`. Chez un autre vendeur, ajouter ensuite le domaine à Cloudflare et y pointer les serveurs DNS indiqués.
+Fait. `bastos.work` a été acheté chez Porkbun ; Cloudflare gère ses DNS (plan gratuit). Ne pas changer les serveurs de noms.
 
 ### 2. Compteur anti-abus
 
-```powershell
-npx wrangler login
-npx wrangler kv namespace create RATE_LIMIT
-```
-
-Coller l'identifiant affiché dans `wrangler.toml`, à la place de `A_REMPLACER_PAR_L_ID_KV`. Sans cela, le déploiement échoue.
+Fait. L'espace KV `RATE_LIMIT` existe et son identifiant est dans `wrangler.toml`. Pour en recréer un : `npx wrangler kv namespace create RATE_LIMIT`, puis remplacer l'identifiant.
 
 ### 3. Dépôt GitHub
 
-Créer un dépôt vide sur GitHub, puis :
-
-```powershell
-git init -b main
-```
-
-```powershell
-git add .
-```
-
-```powershell
-git status
-```
-
-Vérifier que ni `.dev.vars` ni aucun `.env` n'apparaît dans la liste, puis :
-
-```powershell
-git commit -m "Premier envoi"
-```
-
-```powershell
-git remote add origin https://github.com/b2tn/bastos-work.git
-```
-
-```powershell
-git push -u origin main
-```
+Fait : <https://github.com/B2TN/bastos-work>, public, branche `main`. `.gitignore` exclut `.env` et `.dev.vars`.
 
 ### 4. Projet Pages
 
@@ -87,9 +56,9 @@ Pour Resend : `EMAIL_PROVIDER = "resend"` dans `wrangler.toml`, et adapter la po
 
 ### 6. Domaine et vérifications
 
-1. Projet Pages, **Custom domains** : ajouter `bastos.work` et `www.bastos.work`.
-2. **Rules > Redirect Rules** : rediriger `www.bastos.work/*` vers `https://bastos.work/${1}` en 301.
-3. **SSL/TLS > Edge Certificates** : activer **Always Use HTTPS**.
+1. Projet Pages, **Custom domains** : ajouter `bastos.work` et `www.bastos.work`. Supprimer d'abord les quatre anciens enregistrements DNS de Porkbun : les deux `A` de `bastos.work`, puis les `CNAME` `*` et `www`.
+2. Fait : redirection 301 de `www` vers `bastos.work` (**Rules > Redirect Rules**).
+3. Fait : **Always Use HTTPS** (**SSL/TLS > Edge Certificates**).
 4. Laisser **Web Analytics** désactivé : le site annonce n'utiliser aucune mesure d'audience.
 5. Envoyer un vrai message par le formulaire, ouvrir une adresse au hasard (page 404), puis partager un lien de chaîne pour voir son image.
 
