@@ -944,6 +944,13 @@
   .pill:focus-visible {
     outline-offset: 8px;
   }
+  @media (max-width: 719px) {
+    .pill {
+      padding-inline: 14px;
+      font-size: 1rem;
+      white-space: nowrap;
+    }
+  }
   @media (hover: hover) and (pointer: fine) {
     .pill:not(:disabled):hover {
       transform: scale(1.03);
