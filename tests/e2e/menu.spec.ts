@@ -117,7 +117,8 @@ test('le bouton retour du navigateur ferme puis rouvre la chaîne', async ({ pag
 
 test('clavier : flèches, Entrée, Échap', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.clock-time')).toBeVisible();
+  // L'heure s'affiche avant l'application ; la main, elle, arrive quand le clavier répond.
+  await expect(page.locator('.hand')).toBeAttached();
   await page.keyboard.press('ArrowRight');
   await expect(tile(page, 'ia-agent')).toBeFocused();
   await page.keyboard.press('ArrowRight');

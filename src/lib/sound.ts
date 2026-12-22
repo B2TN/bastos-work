@@ -154,7 +154,8 @@ export function initSound() {
   gestures.forEach((gesture) => window.addEventListener(gesture, unlock, options));
   // Une seconde après l'arrivée, pour ne pas retarder le premier affichage.
   const attempt = setTimeout(() => {
-    if (getPrefs().music) start();
+    // Ouvrir le moteur audio fige un téléphone lent : on ne le fait que si le navigateur accepte déjà le son.
+    if (getPrefs().music) new Audio('/silence.wav').play().then(start, () => {});
   }, 1000);
   document.addEventListener('visibilitychange', sync);
   const unsubscribe = subscribePrefs(sync);
