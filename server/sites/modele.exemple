@@ -1,0 +1,5 @@
+# Copier en nom-du-projet.caddy, puis : docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile
+NOM.{$BASE_DOMAIN} {
+	import commun
+	reverse_proxy NOM-DU-SERVICE:PORT
+}

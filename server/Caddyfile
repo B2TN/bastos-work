@@ -1,0 +1,17 @@
+# HTTPS automatique (Let's Encrypt). Un fichier par sous-domaine dans sites/.
+{
+	email {$ACME_EMAIL}
+}
+
+(commun) {
+	encode
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+		defer
+	}
+}
+
+import sites/*.caddy

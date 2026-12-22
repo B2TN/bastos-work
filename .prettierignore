@@ -1,0 +1,10 @@
+.next
+out
+.claude
+.wrangler
+node_modules
+test-results
+playwright-report
+package-lock.json
+next-env.d.ts
+revue

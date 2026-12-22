@@ -1,0 +1,108 @@
+# Serveur Contabo : une passerelle HTTPS (Caddy) devant des projets isolés.
+# Seul Caddy publie des ports. Les services facultatifs s'activent avec COMPOSE_PROFILES dans .env.
+name: bastos
+
+x-base: &base
+  restart: unless-stopped
+  security_opt: ['no-new-privileges:true']
+  pids_limit: 256
+  logging:
+    driver: json-file
+    options: { max-size: 10m, max-file: '3' }
+
+services:
+  caddy:
+    <<: *base
+    image: caddy:2.11-alpine
+    ports: ['80:80', '443:443', '443:443/udp']
+    environment:
+      BASE_DOMAIN: ${BASE_DOMAIN:?BASE_DOMAIN manque dans .env}
+      ACME_EMAIL: ${ACME_EMAIL:?ACME_EMAIL manque dans .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./sites:/etc/caddy/sites:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [passerelle]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    mem_limit: 256m
+    cpus: 1
+
+  # ---------- Studoo (profil « studoo ») ----------
+  studoo-web:
+    <<: *base
+    profiles: [studoo]
+    build: &studoo-build
+      context: ./projets/studoo # git clone https://github.com/b2tn/studoo projets/studoo
+      dockerfile: ../../studoo/Dockerfile
+      target: web
+      additional_contexts: { config: ./studoo }
+    networks: [passerelle]
+    mem_limit: 128m
+    cpus: 0.5
+
+  studoo-api:
+    <<: *base
+    profiles: [studoo]
+    build:
+      <<: *studoo-build
+      target: api
+    env_file: [{ path: ./projets/studoo.env, required: false }]
+    environment:
+      APP_URL: https://studoo.${BASE_DOMAIN}
+      DATABASE_URL: postgresql+psycopg://studoo:${STUDOO_DB_PASSWORD:-}@postgres:5432/studoo
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [passerelle, donnees]
+    cap_drop: [ALL]
+    mem_limit: 768m
+    cpus: 2
+
+  # ---------- Base de données (profil « studoo » ou « postgres ») ----------
+  postgres:
+    <<: *base
+    profiles: [studoo, postgres]
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      STUDOO_DB_PASSWORD: ${STUDOO_DB_PASSWORD:-}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres-init.sh:/docker-entrypoint-initdb.d/10-bases.sh:ro
+    healthcheck:
+      test: ['CMD', 'pg_isready', '-U', 'postgres']
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    networks: [donnees]
+    shm_size: 128m
+    mem_limit: 1g
+    cpus: 2
+
+  # ---------- Petit modèle local, facultatif (profil « ollama ») ----------
+  # Aucun port publié et absent du réseau de Caddy : joignable seulement par les projets placés sur le réseau « ia ».
+  ollama:
+    <<: *base
+    profiles: [ollama]
+    image: ollama/ollama:0.40.25
+    environment:
+      OLLAMA_KEEP_ALIVE: 5m # rend la mémoire après 5 minutes sans demande
+      OLLAMA_NUM_PARALLEL: 1
+      OLLAMA_MAX_LOADED_MODELS: 1
+    volumes: ['ollama_data:/root/.ollama']
+    networks: [ia]
+    mem_limit: 4g
+    cpus: 3
+
+networks:
+  passerelle:
+  donnees:
+    internal: true # aucun accès à Internet
+  ia:
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:
+  ollama_data:

@@ -1,0 +1,9 @@
+# Prioritaire sur le .dockerignore de Studoo, qui ne laisse passer que les fichiers de son worker.
+*
+!requirements.txt
+!backend/studoo
+!frontend
+**/node_modules
+**/__pycache__
+**/dist
+**/.env*

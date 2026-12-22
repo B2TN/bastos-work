@@ -1,0 +1,13 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["esnext"],
+    "types": ["@cloudflare/workers-types", "node"],
+    "incremental": false,
+    "plugins": [],
+    "paths": {},
+    "allowImportingTsExtensions": true
+  },
+  "include": ["**/*.ts", "../src/lib/contact.ts", "../tests/unit/contact-api.test.ts"],
+  "exclude": []
+}

@@ -1,0 +1,9 @@
+studoo.{$BASE_DOMAIN} {
+	import commun
+	handle /api/* {
+		reverse_proxy studoo-api:8000
+	}
+	handle {
+		reverse_proxy studoo-web:80
+	}
+}

@@ -1,0 +1,13 @@
+# Projet Cloudflare Pages. Les secrets ne vont jamais ici : voir DEPLOY.md.
+name = "bastos-work"
+pages_build_output_dir = "./out"
+compatibility_date = "2026-12-17"
+
+[vars]
+EMAIL_PROVIDER = "brevo" # ou "resend"
+
+# Compteur anti-abus du formulaire.
+# Cet identifiant n'est pas un secret : il ne sert à rien sans accès au compte Cloudflare.
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "f1aed06045974d7996d8a59d6efa662f"

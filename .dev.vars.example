@@ -1,0 +1,13 @@
+# Copier en .dev.vars pour essayer le formulaire en local avec `npm start`.
+# En production, ces valeurs sont des secrets Cloudflare Pages (voir DEPLOY.md).
+
+# 1 = accepte le message sans rien envoyer. Ne jamais mettre en production.
+CONTACT_DRY_RUN=1
+
+# Au moins 32 caractères aléatoires.
+RATE_LIMIT_SECRET=valeur-locale-sans-importance
+
+# Clé d'API Brevo ou Resend, destinataire, expéditeur vérifié.
+EMAIL_API_KEY=
+CONTACT_TO=
+CONTACT_FROM=

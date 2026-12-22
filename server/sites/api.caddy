@@ -1,0 +1,6 @@
+# Réservé aux futures API. /sante sert de test de disponibilité.
+api.{$BASE_DOMAIN} {
+	import commun
+	respond /sante "ok" 200
+	respond 404
+}

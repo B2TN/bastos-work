@@ -1,0 +1,5 @@
+# Les scripts du serveur doivent garder des fins de ligne Linux, même depuis Windows.
+* text=auto eol=lf
+*.webp binary
+*.png binary
+*.woff2 binary
