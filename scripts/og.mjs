@@ -16,20 +16,18 @@ const shoot = async (path, name, css) => {
   await page.goto(base + path);
   await page.addStyleTag({ content: css }).catch(() => {});
   await page.waitForTimeout(2600);
-  await page.screenshot({ path: `public/og/${name}.png` });
+  await page.screenshot({ path: `public/og/${name}.jpg`, type: 'jpeg', quality: 80 });
 };
 const hide = '.actions, .hand, .bar { display: none !important }';
 await shoot('/', 'accueil', `${hide} .arrow { visibility: hidden } .menu { padding: 0 !important }`);
-// Animations réduites : l'écran de lancement montre son image fixe et ses trois phrases.
+// Animations réduites : l'écran de lancement montre l'image fixe du film, son nom peint compris.
 await page.emulateMedia({ reducedMotion: 'reduce' });
 for (const slug of slugs) {
   await shoot(
     `/chaine/${slug}`,
     slug,
     `${hide} .launch-film { height: 630px !important }
-     .launch-text { bottom: 20px !important; padding: 12px 44px 16px !important }
-     .launch-text h1 { font-size: 40px !important } .pitch { font-size: 0 !important }
-     .pitch li:first-child { font-size: 26px !important }`,
+     .launch-text { display: none !important }`,
   );
 }
 await page.setViewportSize({ width: 180, height: 180 });

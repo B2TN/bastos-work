@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import { statSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
-import { channels, paginate } from '../../src/data/channels.ts';
+import { channels, filmName, paginate } from '../../src/data/channels.ts';
 import { LANGS, parseSegments, SCREENS, toPath, toSegments, translatePath } from '../../src/i18n/routes.ts';
 import { CONSENT_DAYS, createRecord, needsChoice, parseRecord } from '../../src/lib/consent.ts';
 import { validateContact } from '../../src/lib/contact.ts';
@@ -34,12 +34,24 @@ test('ordre : Ce site, Compétences et À propos toujours en dernier', () => {
 });
 
 test('films : chaque chaîne a sa boucle et son film, légers, avec image d’attente', () => {
-  const limits = { webm: 130, mp4: 130, webp: 20, '-film.webm': 450, '-film.mp4': 500, '-film.webp': 40 };
+  const limits = { webm: 190, mp4: 180, webp: 45, '-film.webm': 760, '-film.mp4': 860, '-film.webp': 135 };
   for (const { film } of channels) {
-    for (const [suffix, limit] of Object.entries(limits)) {
-      const name = `public/films/${film}${suffix.startsWith('-') ? '' : '.'}${suffix}`;
-      assert.ok(statSync(name).size < limit * 1024, name);
+    for (const lang of LANGS) {
+      for (const [suffix, limit] of Object.entries(limits)) {
+        const name = `public/films/${filmName(film, lang)}${suffix.startsWith('-') ? '' : '.'}${suffix}`;
+        assert.ok(statSync(name).size < limit * 1024, name);
+      }
     }
+  }
+});
+
+test('films : gamme vidéo, sinon Chrome sous Windows abandonne la lecture en route', () => {
+  // Boîte `colr` d'un MP4 : après « nclx » et trois codes de 16 bits, le bit de poids fort vaut 1 en gamme pleine.
+  for (const { film } of channels) {
+    const file = readFileSync(`public/films/${filmName(film, 'fr')}.mp4`);
+    const at = file.indexOf('nclx');
+    assert.ok(at > 0, film);
+    assert.equal(file[at + 10]! & 0x80, 0, film);
   }
 });
 

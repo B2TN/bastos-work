@@ -91,8 +91,12 @@ export function LegalNotice({ lang }: { lang: Lang }) {
         </p>
         <h2>Crédits</h2>
         <ul>
-          <li>Police : M PLUS Rounded 1c, par The M+ FONTS Project, sous SIL Open Font License 1.1</li>
-          <li>Site : Next.js, React, Tailwind CSS et Motion, sous licence MIT</li>
+          <li>
+            Polices : Zen Maru Gothic et DSEG7 pour l’horloge ; Righteous, Audiowide, Cinzel, Black Ops One,
+            Bowlby One, M PLUS Rounded 1c, Alfa Slab One et Lobster dans les films (SIL Open Font License 1.1)
+            ; Permanent Marker (Apache 2.0)
+          </li>
+          <li>Site : Next.js, React et Tailwind CSS, sous licence MIT</li>
           <li>Icônes, miniatures et sons : créations originales</li>
         </ul>
         <h2>Signaler un contenu</h2>
@@ -153,8 +157,12 @@ export function LegalNotice({ lang }: { lang: Lang }) {
       </p>
       <h2>Credits</h2>
       <ul>
-        <li>Typeface: M PLUS Rounded 1c, by The M+ FONTS Project, under the SIL Open Font License 1.1</li>
-        <li>Site: Next.js, React, Tailwind CSS and Motion, under the MIT License</li>
+        <li>
+          Typefaces: Zen Maru Gothic, and DSEG7 for the clock; Righteous, Audiowide, Cinzel, Black Ops One,
+          Bowlby One, M PLUS Rounded 1c, Alfa Slab One and Lobster in the films (SIL Open Font License 1.1);
+          Permanent Marker (Apache 2.0)
+        </li>
+        <li>Site: Next.js, React and Tailwind CSS, under the MIT License</li>
         <li>Icons, thumbnails and sounds: original work</li>
       </ul>
       <h2>Reporting content</h2>

@@ -1,66 +1,86 @@
 import { Composition, Folder } from 'remotion';
+import './fonts';
 import { about } from './about';
 import { agent } from './agent';
 import { gunbam } from './gunbam';
 import { iptv } from './iptv';
-import { H, LOOP, SCENE, Shot, Svg, useTime, W } from './kit';
 import { lab } from './lab';
 import { olympus } from './olympus';
-import type { Show } from './show';
 import { site } from './site';
 import { skills } from './skills';
 import { studoo } from './studoo';
+import { LOOP, SCENE, Shot, Svg, Title, useTime } from './kit';
+import type { Lang, Show } from './show';
 
-/** Clés = `scene` de src/data/channels.ts : elles donnent le nom des fichiers dans public/films. */
+/** Clés = `film` de src/data/channels.ts : elles donnent le nom des fichiers dans public/films. */
 const shows: Record<string, Show> = { agent, iptv, studoo, olympus, gunbam, lab, site, skills, about };
 
-function Thumb({ id }: { id: string }) {
+const name = ({ title }: Show, lang: Lang) => (typeof title === 'string' ? title : title[lang]);
+
+function Thumb({ id, lang }: { id: string; lang: Lang }) {
   const t = useTime();
   const show = shows[id]!;
   return (
     <Svg>
-      {show.sky(t, LOOP)}
-      <show.Thumb t={t} />
+      <show.Hero t={t} />
+      <Title text={name(show, lang)} look={show.look} clock={t} />
     </Svg>
   );
 }
 
-function Film({ id }: { id: string }) {
+function Film({ id, lang }: { id: string; lang: Lang }) {
   const t = useTime();
   const show = shows[id]!;
+  const [Second, Third] = show.shots;
   return (
     <Svg>
-      {show.sky(t, SCENE * show.shots.length)}
-      {show.shots.map((Scene, i) => (
-        <Shot key={i} t={t - i * SCENE}>
-          <Scene t={t - i * SCENE} />
-        </Shot>
-      ))}
+      <Shot t={t}>
+        <show.Hero t={t} />
+      </Shot>
+      {t < SCENE ? (
+        <Title
+          text={name(show, lang)}
+          look={show.look}
+          t={t}
+          clock={t}
+          s={1.22}
+          y={(show.look.y ?? 52) + 10}
+        />
+      ) : null}
+      <Shot t={t - SCENE}>
+        <Second t={t - SCENE} />
+      </Shot>
+      <Shot t={t - SCENE * 2}>
+        <Third t={t - SCENE * 2} />
+      </Shot>
     </Svg>
   );
 }
 
 const FPS = 30;
+/** Une version par langue seulement quand le nom change : `skills-fr-boucle`, sinon `iptv-boucle`. */
 export const Root = () =>
-  Object.keys(shows).map((id) => (
+  Object.entries(shows).map(([id, show]) => (
     <Folder key={id} name={id}>
-      <Composition
-        id={`${id}-boucle`}
-        component={Thumb}
-        defaultProps={{ id }}
-        width={W}
-        height={H}
-        fps={FPS}
-        durationInFrames={LOOP * FPS}
-      />
-      <Composition
-        id={`${id}-film`}
-        component={Film}
-        defaultProps={{ id }}
-        width={W}
-        height={H}
-        fps={FPS}
-        durationInFrames={SCENE * 3 * FPS}
-      />
+      {(typeof show.title === 'string' ? ([''] as const) : (['-fr', '-en'] as const)).map((suffix) => {
+        const defaultProps = { id, lang: (suffix.slice(1) || 'fr') as Lang };
+        const size = { width: 1280, height: 720, fps: FPS, defaultProps };
+        return [
+          <Composition
+            key="b"
+            id={`${id}${suffix}-boucle`}
+            component={Thumb}
+            durationInFrames={LOOP * FPS}
+            {...size}
+          />,
+          <Composition
+            key="f"
+            id={`${id}${suffix}-film`}
+            component={Film}
+            durationInFrames={SCENE * 3 * FPS}
+            {...size}
+          />,
+        ];
+      })}
     </Folder>
   ));

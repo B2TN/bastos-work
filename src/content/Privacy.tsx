@@ -76,8 +76,8 @@ export function Privacy({ lang }: { lang: Lang }) {
         </p>
         <ul>
           <li>
-            <code>bastos:prefs:v1</code> : thème, son, volume, musique, curseur, animations, et le fait que la
-            page Contact a déjà été ouverte. Conservé jusqu’à ce que vous l’effaciez.
+            <code>bastos:prefs:v1</code> : thème, son, volume, musique, effet télévision, curseur, animations,
+            et le fait que la page Contact a déjà été ouverte. Conservé jusqu’à ce que vous l’effaciez.
           </li>
           <li>
             <code>bastos:consent:v1</code> : votre choix sur les traceurs, avec sa date et un identifiant
@@ -199,8 +199,8 @@ export function Privacy({ lang }: { lang: Lang }) {
       </p>
       <ul>
         <li>
-          <code>bastos:prefs:v1</code>: theme, sound, volume, music, cursor, motion, and whether the Contact
-          page has been opened. Kept until you clear it.
+          <code>bastos:prefs:v1</code>: theme, sound, volume, music, TV effect, cursor, motion, and whether
+          the Contact page has been opened. Kept until you clear it.
         </li>
         <li>
           <code>bastos:consent:v1</code>: your choice on trackers, with its date and a random identifier. Only

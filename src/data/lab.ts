@@ -10,12 +10,12 @@ export interface Experiment {
 
 export const experiments: Experiment[] = [
   {
-    title: { fr: 'La main au bout du ressort', en: 'The hand on a spring' },
+    title: { fr: 'Une télé par-dessus la page', en: 'A TV over the page' },
     text: {
-      fr: 'Un curseur dessiné en SVG qui suit la souris avec un ressort, penche selon la vitesse et plie l’index au clic.',
-      en: 'A cursor drawn in SVG that follows the mouse on a spring, leans with speed and bends its finger on click.',
+      fr: 'Lignes de balayage, neige et bords sombres d’un vieux téléviseur, en CSS. Le dosage se règle dans les paramètres.',
+      en: 'Scanlines, noise and the dark edges of an old television, in CSS. Its strength is adjustable in the settings.',
     },
-    tools: ['SVG', 'Motion'],
+    tools: ['CSS'],
   },
   {
     title: { fr: 'Des sons sans fichier audio', en: 'Sounds without audio files' },

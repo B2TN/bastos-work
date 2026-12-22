@@ -138,6 +138,33 @@ test('clavier : flèches, Entrée, Échap', async ({ page }) => {
   await expect(page.locator('.bar a:focus')).toHaveCount(1);
 });
 
+test('ouverture : l’image de la case grandit jusqu’à la place du film, sans éclair blanc', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    // Au ralenti, pour mesurer en route.
+    const animate = Element.prototype.animate;
+    Element.prototype.animate = function (...args) {
+      const animation = animate.apply(this, args);
+      animation.playbackRate = 0.15;
+      return animation;
+    };
+  });
+  const from = (await tile(page, 'studoo').boundingBox())!;
+  await tile(page, 'studoo').click();
+  const zoom = page.locator('.screen-zoom');
+  await expect(zoom).toBeVisible();
+  const start = (await zoom.boundingBox())!;
+  expect(start.width).toBeLessThan(from.width * 2.5);
+  await opened(page);
+  const end = (await zoom.boundingBox())!;
+  const film = (await page.locator('.launch-film').boundingBox())!;
+  expect(Math.abs(end.width - film.width)).toBeLessThan(2);
+  expect(Math.abs(end.y - film.y)).toBeLessThan(2);
+  await expect(page.locator('.veil')).toHaveCount(0);
+});
+
 test('Échap pendant l’ouverture ne bloque rien', async ({ page }) => {
   await page.goto('/');
   await tile(page, 'lab').click();
@@ -155,6 +182,19 @@ test('curseur main : présent à la souris, retiré sur demande', async ({ page 
   await page.mouse.move(400, 200);
   await page.mouse.move(420, 210);
   await expect(page.locator('.hand[data-visible]')).toBeAttached();
+  // Une seule main : la flèche du système a disparu partout, et le bout de l'index est au point de clic.
+  const { left, top, arrows } = await page.evaluate(() => {
+    const finger = document.querySelector('.hand-finger')!.getBoundingClientRect();
+    const all = [...document.querySelectorAll('body *:not(source)')];
+    return {
+      left: finger.left,
+      top: finger.top,
+      arrows: all.filter((element) => getComputedStyle(element).cursor !== 'none').length,
+    };
+  });
+  expect(arrows).toBe(0);
+  expect(Math.abs(top - 210)).toBeLessThan(3);
+  expect(Math.abs(left - 420)).toBeLessThan(8);
   await page.mouse.down();
   await expect(page.locator('.hand[data-pressed]')).toBeAttached();
   await page.goto('/parametres');

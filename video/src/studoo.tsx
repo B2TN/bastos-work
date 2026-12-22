@@ -1,292 +1,359 @@
-import {
-  at,
-  Ball,
-  blink,
-  Box,
-  Burst,
-  clamp,
-  cycle,
-  Eyes,
-  G,
-  Glyph,
-  hop,
-  mix,
-  Shadow,
-  Star,
-  tint,
-  wave,
-  W,
-  H,
-  type GlyphName,
-} from './kit';
+import { at, Backdrop, clamp, E, G, Grain, L, Light, mix, P, pulse, R, smooth, TAU, tube, wave } from './kit';
+import { BLACK, CREAM, SILVER } from './props';
 import type { Show } from './show';
 
-const INK = '#4a5f8f';
-const Paper = () => (
+const INK = '#2a3a78';
+/** Bureau vu de dessus : planches, lampe à gauche. */
+const Desk = () => (
+  <Backdrop f={['#a8602f', '#8a4a22', '#5d2d13']}>
+    {[36, 98, 160, 222].map((y) => (
+      <g key={y}>
+        <rect x={-40} y={y} width={560} height={1.6} fill="#2e1407" opacity={0.65} />
+        <rect x={-40} y={y + 1.8} width={560} height={0.8} fill="#e0a066" opacity={0.5} />
+        <L
+          d={`M-20 ${y + 22}C100 ${y + 14} 160 ${y + 32} 300 ${y + 21}S440 ${y + 28} 520 ${y + 20}M-20 ${y + 42}C120 ${y + 50} 260 ${y + 34} 520 ${y + 46}`}
+          c="#4d230d"
+          w={0.9}
+          o={0.4}
+        />
+      </g>
+    ))}
+    <Light x={90} y={30} r={300} o={0.5} />
+  </Backdrop>
+);
+const Drop = ({ d, o = 0.5 }: { d: string; o?: number }) => (
+  <path d={d} fill="#1c0a04" opacity={o} filter="url(#soft)" transform="translate(5 7)" />
+);
+
+const words = (x: number, y: number, n: number, seed: number) => {
+  const pts: [number, number][] = [];
+  for (let i = 0; i <= n * 5; i++) {
+    pts.push([x + i * 1.9, y + Math.sin(i * 1.9 + seed) * (2.1 + Math.sin(i * 0.7 + seed) * 1.3)]);
+  }
+  return smooth(pts);
+};
+const Lines = ({ x }: { x: number }) => (
   <>
-    <linearGradient id="paper" x1="0" x2="0" y1="0" y2="1">
-      <stop offset="0" stopColor="#fffdf6" />
-      <stop offset="1" stopColor="#fff3dc" />
-    </linearGradient>
-    <rect width={W} height={H} fill="url(#paper)" />
-    <g stroke="#c9dcf3" strokeWidth="3">
-      {Array.from({ length: 20 }, (_, i) => (
-        <path key={i} d={`M${i * 66 + 12} 0V720`} />
-      ))}
-      {Array.from({ length: 11 }, (_, i) => (
-        <path key={i} d={`M0 ${i * 66 + 30}H1280`} />
-      ))}
-    </g>
-    <path d="M144 0V720" stroke="#ffb3c4" strokeWidth="6" />
+    {Array.from({ length: 9 }, (_, i) => (
+      <path key={i} d={`M${x} ${-46 + i * 12}h104`} stroke="#8fb2cf" strokeWidth={0.7} />
+    ))}
+  </>
+);
+const Triangle = () => (
+  <>
+    <L d="M-92 20L-92-24-34 20Z" c={INK} w={1.8} />
+    <L d="M-92 12H-84V20" c={INK} w={1.2} />
+    <path d="M-92 20L-92-24-34 20Z" fill="#f4c64a" opacity="0.55" />
+    <L d={words(-96, -42, 5, 1)} c="#b5342a" w={1.7} />
+    <L d={words(-96, 38, 7, 4)} c={INK} w={1.4} />
   </>
 );
 
-/** Post-it vivant, coin plié. */
-const Note = ({
-  c,
-  t,
-  s = 1,
-  look = 0,
-  face = true,
-  children,
-}: {
-  c: string;
-  t: number;
-  s?: number;
-  look?: number;
-  face?: boolean;
-  children?: React.ReactNode;
-}) => (
-  <g transform={`scale(${s})`}>
-    <path d="M-124-112H128V96L88 142H-120Z" fill={INK} opacity="0.14" transform="translate(8 14)" />
-    <linearGradient id={`n${c.slice(1)}`} x1="0" x2="0" y1="0" y2="1">
-      <stop offset="0" stopColor={tint(c, 0.45)} />
-      <stop offset="1" stopColor={c} />
-    </linearGradient>
-    <path
-      d="M-112-126H112A16 16 0 0 1 128-110V86L82 130H-112A16 16 0 0 1-128 114V-110A16 16 0 0 1-112-126Z"
-      fill={`url(#n${c.slice(1)})`}
-    />
-    <path d="M128 86H98A16 16 0 0 0 82 102V130Z" fill={tint(c, 0.6)} />
-    <rect x={-46} y={-146} width={92} height={36} rx={6} fill="#fff" opacity="0.75" />
-    {face ? <Eyes gap={92} h={54} open={blink(t)} dx={look * 14} dy={-14} c={INK} cheeks="#ff7fa5" /> : null}
+const Pencil = ({ x, y, r = 34 }: { x: number; y: number; r?: number }) => (
+  <G x={x} y={y} r={r}>
+    <path d="M4 6L14-8H26V-96H14Z" fill="#1c0a04" opacity="0.4" filter="url(#soft)" />
+    <Grain>
+      <P d="M0 0L-5.500-15H5.500Z" f={['#f6d9a8', '#d19b5c']} dir="c" />
+      <P d="M0 0L-1.800-5H1.800Z" f="#20222c" />
+      <R x={-5.5} y={-88} w={11} h={73.5} f={['#ffe07a', '#f0a92a', '#b46a12']} dir="c" />
+      <R x={-5.5} y={-95} w={11} h={8} f={SILVER} dir="c" />
+      <R x={-5.5} y={-106} w={11} h={12} r={4} f={['#f59aa0', '#c94f5f', '#8f2c40']} dir="c" />
+    </Grain>
+    <L d="M-1.600-86V-17" c="#fff3c0" w={1.2} o={0.7} />
+  </G>
+);
+
+const Mug = ({ t }: { t: number }) => (
+  <>
+    <Drop d="M-27 0A27 27 0 1 0 27 0A27 27 0 1 0-27 0Z" />
+    <Grain>
+      <P
+        d={tube(
+          [
+            [18, 8],
+            [30, 14],
+            [43, 20],
+          ],
+          [9, 8, 9],
+        )}
+        f={['#e9633c', '#96280f']}
+      />
+      <E rx={26} f={['#ff8a5c', '#d2431f', '#7d1f0c']} />
+      <E rx={20.5} f={['#8a4a22', '#4a220d', '#2a1006']} />
+    </Grain>
+    {[0, 1].map((i) => (
+      <G key={i} r={(t / 5) * 360 + i * 180}>
+        <L d="M4-3A9 9 0 0 1-9 8" c="#e9c9a0" w={2} o={0.6} />
+      </G>
+    ))}
+  </>
+);
+const Headphones = () => (
+  <>
+    <Drop d="M-34 10A34 34 0 0 1 34 10L44 40H20L24 10A24 24 0 0 0-24 10L-20 40H-44Z" o={0.4} />
+    <Grain>
+      <P
+        d={tube(
+          [
+            [-32, 18],
+            [-30, -16],
+            [0, -36],
+            [30, -16],
+            [32, 18],
+          ],
+          [8, 9, 10, 9, 8],
+        )}
+        f={BLACK}
+      />
+      <R x={-44} y={8} w={20} h={34} r={9} f={['#4fb399', '#2b7d69', '#123f38']} dir="c" />
+      <R x={24} y={8} w={20} h={34} r={9} f={['#4fb399', '#2b7d69', '#123f38']} dir="c" />
+    </Grain>
+    <L d="M-22-24C-12-32 4-34 14-30" c="#fff" w={1.8} o={0.4} />
+  </>
+);
+const Sticky = ({ f, children }: { f: readonly string[]; children?: React.ReactNode }) => (
+  <>
+    <Drop d="M-20-20H20V22H-20Z" o={0.35} />
+    <Grain>
+      <P d="M-20-20H20C20-4 21 8 23 20 8 19-6 20-20 20Z" f={f} />
+    </Grain>
     {children}
-  </g>
+  </>
 );
 
-const Pencil = ({ s = 1 }: { s?: number }) => (
-  <g transform={`scale(${s}) rotate(32)`}>
-    <path d="M0 0L-22-54H22Z" fill="#ffe3bd" />
-    <path d="M0 0L-8-20H8Z" fill={INK} />
-    <rect x={-22} y={-230} width={44} height={178} fill="#ffc94d" />
-    <rect x={-22} y={-230} width={15} height={178} fill="#ffdf8f" />
-    <rect x={-22} y={-256} width={44} height={28} fill="#c5d6e6" />
-    <rect x={-22} y={-292} width={44} height={42} rx={14} fill="#ff9db5" />
-  </g>
-);
-
-const LINE =
-  'M0 0C20-46 48-46 44 0S72 30 92-10s34-34 40 0 24 34 48-8 40-34 44 0 28 26 44 0 26-52 52-52-16 62 12 62 34-40 60-40 14 46 42 46 34-24 56-32';
-
-const Write = ({ k, x, y, s = 1 }: { k: number; x: number; y: number; s?: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}>
-    <path
-      d={LINE}
-      pathLength={1}
-      fill="none"
-      stroke={INK}
-      strokeWidth={13}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeDasharray="1 1"
-      strokeDashoffset={1 - k}
-      opacity={k > 0.002 ? 1 : 0}
-    />
-  </g>
-);
-
-/** Fiche qui se retourne : question, puis réponse. */
-const Flash = ({ turn, s = 1 }: { turn: number; s?: number }) => {
-  const back = Math.cos(turn * Math.PI) < 0;
+const Notebook = ({ t }: { t: number }) => {
+  const rows = [0, 1, 2, 3];
+  const flip = at(t, 4.05, 0.9, 'power2.inOut');
+  const write = (i: number) => clamp((t - 0.3 - i * 0.8) / 0.65);
+  const page = (
+    <>
+      <Grain soft>
+        <P d="M0-58C30-63 80-62 116-58V62C80 58 30 57 0 62Z" f={['#e6cfa0', '#fff6e0', '#fbe9c4']} dir="h" />
+      </Grain>
+      <Lines x={8} />
+      <path d="M20-59V60" stroke="#d8655c" strokeWidth={0.8} />
+    </>
+  );
   return (
-    <G sx={Math.max(0.03, Math.abs(Math.cos(turn * Math.PI))) * s} sy={s}>
-      <Box w={330} h={226} r={36} c={back ? '#8fe0a6' : '#ffe07a'} />
-      {back ? (
-        <Glyph name="check" s={3} w={8} />
-      ) : (
-        <>
-          <path
-            d="M-32-22a33 33 0 1 1 46 31c-13 6-14 12-14 21"
-            fill="none"
-            stroke={INK}
-            strokeWidth="17"
-            strokeLinecap="round"
-          />
-          <circle cy={62} r={11} fill={INK} />
-        </>
-      )}
-    </G>
+    <>
+      <Drop d="M-120-60H120V66H-120Z" />
+      <Grain>
+        <R x={-121} y={-61} w={242} h={127} r={4} f={['#36508f', '#1c2c5a']} />
+      </Grain>
+      <Grain soft>
+        <P
+          d="M0-58C-30-63-80-62-116-58V62C-80 58-30 57 0 62Z"
+          f={['#fbe9c4', '#fff6e0', '#dcc190']}
+          dir="h"
+        />
+      </Grain>
+      <Lines x={-112} />
+      <Triangle />
+      {page}
+      {/* Au tour de page, l'écriture part avec la feuille. */}
+      <g opacity={flip > 0 ? 0 : 1}>
+        <rect
+          x={25}
+          y={-29}
+          width={80 * at(t, 2.95, 0.6, 'power1.inOut')}
+          height={8}
+          fill="#ffd23c"
+          opacity="0.7"
+        />
+        {rows.map((i) => (
+          <L key={i} d={words(26, -37 + i * 24, [8, 8, 7, 5][i]!, i * 2)} c={INK} w={1.7} k={write(i)} />
+        ))}
+      </g>
+      {flip > 0 && flip < 1 ? (
+        <G
+          sx={Math.cos(flip * Math.PI)}
+          sy={1 + Math.sin(flip * Math.PI) * 0.05}
+          y={-Math.sin(flip * Math.PI) * 5}
+        >
+          {page}
+          {flip < 0.5 ? (
+            rows.map((i) => (
+              <L key={i} d={words(26, -37 + i * 24, [8, 8, 7, 5][i]!, i * 2)} c={INK} w={1.7} />
+            ))
+          ) : (
+            <g transform="scale(-1 1)">
+              <Triangle />
+            </g>
+          )}
+        </G>
+      ) : null}
+    </>
   );
 };
 
-const Thumb = ({ t }: { t: number }) => {
-  const write = clamp((cycle(t, 5) * 5) / 2.6);
-  const gone = clamp((cycle(t, 5) * 5 - 4.4) / 0.5);
-  const turn = at(t, 1, 0.8, 'power2.inOut') + at(t, 3.6, 0.8, 'power2.inOut');
+const Hero = ({ t: time }: { t: number }) => {
+  const t = time % 5;
+  const row = Math.floor(clamp((t - 0.3) / 0.8, 0, 3));
+  const k = clamp((t - 0.3 - row * 0.8) / 0.65);
+  const back = clamp((t - 0.3 - row * 0.8 - 0.65) / 0.15);
+  const len = [78, 78, 68, 49][row]!;
+  const rest = at(t, 3.45, 0.5, 'power2.inOut') - at(t, 4.7, 0.3, 'power2.inOut');
+  const nib = {
+    x: mix(26 + len * (row === 3 ? k : mix(k, 0, back)), 118, rest),
+    y: mix(
+      -37 + row * 24 + (row < 3 ? back * 24 : 0) + Math.sin(t * 34) * 2 * (k < 1 && k > 0 ? 1 : 0),
+      30,
+      rest,
+    ),
+  };
+  const start = at(t, 4.7, 0.3, 'power2.inOut');
   return (
     <>
-      <G x={470} y={300 + wave(t, 2.5) * 12} r={-6 + wave(t, 5) * 3}>
-        <Note c="#ff9ecb" t={t} s={1.55} look={wave(t, 5, 0.1)} />
+      <Desk />
+      <G x={54} y={112} r={wave(t, 5) * 1.5}>
+        <Headphones />
       </G>
-      <G x={900} y={266 + wave(t, 2.5, 0.4) * 10} r={7}>
-        <G x={22} y={20} r={6}>
-          <Box w={330} h={226} r={36} c="#a9d4ff" gloss={0.3} />
-        </G>
-        <Flash turn={turn} s={1.05 + Math.sin((turn % 1) * Math.PI) * 0.12} />
+      <G x={428} y={104}>
+        <Mug t={t} />
       </G>
-      <g opacity={1 - gone}>
-        <rect
-          x={350}
-          y={556}
-          width={620 * at(t, 2.7, 0.9, 'power2.inOut')}
-          height={62}
-          rx={14}
-          fill="#ffe873"
-          opacity="0.8"
-        />
-        <Write k={write} x={360} y={600} s={1.18} />
-      </g>
-      <G
-        x={mix(360 + write * 600, 360, at(t, 4.3, 0.7, 'power2.inOut'))}
-        y={
-          590 +
-          (write < 1 ? wave(t, 0.5) * 14 : 0) -
-          at(t, 2.6, 0.4) * 24 * (1 - at(t, 4.6, 0.4, 'power2.inOut'))
-        }
-      >
-        <Pencil s={0.86} />
+      <G x={62} y={196} r={-11}>
+        <Sticky f={['#ff9f8e', '#e0604f']}>
+          <L d={words(-14, -8, 3, 1)} c="#5c1712" w={1.6} />
+          <L d={words(-14, 2, 2, 3)} c="#5c1712" w={1.6} />
+        </Sticky>
+      </G>
+      <G x={436} y={184} r={9 + wave(t, 5) * 1.2}>
+        <Sticky f={['#a7dbb0', '#4c9c78']}>
+          <L d="M-10 0L-3 8 11-9" c="#123f2c" w={3.4} />
+        </Sticky>
+      </G>
+      <G x={242} y={148} r={-2.5} s={1.14}>
+        <Notebook t={t} />
+        <Pencil x={mix(nib.x, 26, start)} y={mix(nib.y, -37, start) - rest * 6} />
       </G>
     </>
   );
 };
 
-const Listen = ({ t }: { t: number }) => (
+/** Bobine de film, vue de dessus. */
+const Reel = ({ t }: { t: number }) => (
   <>
-    <G x={330} y={320} s={at(t, 0.35)}>
-      {[0, 1, 2].map((i) => {
-        const k = cycle(t, 1.5, i / 3);
-        return (
-          <circle
+    <Drop d="M-34 0A34 34 0 1 0 34 0A34 34 0 1 0-34 0Z" />
+    <Grain>
+      <P
+        d={tube(
+          [
+            [20, 26],
+            [44, 34],
+            [66, 26],
+          ],
+          [12, 12],
+        )}
+        f={['#3a2f4e', '#17111f']}
+      />
+    </Grain>
+    <G r={(t / 4.5) * 200}>
+      <Grain>
+        <E rx={33} f={SILVER} />
+        {[0, 1, 2, 3, 4].map((i) => (
+          <E
             key={i}
-            r={110 + k * 130}
-            fill="none"
-            stroke="#ff9ecb"
-            strokeWidth={14}
-            opacity={(1 - k) * 0.6}
+            x={Math.cos((i / 5) * TAU) * 18}
+            y={Math.sin((i / 5) * TAU) * 18}
+            rx={7.6}
+            f={['#5d2d13', '#2a1208']}
           />
-        );
-      })}
-      <Ball r={122} c="#ff9ecb">
-        <Glyph name="mic" s={2.5} w={6} />
-      </Ball>
-    </G>
-    {Array.from({ length: 6 }, (_, i) => {
-      const h = 40 + Math.abs(wave(t, 0.9, i * 0.17)) * 90;
-      return (
-        <rect
-          key={i}
-          x={500 + i * 32}
-          y={320 - h / 2}
-          width={18}
-          height={h}
-          rx={9}
-          fill={['#ffc94d', '#8fe0a6', '#a9d4ff'][i % 3]}
-          opacity={at(t, 0.8 + i * 0.05, 0.3)}
-        />
-      );
-    })}
-    <G x={930} y={310} r={3} s={at(t, 0.55, 0.7)}>
-      <Shadow y={250} w={440} o={0.18} />
-      <Box w={420} h={450} r={34} c="#ffffff" gloss={0} />
-      {[0, 1, 2, 3].map((i) => (
-        <Write
-          key={i}
-          k={at(t, 1.1 + i * 0.6, 0.75, 'power1.inOut')}
-          x={-165}
-          y={-130 + i * 92}
-          s={[0.66, 0.6, 0.64, 0.4][i]}
-        />
-      ))}
+        ))}
+        <E rx={4.5} f={BLACK} />
+      </Grain>
     </G>
   </>
+);
+const Card = ({ back, s = 1 }: { back: boolean; s?: number }) => (
+  <g transform={`scale(${s})`}>
+    <Drop d="M-34-23H34V25H-34Z" />
+    <Grain>
+      <R x={-34} y={-23} w={68} h={46} r={4} f={back ? ['#a7dbb0', '#4c9c78'] : ['#ffe07a', '#e9a02c']} />
+    </Grain>
+    {back ? (
+      <L d="M-13 1L-3 11 16-11" c="#123f2c" w={5} />
+    ) : (
+      <>
+        <L d="M-7-6A8 8 0 1 1 3 3C1 4 0 5 0 8" c="#5c2f08" w={4} />
+        <circle cy={15} r={2.6} fill="#5c2f08" />
+      </>
+    )}
+  </g>
 );
 
-const tools: [GlyphName, string, string][] = [
-  ['doc', '#ff9ecb', '#fff'],
-  ['headphones', '#8fd0ff', '#fff'],
-  ['film', '#b9a4f5', '#fff'],
-  ['pencil', '#8fe0a6', '#fff'],
-];
-const Make = ({ t }: { t: number }) => (
-  <>
-    <G x={640} y={330} s={at(t, 0.3) * (1 + Math.sin(clamp((t - 0.9) / 0.4) * Math.PI) * 0.12)}>
-      <Note c="#ffe07a" t={t} s={1.05} look={wave(t, 2.25)} />
-    </G>
-    {tools.map(([icon, c], i) => {
-      const k = at(t, 1 + i * 0.26, 0.8);
-      const arc = clamp((t - 1 - i * 0.26) / 0.8);
-      const x = [-420, -250, 250, 420][i]!;
-      const y = [90, -150, -150, 90][i]!;
-      return (
-        <G
-          key={icon}
-          x={640 + x * k}
-          y={310 + y * k - hop(arc) * 60 + wave(t, 2.25, i / 4) * 8}
-          s={k}
-          r={(i - 1.5) * 5 * k}
-        >
-          <Box w={190} h={190} r={48} c={c} />
-          <Glyph name={icon} s={2.1} w={6} />
-        </G>
-      );
-    })}
-  </>
-);
+const Make = ({ t }: { t: number }) => {
+  const pop = (i: number) => at(t, 0.7 + i * 0.45, 0.6);
+  return (
+    <>
+      <Desk />
+      <G x={240} y={124} r={-2.5} s={0.72 + pulse(t, 0.5, 0.5) * 0.04}>
+        <Notebook t={3.7} />
+      </G>
+      <G x={72} y={mix(124, 76, pop(0))} s={pop(0) * 1.1} r={-10}>
+        <Sticky f={['#fff0a8', '#f0bd3c']}>
+          <L d={words(-14, -9, 3, 1)} c={INK} w={1.6} />
+          <L d={words(-14, 0, 3, 5)} c={INK} w={1.6} />
+          <L d={words(-14, 9, 2, 3)} c={INK} w={1.6} />
+        </Sticky>
+      </G>
+      <G x={410} y={72} s={pop(1) * 1.15} r={8 + wave(t, 0.9) * 2}>
+        <Headphones />
+      </G>
+      <G x={76} y={176} s={pop(2) * 1.05}>
+        <Reel t={t} />
+      </G>
+      <G x={408} y={176} s={pop(3) * 1.1} r={-7}>
+        <Card back={t > 3.2} />
+      </G>
+    </>
+  );
+};
 
 const Learn = ({ t }: { t: number }) => {
-  const turn = at(t, 1.5, 0.75, 'power2.inOut');
+  const turn = at(t, 1.5, 0.7, 'power2.inOut');
+  const lift = Math.sin(turn * Math.PI);
   return (
     <>
-      <G
-        x={900}
-        y={330 + wave(t, 2.25) * 8 - Math.sin(clamp((t - 2.1) / 0.5) * Math.PI) * 60}
-        r={5}
-        s={at(t, 0.5)}
-      >
-        <Note c="#ff9ecb" t={t} s={1.1} look={-1} />
+      <Desk />
+      <G x={66} y={84} s={1.1}>
+        <Mug t={t} />
       </G>
-      <G x={460} y={310} r={-4}>
-        <G x={24} y={26} r={8} s={at(t, 0.5)}>
-          <Box w={330} h={226} r={36} c="#a9d4ff" gloss={0.3} />
-        </G>
-        <G s={at(t, 0.35)}>
-          <Flash turn={turn} s={1.35} />
-        </G>
-        <Burst t={t} start={2.1} colors={['#ff9ecb', '#ffc94d', '#8fd0ff', '#8fe0a6']} reach={340} n={18} />
-      </G>
-      {[0, 1, 2].map((i) => (
-        <G
-          key={i}
-          x={330 + i * 130}
-          y={104 - (i === 1 ? 16 : 0)}
-          s={at(t, 2.3 + i * 0.2, 0.6, 'elastic.out(1,0.5)')}
-          r={(i - 1) * 10}
-        >
-          <Star r={42} c="#ffc94d" />
+      {[3, 2, 1].map((i) => (
+        <G key={i} x={240 + i * 5} y={122 + i * 5} r={i * 3.4 - 2}>
+          <Grain>
+            <R x={-92} y={-62} w={184} h={124} r={9} f={i % 2 ? CREAM : ['#a7cde0', '#5a8fb5']} />
+          </Grain>
         </G>
       ))}
+      <G
+        x={240}
+        y={122 - lift * 18}
+        r={-3 + lift * 5}
+        sx={Math.max(0.03, Math.abs(Math.cos(turn * Math.PI)))}
+        s={1 + lift * 0.1}
+      >
+        <Card back={turn > 0.5} s={2.7} />
+      </G>
+      <G x={mix(520, 396, at(t, 2.4, 0.7))} y={178} r={14}>
+        <Sticky f={['#ff9f8e', '#e0604f']}>
+          <path d="M0-13L4-4 13-3 6 3 8 12 0 7-8 12-6 3-13-3-4-4Z" fill="#ffe07a" />
+        </Sticky>
+      </G>
+      <Pencil x={mix(70, 88, at(t, 0.2, 0.8))} y={214} r={64} />
     </>
   );
 };
 
-export const studoo: Show = { sky: () => <Paper />, Thumb, shots: [Listen, Make, Learn] };
+export const studoo: Show = {
+  title: 'Studoo',
+  look: {
+    font: 'Permanent Marker',
+    size: 56,
+    f: ['#fff27a', '#ffd23c', '#f59a2a'],
+    edge: '#5b2a10',
+    y: 56,
+    tilt: -3,
+  },
+  Hero,
+  shots: [Make, Learn],
+};

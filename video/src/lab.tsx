@@ -1,256 +1,371 @@
 import {
   at,
-  Ball,
-  blink,
-  Box,
-  Burst,
+  Backdrop,
   clamp,
   cycle,
-  Eyes,
+  E,
   G,
-  Glyph,
-  Ground,
-  Hand,
+  Grain,
+  L,
+  Light,
   mix,
+  P,
+  Pool,
   pulse,
-  Shadow,
-  Sky,
-  Star,
-  TAU,
+  R,
+  rnd,
+  Steam,
+  tube,
   wave,
+  type Dir,
 } from './kit';
+import { BLACK, Programme, SILVER, Static, TvSet, WOOD } from './props';
 import type { Show } from './show';
 
-/** Fiole de verre au liquide vivant. */
-function Flask({
-  t,
-  s = 1,
-  level = 1,
-  face = true,
-  id,
-}: {
-  t: number;
-  s?: number;
-  level?: number;
-  face?: boolean;
-  id: string;
-}) {
-  const body = 'M-44-190V-60L-176 128A56 56 0 0 0-128 212H128A56 56 0 0 0 176 128L44-60V-190Z';
-  const y = mix(200, 10, level);
-  return (
-    <g transform={`scale(${s})`}>
-      <clipPath id={id}>
-        <path d={body} />
-      </clipPath>
-      <linearGradient id={`${id}l`} x1="0" x2="0" y1="0" y2="1">
-        <stop offset="0" stopColor="#ffa3d1" />
-        <stop offset="1" stopColor="#b48cf5" />
-      </linearGradient>
-      <path d={body} fill="#fff" opacity="0.55" />
-      <g clipPath={`url(#${id})`}>
-        <path
-          d={`M-220 ${y + wave(t, 2.5) * 10}Q-110 ${y - 26 * Math.cos((t / 2.5) * TAU)} 0 ${y}T220 ${y - wave(t, 2.5) * 10}V240H-220Z`}
-          fill={`url(#${id}l)`}
-        />
-        {[-90, -30, 40, 100].map((x, i) => {
-          const k = cycle(t, 2.5, i * 0.27);
-          return (
-            <circle
-              key={x}
-              cx={x}
-              cy={mix(200, y, k)}
-              r={(10 + i * 3) * Math.sin(k * Math.PI)}
-              fill="#fff"
-              opacity="0.65"
-            />
-          );
-        })}
-      </g>
-      <path d={body} fill="none" stroke="#fff" strokeWidth="16" strokeLinejoin="round" />
-      <path d={body} fill="none" stroke="#a88fe0" strokeWidth="5" strokeLinejoin="round" opacity="0.5" />
-      <path
-        d="M-20-160V-54L-120 90"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="16"
-        strokeLinecap="round"
-        opacity="0.85"
-      />
-      <G y={-196}>
-        <Box w={124} h={38} r={19} c="#e9defd" drop={false} />
-      </G>
-      {face ? <Eyes gap={100} h={48} dy={104} open={blink(t)} c="#5b3f94" cheeks="#ff8fc0" /> : null}
-    </g>
-  );
-}
+const GREEN = ['#d8ff8a', '#79c93a', '#2c7a2f', '#0f3d24'] as const;
+const PINK = ['#ffb0c8', '#e2447d', '#84164f'] as const;
+const AMBER = ['#ffe08a', '#f2982a', '#a14c0c'] as const;
 
-const Thumb = ({ t }: { t: number }) => (
-  <>
-    <Ground c="#efe6ff" y={580} />
-    <Shadow x={640} y={640} w={560} c="#6b4bb0" />
-    {[0, 1, 2, 3, 4].map((i) => {
-      const k = cycle(t, 5, i / 5);
-      return (
-        <G
-          key={i}
-          x={640 + wave(t, 2.5, i / 5) * 40 + [0, 90, -100, 60, -50][i]! * k * 3}
-          y={mix(200, -90, k)}
-          s={mix(0.2, 1.25, Math.sqrt(k))}
-          o={clamp(k * 6)}
-        >
-          <Ball r={66} c={['#ffb1d8', '#a6d8ff', '#ffe08a', '#b9efc9', '#d4c1ff'][i]!} glass />
-        </G>
-      );
-    })}
-    <G
-      x={640}
-      y={398}
-      r={wave(t, 2.5) * 4}
-      sx={1.32 + wave(t, 1.25) * 0.015}
-      sy={1.32 - wave(t, 1.25) * 0.015}
-    >
-      <Flask t={t} id="fl-thumb" />
-    </G>
-    <G x={250} y={460 + wave(t, 2.5, 0.3) * 10} r={-10}>
-      <Box w={96} h={250} r={46} c="#d9f0ff" gloss={0.3} />
-      <G y={48}>
-        <Box w={72} h={138} r={34} c="#8fd6f5" gloss={0.4} drop={false} />
-      </G>
-    </G>
-    <G x={1040} y={440 + wave(t, 2.5, 0.6) * 10} r={8}>
-      <Box w={96} h={250} r={46} c="#fff3d2" gloss={0.3} />
-      <G y={30}>
-        <Box w={72} h={170} r={34} c="#ffd36b" gloss={0.4} drop={false} />
-      </G>
-    </G>
-  </>
+const Room = () => (
+  <Backdrop f={['#2a1f52', '#43316f', '#2a2148']}>
+    <Light x={240} y={150} r={230} c="#d7ff9a" o={0.42} />
+  </Backdrop>
 );
-
-const Try = ({ t }: { t: number }) => {
-  const pour = clamp((t - 1) / 1.3);
-  const tilt = at(t, 0.8, 0.5, 'power2.out') * (1 - at(t, 2.4, 0.5, 'power2.inOut'));
-  return (
-    <>
-      <Shadow x={560} y={590} w={430} c="#6b4bb0" />
-      <G x={560} y={356} r={pulse(t, 2.6, 0.8) * wave(t, 0.25) * 4} s={at(t, 0.3)}>
-        <Flask t={t} s={1.05} level={0.35 + pour * 0.65} id="fl-try" />
-      </G>
-      {tilt > 0.7 ? (
-        <path
-          d={`M640 120Q590 130 566 170V${mix(180, 380, clamp((t - 1.1) / 0.3))}`}
-          fill="none"
-          stroke="#8fd6f5"
-          strokeWidth="24"
-          strokeLinecap="round"
-        />
-      ) : null}
-      <G x={730} y={120} r={-12 - tilt * 72} s={at(t, 0.5)}>
-        <Box w={92} h={230} r={44} c="#e3f4ff" gloss={0.3} />
-        <G y={44 - tilt * 60}>
-          <Box w={68} h={120 - pour * 60} r={32} c="#8fd6f5" gloss={0.4} drop={false} />
-        </G>
-      </G>
-      <G x={560} y={150}>
-        <Burst t={t} start={2.7} n={16} reach={350} colors={['#ffa3d1', '#ffe08a', '#a6d8ff', '#fff']} />
-      </G>
-      {[0, 1, 2].map((i) => (
-        <G
-          key={i}
-          x={[250, 940, 1040][i]}
-          y={[230, 420, 230][i]! + wave(t, 2.25, i / 3) * 12}
-          s={at(t, 2.9 + i * 0.15, 0.7, 'elastic.out(1,0.5)')}
-          r={wave(t, 2.25, i / 3) * 12}
-        >
-          <Star r={[44, 36, 52][i]} c={['#ffd36b', '#ffa3d1', '#8fd6f5'][i]} />
-        </G>
-      ))}
-    </>
-  );
-};
-
-const Kinds = ({ t }: { t: number }) => (
+const Shelf = () => (
   <>
-    {[0, 1, 2].map((i) => (
-      <G key={i} x={280 + i * 360} y={310 + wave(t, 2.25, i / 3) * 10} s={at(t, 0.35 + i * 0.3, 0.7)}>
-        <Shadow y={220} w={260} c="#6b4bb0" o={0.16} />
-        <Box w={300} h={300} r={78} c={['#ffd9ec', '#d6edff', '#fff0c6'][i]!} gloss={0.5} />
-        {i === 0 ? (
-          <G x={wave(t, 1.5) * 40 - 14} y={wave(t, 1.5, 0.25) * 30 - 60} r={wave(t, 1.5, 0.25) * 10}>
-            <Hand s={1.2} press={pulse(cycle(t, 1.5) * 1.5, 1, 0.3)} c="#ff9ecb" />
-          </G>
-        ) : null}
-        {i === 1
-          ? [0, 1, 2, 3, 4].map((n) => {
-              const h = 40 + Math.abs(wave(t, 1.125, n * 0.13)) * 120;
-              return (
-                <rect
-                  key={n}
-                  x={-104 + n * 44}
-                  y={-h / 2}
-                  width={28}
-                  height={h}
-                  rx={14}
-                  fill={['#7cc6f7', '#8f9cf5', '#b48cf5', '#8f9cf5', '#7cc6f7'][n]}
-                />
-              );
-            })
-          : null}
-        {i === 2 ? (
-          <g>
-            <Box w={206} h={136} r={34} c="#ffc764" />
-            <g transform={`translate(${wave(t, 2.25) * 40} ${-Math.abs(wave(t, 1.125)) * 24 + 10})`}>
-              <Ball r={30} c="#ff8fb0" />
-            </g>
-            <rect x={-80} y={46} width={160} height={9} rx={4.5} fill="#fff" opacity="0.8" />
-          </g>
-        ) : null}
+    <Grain soft>
+      <R x={20} y={94} w={116} h={8} f={WOOD} />
+      <R x={346} y={94} w={116} h={8} f={WOOD} />
+    </Grain>
+    {(
+      [
+        [40, PINK],
+        [66, AMBER],
+        [92, GREEN],
+        [118, ['#9fd6ff', '#3a7fc4', '#173a75']],
+        [368, AMBER],
+        [396, ['#9fd6ff', '#3a7fc4', '#173a75']],
+        [424, PINK],
+        [448, GREEN],
+      ] as const
+    ).map(([x, f], i) => (
+      <G key={x} x={x} y={94} s={0.9 + (i % 3) * 0.1}>
+        <Grain>
+          <R x={-4} y={-36} w={8} h={8} f={WOOD} />
+          <R x={-9} y={-29} w={18} h={29} r={3} f={['#e7efe8', '#9fb0b8']} o={0.5} />
+          <R x={-9} y={-18} w={18} h={18} r={3} f={f} />
+          <R x={-7} y={-16} w={14} h={9} f="#fff3d8" o={0.85} />
+        </Grain>
       </G>
     ))}
   </>
 );
+const Bench = () => (
+  <Grain soft>
+    <R x={-40} y={206} w={560} h={11} f={['#b98a63', '#7d5234']} />
+    <R x={-40} y={217} w={560} h={90} f={['#4a2c3c', '#231531']} />
+  </Grain>
+);
 
-const Graduate = ({ t }: { t: number }) => {
-  const k = at(t, 1.2, 1.1, 'power2.inOut');
-  const pop = at(t, 2.3, 0.7, 'elastic.out(1,0.5)');
+/** Verre soufflé : `d` est la silhouette, `level` la hauteur du liquide. */
+const Glass = ({
+  d,
+  f,
+  level,
+  t,
+  id,
+  bubbles = 7,
+  span = 40,
+  bottom = 0,
+  dir = 'v',
+}: {
+  d: string;
+  f: readonly string[];
+  level: number;
+  t: number;
+  id: string;
+  bubbles?: number;
+  span?: number;
+  bottom?: number;
+  dir?: Dir;
+}) => (
+  <>
+    <clipPath id={id}>
+      <path d={d} />
+    </clipPath>
+    <P d={d} f={['#f4fff6', '#a8c4cf', '#6d86a8']} dir="h" o={0.32} />
+    <Grain>
+      <g clipPath={`url(#${id})`}>
+        <P
+          d={`M-90 ${level}Q-45 ${level + wave(t, 1.25) * 3.4} 0 ${level}T90 ${level}V120H-90Z`}
+          f={f}
+          dir={dir}
+        />
+        <P
+          d={`M-90 ${level}Q-45 ${level + wave(t, 1.25) * 3.4} 0 ${level}T90 ${level}V${level + 4}H-90Z`}
+          f={f[0]!}
+          o={0.7}
+        />
+      </g>
+    </Grain>
+    <g clipPath={`url(#${id})`}>
+      {Array.from({ length: bubbles }, (_, i) => {
+        const k = cycle(t, 1.25, rnd(i + 2));
+        return (
+          <circle
+            key={i}
+            cx={(rnd(i * 3) - 0.5) * span + wave(k, 0.6, rnd(i)) * 2}
+            cy={mix(bottom, level + 2, k)}
+            r={1.4 + rnd(i + 8) * 2.6}
+            fill="#fff"
+            opacity={0.55}
+          />
+        );
+      })}
+    </g>
+    <path d={d} fill="none" stroke="#eafff4" strokeWidth={1.3} opacity={0.55} />
+  </>
+);
+const ERLEN = 'M-13-78H13V-42L48 28C52 38 46 44 38 44H-38C-46 44-52 38-48 28L-13-42Z';
+const BALL = 'M-8-60H8V-34A34 34 0 1 1-8-34Z';
+
+const Hero = ({ t }: { t: number }) => {
+  const drop = cycle(t, 1.25);
   return (
     <>
-      <Shadow x={270} y={590} w={330} c="#6b4bb0" />
-      <G x={270} y={390} s={at(t, 0.3)}>
-        <Flask t={t} s={0.82} id="fl-grad" />
+      <Room />
+      <Shelf />
+      <Bench />
+      {/* Ballon rose sur sa flamme. */}
+      <Pool x={112} y={208} w={90} />
+      <Grain>
+        <R x={98} y={190} w={28} h={18} r={2} f={SILVER} dir="c" />
+        <R x={106} y={176} w={12} h={18} f={SILVER} dir="c" />
+        <P
+          d={tube(
+            [
+              [70, 206],
+              [80, 170],
+            ],
+            [4, 3],
+          )}
+          f={BLACK}
+        />
+        <P
+          d={tube(
+            [
+              [154, 206],
+              [144, 170],
+            ],
+            [4, 3],
+          )}
+          f={BLACK}
+        />
+        <R x={74} y={166} w={76} h={4} r={2} f={BLACK} />
+      </Grain>
+      <G x={112} y={176} cy={0} sy={1 + wave(t, 0.625) * 0.16} sx={1 - wave(t, 0.625) * 0.08}>
+        <P d="M-7 0C-9-8-2-9 0-18 2-9 9-8 7 0Z" f={['#fff6c0', '#ffb13c', '#f0592a']} />
+        <P d="M-3.500 0C-4-4-1-5 0-9 1-5 4-4 3.500 0Z" f="#aee6ff" />
       </G>
-      {[0, 1, 2, 3, 4, 5].map((i) => (
-        <G key={i} x={660 + (i % 3) * 200} y={220 + Math.floor(i / 3) * 190} s={at(t, 0.45 + i * 0.07)}>
-          <Box
-            w={176}
-            h={164 * 0.94}
-            r={40}
-            c={i === 4 ? '#f3eeff' : ['#bfe6ff', '#ffd9b8', '#c9f2d3', '#ffd0e4', '#fff', '#ffeeb8'][i]!}
-            gloss={i === 4 ? 0 : 0.6}
+      <G x={112} y={130}>
+        <Glass d={BALL} f={PINK} level={-2} t={t} id="ball" span={44} bottom={32} />
+        <L d="M-26-12C-22-22-16-27-10-29" c="#fff" w={3} o={0.75} />
+      </G>
+      {/* Grande fiole au centre. */}
+      <Pool x={240} y={210} w={150} />
+      <G x={240} y={162} s={1.02}>
+        <Glass d={ERLEN} f={GREEN} level={-10} t={t} id="erlen" bubbles={15} span={70} bottom={42} />
+        <L d="M-34 26C-28 8-18-14-12-28" c="#fff" w={4} o={0.7} />
+        <Grain>
+          <R x={-17} y={-83} w={34} h={7} r={3} f={['#eefcf4', '#9ab4bd']} />
+        </Grain>
+        {[8, 18, 28].map((y) => (
+          <L key={y} d={`M${20 + (y - 8) * 0.4} ${y}h9`} c="#eafff4" w={1.4} o={0.8} />
+        ))}
+      </G>
+      {[0, 1, 2, 3].map((i) => {
+        const k = cycle(t, 2.5, i / 4);
+        return (
+          <circle
+            key={i}
+            cx={240 + wave(k, 0.8, i * 0.3) * 13}
+            cy={82 - k * 44}
+            r={3 + i * 0.9 + k * 3}
+            fill="#c9ff8a"
+            fillOpacity={0.35 * (1 - k)}
+            stroke="#eaffc9"
+            strokeWidth={1.1}
+            strokeOpacity={1 - k}
           />
+        );
+      })}
+      {/* Pipette au-dessus du bécher. */}
+      <Pool x={366} y={208} w={90} />
+      <G x={366} y={178}>
+        <Glass
+          d="M-28-34H28V20C28 26 24 29 18 29H-18C-24 29-28 26-28 20Z"
+          f={AMBER}
+          level={-6}
+          t={t}
+          id="beaker"
+          bubbles={5}
+          span={40}
+          bottom={26}
+        />
+        <L d="M-21-24V14" c="#fff" w={3} o={0.6} />
+        <circle cy={mix(-56, -8, drop ** 2)} r={3} fill="#ffb13c" opacity={drop < 0.96 ? 1 : 0} />
+      </G>
+      <G x={366} y={82} r={wave(t, 5) * 1.5}>
+        <Grain>
+          <P d="M-7-22C-12-40 12-40 7-22Z" f={PINK} />
+          <R x={-8} y={-23} w={16} h={5} r={2} f={BLACK} />
+          <P d="M-4-18H4V22L1.500 38H-1.500L-4 22Z" f={['#fbe3b8', '#e9a040']} o={0.85} />
+        </Grain>
+      </G>
+    </>
+  );
+};
+
+/** Trois essais sous cloche : une main, un haut-parleur, une petite télé. */
+const Trials = ({ t }: { t: number }) => (
+  <>
+    <Room />
+    <Bench />
+    {[0, 1, 2].map((i) => {
+      const x = 96 + i * 144;
+      const lift = at(t, 0.3 + i * 0.35, 0.7);
+      return (
+        <g key={i}>
+          <Pool x={x} y={208} w={124} />
+          <Grain>
+            <R x={x - 54} y={192} w={108} h={14} r={5} f={WOOD} />
+          </Grain>
+          <G x={x} y={mix(190, 140, lift)} o={clamp(lift * 2)} s={mix(0.5, 1, lift)}>
+            {i === 0 ? (
+              <G r={wave(t, 1.5) * 9} y={wave(t, 1.5) * 4} s={1.35} x={-8}>
+                <Grain>
+                  <P
+                    d="M-4 26C-13 20-20 8-17 3-14-1-8 3-6 7V-26C-6-34 5-34 5-26V-4C7-9 14-8 14-2 17-6 23-4 23 1 26-2 31 0 31 6V16C31 28 24 34 14 34H7C2 34-1 30-4 26Z"
+                    f={['#fffaf0', '#e6d8cc', '#a89cab']}
+                  />
+                  <R x={-4} y={33} w={30} h={12} r={3} f={['#4fa3cf', '#1b4f7d']} />
+                </Grain>
+                <L d="M5 0V10M14 1V11M23 3V12" c="#8a7a90" w={1.6} />
+              </G>
+            ) : i === 1 ? (
+              <>
+                <Grain>
+                  <R x={-27} y={-44} w={54} h={92} r={5} f={['#7a4a2c', '#3c1f14']} />
+                  <E y={-22} rx={12} f={BLACK} />
+                  <E y={-22} rx={5} f={SILVER} />
+                  <E y={18} rx={21 + Math.max(0, wave(t, 0.5)) * 1.8} f={BLACK} />
+                  <E y={18} rx={9 + Math.max(0, wave(t, 0.5)) * 1.8} f={SILVER} />
+                </Grain>
+                {[0, 1].map((n) => {
+                  const k = cycle(t, 1, n / 2);
+                  return (
+                    <g key={n} opacity={1 - k}>
+                      <L
+                        d={`M${32 + k * 12} ${2 - k * 8}Q${40 + k * 16} 18 ${32 + k * 12} ${34 + k * 8}`}
+                        c="#ffe08a"
+                        w={2.4}
+                      />
+                      <L
+                        d={`M${-32 - k * 12} ${2 - k * 8}Q${-40 - k * 16} 18 ${-32 - k * 12} ${34 + k * 8}`}
+                        c="#ffe08a"
+                        w={2.4}
+                      />
+                    </g>
+                  );
+                })}
+              </>
+            ) : (
+              <G s={0.52} y={10}>
+                <TvSet t={t}>
+                  {t % 1.5 < 0.14 ? <Static t={t} /> : <Programme i={Math.floor(t / 1.5) % 4} t={t} />}
+                </TvSet>
+              </G>
+            )}
+          </G>
+          <path d={`M${x - 50} 192V112A50 50 0 0 1 ${x + 50} 112V192Z`} fill="#dff5f0" opacity="0.13" />
+          <path
+            d={`M${x - 50} 192V112A50 50 0 0 1 ${x + 50} 112V192`}
+            fill="none"
+            stroke="#eafff8"
+            strokeWidth={1.6}
+            opacity={0.6}
+          />
+          <L d={`M${x - 41} 150V112C${x - 40} 92 ${x - 28} 78 ${x - 14} 73`} c="#fff" w={3.2} o={0.6} />
+          <E x={x} y={57} rx={6} f={['#f4fff8', '#8fb0b8']} o={0.9} />
+        </g>
+      );
+    })}
+  </>
+);
+
+/** Une goutte dans la boîte, et une télé pousse. */
+const Grow = ({ t }: { t: number }) => {
+  const fall = clamp((t - 0.7) / 0.4);
+  const grow = at(t, 1.3, 1.3, 'elastic.out(1,0.55)');
+  return (
+    <>
+      <Room />
+      <Bench />
+      <Pool x={240} y={210} w={260} />
+      <Light x={240} y={150} r={150 * clamp(grow)} c="#e6ffb0" o={0.6} />
+      <Grain>
+        <E x={240} y={202} rx={92} ry={13} f={['#e6f5ee', '#9fb8c2']} dir="v" o={0.8} />
+        <E x={240} y={199} rx={84} ry={9.5} f={GREEN} dir="v" />
+      </Grain>
+      <G x={240} y={196} s={clamp(grow, 0, 1.3) * 1.18} o={grow > 0 ? 1 : 0}>
+        <G y={-70}>
+          <TvSet t={t} on={at(t, 2.3, 0.4, 'power2.out')}>
+            <Programme i={3} t={t} />
+          </TvSet>
         </G>
-      ))}
-      <G
-        x={mix(270, 860, k)}
-        y={mix(190, 410, k) - Math.sin(clamp(k) * Math.PI) * 190}
-        s={at(t, 0.8) * (1 - clamp(pop * 1.2))}
-      >
-        <Ball r={70} c="#ffb1d8" glass>
-          <Glyph name="code" s={1.2} w={7} />
-        </Ball>
       </G>
-      <G x={860} y={410} s={clamp(pop, 0, 1.3) * 1.12}>
-        <Box w={176} h={154} r={40} c="#c9aefc" />
-        <Glyph name="code" s={1.8} w={7} />
+      <Steam x={150} y={196} t={t} n={2} c="#d8ff9a" />
+      <Steam x={330} y={196} t={t} n={2} c="#d8ff9a" />
+      <G x={240} y={mix(48, -60, at(t, 1.2, 0.5, 'power2.in'))}>
+        <Grain>
+          <P d="M-9-26C-15-50 15-50 9-26Z" f={PINK} />
+          <R x={-10} y={-28} w={20} h={6} r={2} f={BLACK} />
+          <P d="M-5-22H5V26L2 44H-2L-5 26Z" f={['#eaffc0', '#79c93a']} o={0.9} />
+        </Grain>
       </G>
-      <G x={860} y={410}>
-        <Burst t={t} start={2.3} n={16} reach={300} colors={['#ffa3d1', '#ffe08a', '#a6d8ff', '#fff']} />
-      </G>
+      {fall > 0 && fall < 1 ? (
+        <P
+          d="M0-8C4-2 5 1 5 3A5 5 0 0 1-5 3C-5 1-4-2 0-8Z"
+          f={GREEN}
+          t={`translate(240 ${mix(96, 194, fall ** 2)})`}
+        />
+      ) : null}
+      {pulse(t, 1.08, 0.5) > 0 ? (
+        <ellipse
+          cx={240}
+          cy={199}
+          rx={20 + 60 * clamp((t - 1.08) / 0.5)}
+          ry={3 + 6 * clamp((t - 1.08) / 0.5)}
+          fill="none"
+          stroke="#f4ffd0"
+          strokeWidth={1.6}
+          opacity={pulse(t, 1.08, 0.5)}
+        />
+      ) : null}
     </>
   );
 };
 
 export const lab: Show = {
-  sky: (t, period) => <Sky t={t} period={period} colors={['#fbf7ff', '#ebe0ff', '#dccbfb']} />,
-  Thumb,
-  shots: [Try, Kinds, Graduate],
+  title: 'LAB',
+  look: {
+    font: 'Bowlby One',
+    size: 54,
+    f: ['#f4ffd0', '#b6ec4a', '#4fa02c'],
+    edge: '#1c1240',
+    spacing: 4,
+    y: 58,
+  },
+  Hero,
+  shots: [Trials, Grow],
 };

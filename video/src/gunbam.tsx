@@ -1,296 +1,282 @@
 import {
   at,
-  Ball,
-  blink,
-  Box,
-  Burst,
+  Backdrop,
   clamp,
-  Cloud,
   cycle,
-  Eyes,
+  E,
   G,
-  Glyph,
-  hop,
+  Grain,
+  L,
+  Light,
   mix,
+  P,
+  Pool,
+  poly,
   pulse,
-  Shadow,
-  Sky,
-  wave,
+  R,
+  rnd,
+  TAU,
 } from './kit';
+import { Block, Mech, SILVER } from './props';
 import type { Show } from './show';
 
-const ORANGE = '#ff9d6e';
-const TEAL = '#6fd3cf';
+const SAND = ['#f3b56b', '#c97638', '#7c3a1f', '#472015'] as const;
 
-/** Robot fait de blocs. `apart` écarte ses pièces, `kick` fait reculer son canon. */
-export function Block({
-  t,
-  c,
-  s = 1,
-  flip = false,
-  apart = 0,
-  kick = 0,
-  step = 0,
-  coat = c,
-}: {
-  t: number;
-  c: string;
-  s?: number;
-  flip?: boolean;
-  apart?: number;
-  kick?: number;
-  step?: number;
-  coat?: string;
-}) {
-  const leg = wave(step, 1) * 16;
-  return (
-    <g transform={`scale(${flip ? -s : s} ${s})`}>
-      {[-1, 1].map((side) => (
-        <G key={side} x={side * 52} y={150 + apart * 90 - Math.max(0, side * leg)}>
-          <Box w={78} h={92} r={18} c={side < 0 ? '#e6ecf5' : '#f5f8fc'} gloss={0.4} />
-          <G y={52}>
-            <Box w={94} h={40} r={16} c={c} drop={false} />
-          </G>
-        </G>
+const Arena = ({ t, period = 5 }: { t: number; period?: number }) => (
+  <>
+    <Backdrop f={['#7c1f2c', '#d2502b', '#f59a3f', '#ffd98a']}>
+      <Light x={300} y={150} r={230} c="#fff0b8" o={0.6} />
+    </Backdrop>
+    <E x={330} y={142} rx={38} f={['#fff6d0', '#ffdc7e', '#f9a944']} o={0.95} />
+    {/* Tours de blocs, à contre-jour. */}
+    <Grain soft>
+      {(
+        [
+          [30, 96, 58],
+          [82, 60, 40],
+          [150, 38, 30],
+          [390, 52, 34],
+          [432, 84, 44],
+          [474, 118, 56],
+        ] as const
+      ).map(([x, h, w]) => (
+        <Block
+          key={x}
+          x={x}
+          y={206 - h / 2}
+          w={w}
+          h={h}
+          d={10}
+          f={['#c4553a', '#8c2f33', '#5d1d31', '#3d1228']}
+        />
       ))}
-      <G x={-124 - apart * 120} y={20 + leg * 0.6}>
-        <Box w={66} h={128} r={22} c="#eef3f9" gloss={0.4} />
-        <G y={-46}>
-          <Box w={86} h={64} r={20} c={coat} drop={false} />
-        </G>
-      </G>
-      <G y={24}>
-        <Box w={200} h={164} r={30} c={coat} />
-        <G y={14}>
-          <Box w={92} h={60} r={18} c="#ffffff" gloss={0} drop={false} />
-          <circle r={16} fill={c} />
-        </G>
-      </G>
-      <G x={124 + apart * 120} y={14 - leg * 0.6}>
-        <G y={-40}>
-          <Box w={86} h={64} r={20} c={coat} drop={false} />
-        </G>
-        <G x={44 - kick * 34} y={24}>
-          <Box w={156} h={58} r={24} c="#eef3f9" gloss={0.5} />
-          <G x={74}>
-            <Box w={34} h={74} r={14} c="#ffd87a" drop={false} />
-          </G>
-        </G>
-      </G>
-      <G y={-118 - apart * 90}>
-        <path d="M0-60V-96" stroke="#c9d6e6" strokeWidth="16" strokeLinecap="round" />
-        <G y={-108}>
-          <Ball r={24} c="#ffd87a" />
-        </G>
-        {[-1, 1].map((side) => (
-          <G key={side} x={side * 88}>
-            <Box w={30} h={62} r={14} c={coat} drop={false} />
-          </G>
-        ))}
-        <Box w={168} h={136} r={34} c="#f8fbff" />
-        <rect x={-66} y={-30} width={132} height={68} rx={26} fill="#5a6f9e" />
-        <Eyes gap={58} h={34} open={blink(t)} dx={8} dy={4} c="#fff3b8" smile={false} />
+    </Grain>
+    {Array.from({ length: 12 }, (_, i) => (
+      <circle
+        key={i}
+        cx={(rnd(i) * 520 + cycle(t, period) * 520) % 520}
+        cy={120 + rnd(i + 20) * 90}
+        r={0.8 + rnd(i + 7) * 1.2}
+        fill="#ffe9b0"
+        opacity={0.6}
+      />
+    ))}
+    <Grain soft>
+      <P d="M-40 206H520V310H-40Z" f={['#e79a50', '#a2542a', '#5b2917']} />
+      {[-10, 70, 160, 262, 350, 440].map((x, i) => (
+        <P
+          key={x}
+          d={poly(x, 206, x + 5, 206, 240 + (x - 240) * 1.7 + 8, 300, 240 + (x - 240) * 1.7, 300)}
+          f="#7c3a1f"
+          o={i % 2 ? 0.5 : 0.35}
+        />
+      ))}
+    </Grain>
+  </>
+);
+
+const Flash = ({ k }: { k: number }) =>
+  k > 0.02 ? (
+    <g>
+      <G s={0.6 + k * 0.7} o={clamp(k * 1.6)}>
+        <Light x={0} y={0} r={52} c="#fff0b0" o={0.9} />
+        <P
+          d="M0-22L8-8 30-10 14 1 34 9 10 9 4 22-3 9-18 12-9 1-20-9-5-8Z"
+          f={['#fffbe0', '#ffc648', '#f2662a']}
+        />
       </G>
     </g>
-  );
-}
+  ) : null;
 
-const Stage = ({ y = 540 }: { y?: number }) => (
-  <>
-    {Array.from({ length: 9 }, (_, i) => (
-      <G key={i} x={i * 160} y={y + 96 + [0, -26, 0, 18, 0, 18, 0, -26, 0][i]!}>
-        <Box w={156} h={190} r={26} c={['#ffd9bd', '#ffe7c4', '#d6f0e6'][i % 3]!} gloss={0.45} drop={false} />
-      </G>
-    ))}
-  </>
-);
-
-const Backdrop = ({ t, period }: { t: number; period: number }) => (
-  <>
-    <G x={230 + wave(t, period) * 30} y={140}>
-      <Cloud s={1.1} o={0.9} />
-    </G>
-    <G x={1060 - wave(t, period) * 30} y={110}>
-      <Cloud s={0.9} o={0.9} />
-    </G>
-  </>
-);
-
-const Thumb = ({ t }: { t: number }) => {
-  const beat = cycle(t, 2.5) * 2.5;
-  const shot = (delay: number) => clamp((beat - delay) / 0.55);
-  const one = shot(0.4);
-  const two = shot(1.6);
-  const jumpA = hop(clamp((beat - 1.75) / 0.65)) * 130;
-  const jumpB = hop(clamp((beat - 0.55) / 0.65)) * 130;
-  return (
-    <>
-      <Backdrop t={t} period={5} />
-      <Stage y={590} />
-      <Shadow x={290} y={600} w={300} c="#a4572c" />
-      <Shadow x={990} y={600} w={300} c="#2d7674" />
-      <G x={290} y={410 - jumpA}>
-        <Block t={t} c={ORANGE} s={1.06} kick={pulse(beat, 0.32, 0.35)} />
-      </G>
-      <G x={990} y={410 - jumpB}>
-        <Block t={t + 0.7} c={TEAL} s={1.06} flip kick={pulse(beat, 1.52, 0.35)} />
-      </G>
-      {one > 0 && one < 1 ? (
-        <G x={mix(530, 1330, one)} y={436}>
-          <Ball r={42} c="#ffd45e" />
-        </G>
-      ) : null}
-      {two > 0 && two < 1 ? (
-        <G x={mix(750, -50, two)} y={436}>
-          <Ball r={42} c="#ff9dc0" />
-        </G>
-      ) : null}
-      <G x={535} y={436}>
-        <Burst t={beat} start={0.36} n={8} reach={90} colors={['#fff', '#ffd45e']} />
-      </G>
-      <G x={745} y={436}>
-        <Burst t={beat} start={1.56} n={8} reach={90} colors={['#fff', '#ff9dc0']} />
-      </G>
-    </>
-  );
-};
-
-const Pilot = ({ t }: { t: number }) => {
-  const apart = (1 - at(t, 1.1, 0.8, 'back.out(1.4)')) * 1;
-  const wake = hop(clamp((t - 2.3) / 0.6)) * 90;
-  return (
-    <>
-      <Backdrop t={t} period={4.5} />
-      <Shadow x={640} y={588} w={380} c="#a4572c" />
-      <circle cx={640} cy={320} r={260 * at(t, 1.6, 0.6)} fill="#fff" opacity="0.4" />
-      <G x={640} y={356 - wake} s={at(t, 0.3, 0.6)}>
-        <Block
-          t={t}
-          c={ORANGE}
-          s={1.1}
-          apart={apart}
-          step={t > 2.9 ? (t - 2.9) * 1.4 : 0}
-          kick={pulse(t, 3.3, 0.3)}
+const Dust = ({ x, y, k }: { x: number; y: number; k: number }) =>
+  k > 0 && k < 1 ? (
+    <Grain soft>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <E
+          key={i}
+          x={x + (i - 2) * 15 * (0.6 + k)}
+          y={y - k * 12 - rnd(i) * 7}
+          rx={(5 + rnd(i + 3) * 6) * (0.6 + k)}
+          f={['#ffe0a8', '#d9975a']}
+          o={(1 - k) * 0.7}
         />
+      ))}
+    </Grain>
+  ) : null;
+
+/** Un tir toutes les 2,5 s, avec recul, douille et poussière. */
+const Hero = ({ t }: { t: number }) => {
+  const u = cycle(t, 2.5) * 2.5;
+  const fire = pulse(u, 0.9, 0.5) * (u < 1.05 ? 1 : 0.75);
+  const flash = pulse(u, 0.88, 0.2);
+  const shell = clamp((u - 0.95) / 0.9);
+  const bullet = clamp((u - 0.92) / 0.35);
+  return (
+    <>
+      <Arena t={t} />
+      <Pool x={226} y={208} w={210} c="#3a1210" />
+      <G x={fire * -4} y={0}>
+        <G x={214} y={142} s={1.08}>
+          <Mech t={t} fire={fire} />
+        </G>
       </G>
-      <G x={640} y={320}>
-        <Burst t={t} start={1.75} n={14} reach={380} colors={['#ffd45e', '#fff', TEAL, ORANGE]} />
+      <G x={340} y={144}>
+        <Flash k={flash} />
       </G>
+      {bullet > 0 && bullet < 1 ? (
+        <G x={mix(340, 560, bullet)} y={144}>
+          <P d="M-44-2.500L10-4 18 0 10 4-44 2.500Z" f={['#fff7d0', '#ffb52e']} />
+        </G>
+      ) : null}
+      {shell > 0 && shell < 1 ? (
+        <G x={252 - shell * 66} y={110 - 4 * shell * (1 - shell) * 58 + shell * 96} r={shell * 540}>
+          <Grain>
+            <R x={-6} y={-3} w={12} h={6} r={1.4} f={['#ffe08a', '#c67d17']} />
+          </Grain>
+        </G>
+      ) : null}
+      <Dust x={214} y={204} k={clamp((u - 0.95) / 1.1)} />
     </>
   );
 };
 
-const Teams = ({ t }: { t: number }) => {
-  const shots = [
-    [0.9, 0],
-    [1.6, 1],
-    [2.3, 0],
-    [3, 1],
-  ] as const;
+/** Deux équipes face à face, un mur de blocs entre elles. */
+const Duel = ({ t }: { t: number }) => {
+  const shots = [0.7, 1.9, 3.1];
+  const back = [1.3, 2.5, 3.7];
+  const fire = (list: number[]) => Math.max(...list.map((s) => pulse(t, s, 0.4)));
   return (
     <>
-      <Backdrop t={t} period={4.5} />
-      {[0, 1].map((side) => (
-        <G key={side} x={side ? 1090 : 190} y={300} s={at(t, 0.3, 0.6)}>
-          <path d="M0-150V230" stroke="#fff" strokeWidth="18" strokeLinecap="round" />
-          <path
-            d={`M0-146C${side ? -50 : 50}-${170 - wave(t, 1.5) * 14} ${side ? -80 : 80}-${110 + wave(t, 1.5) * 14} ${side ? -130 : 130}-136V-52C${side ? -80 : 80}-${26 + wave(t, 1.5) * 14} ${side ? -50 : 50}-${86 - wave(t, 1.5) * 14} 0-62Z`}
-            fill={side ? TEAL : ORANGE}
-          />
-        </G>
-      ))}
-      {[
-        [-1, 350, 400, 0.9],
-        [-1, 250, 470, 0.72],
-        [1, 930, 400, 0.9],
-        [1, 1030, 470, 0.72],
-      ].map(([side, x, y, s], i) => {
-        const mine = shots.filter(([, team]) => team === (side! < 0 ? 0 : 1));
-        const kick = i % 2 ? 0 : Math.max(...mine.map(([start]) => pulse(t, start - 0.08, 0.3)));
-        const dodge =
-          i % 2
-            ? 0
-            : Math.max(
-                ...shots
-                  .filter(([, team]) => team !== (side! < 0 ? 0 : 1))
-                  .map(([start]) => hop(clamp((t - start - 0.15) / 0.6))),
-              );
+      <Arena t={t} period={4.5} />
+      <Pool x={104} y={210} w={150} c="#3a1210" />
+      <Pool x={378} y={210} w={150} c="#3a1210" />
+      <G x={104} y={148} s={0.94}>
+        <Mech t={t} fire={fire(shots)} />
+      </G>
+      <G x={378} y={148} sx={-0.94} sy={0.94}>
+        <Mech t={t + 0.6} team="teal" fire={fire(back)} />
+      </G>
+      <Grain>
+        {[0, 1, 2, 3, 4, 5].map((i) => {
+          const hit = i === 5 ? at(t, 2.05, 0.7, 'power2.in') : i === 4 ? at(t, 3.25, 0.7, 'power2.in') : 0;
+          return (
+            <G
+              key={i}
+              x={222 + (i % 2) * 30 + hit * 34}
+              y={196 - Math.floor(i / 2) * 24 + hit * 40}
+              r={hit * 80}
+              o={1 - hit}
+            >
+              <Block w={29} h={23} d={9} f={SAND} />
+            </G>
+          );
+        })}
+      </Grain>
+      {shots.map((s) => {
+        const k = clamp((t - s) / 0.22);
         return (
-          <G key={i} x={x} y={y! - dodge * 90 + wave(t, 1.5, i / 4) * 4} s={at(t, 0.4 + i * 0.1)}>
-            <Shadow y={175 * s! + dodge * 90} w={230 * s!} c="#8a5a3c" />
-            <Block t={t + i * 0.6} c={side! < 0 ? ORANGE : TEAL} s={s! * 0.82} flip={side! > 0} kick={kick} />
-          </G>
+          <g key={s}>
+            <G x={212} y={149} s={0.7}>
+              <Flash k={pulse(t, s, 0.18)} />
+            </G>
+            {k > 0 && k < 1 ? (
+              <R x={mix(208, 252, k)} y={146} w={26} h={4} r={2} f={['#fff7d0', '#ffb52e']} />
+            ) : null}
+          </g>
         );
       })}
-      {shots.map(([start, team]) => {
-        const k = clamp((t - start) / 0.55);
-        return k > 0 && k < 1 ? (
-          <G key={start} x={team ? mix(780, 300, k) : mix(500, 980, k)} y={418 - hop(k) * 40}>
-            <Ball r={30} c={team ? '#ff9dc0' : '#ffd45e'} />
-          </G>
-        ) : null;
+      {back.map((s) => {
+        const k = clamp((t - s) / 0.4);
+        return (
+          <g key={s}>
+            <G x={270} y={149} s={0.7} sx={-0.7}>
+              <Flash k={pulse(t, s, 0.18)} />
+            </G>
+            {k > 0 && k < 1 ? (
+              <R x={mix(262, 110, k)} y={140 - k * 34} w={26} h={4} r={2} f={['#e9fff8', '#5fe0cc']} />
+            ) : null}
+          </g>
+        );
       })}
     </>
   );
 };
 
-const Rework = ({ t }: { t: number }) => {
-  const roll = clamp((t - 0.9) / 1.7);
-  const y = mix(-90, 110, roll);
+/** À l'atelier : la peinture change de couleur, les soudures crépitent. */
+const Workshop = ({ t }: { t: number }) => {
+  const paint = at(t, 1, 2.6, 'power1.inOut');
+  const line = mix(60, 210, paint);
+  const arc = Math.floor(t * 9) % 3 !== 0;
   return (
     <>
-      <Backdrop t={t} period={4.5} />
-      <Shadow x={560} y={588} w={380} c="#a4572c" />
-      <G x={560} y={356} s={at(t, 0.3)}>
-        <Block t={t} c="#cfd9e6" s={1.1} />
-        <clipPath id="coat">
-          <rect x={-330} y={-330} width={660} height={330 + y * 1.6 + (roll >= 1 ? 200 : 0)} />
-        </clipPath>
-        {roll > 0 ? (
-          <g clipPath="url(#coat)">
-            <Block t={t} c={ORANGE} coat="#ff8fb0" s={1.1} />
+      <Backdrop f={['#2b3346', '#3d3a4c', '#6d4a44']}>
+        <Light x={240} y={20} r={230} c="#ffe0a0" o={0.7} />
+      </Backdrop>
+      <Grain soft>
+        <R x={-40} y={206} w={560} h={100} f={['#8a7a78', '#41364a']} />
+        {[60, 420].map((x) => (
+          <g key={x}>
+            <R x={x - 5} y={-20} w={10} h={228} f={['#ffc45a', '#c67d17', '#6b3a0c']} dir="c" />
+            {[20, 74, 128, 182].map((y) => (
+              <P key={y} d={poly(x - 5, y, x + 5, y + 10, x + 5, y + 20, x - 5, y + 10)} f="#23272f" />
+            ))}
           </g>
-        ) : null}
-        <Burst t={t} start={2.7} n={16} reach={360} colors={['#ffd45e', '#fff', '#ff8fb0', TEAL]} />
-      </G>
-      <G
-        x={
-          mix(1200, 640 + wave(t, 0.85) * 90, at(t, 0.5, 0.5, 'power2.out')) +
-          at(t, 2.7, 0.6, 'power2.in') * 700
-        }
-        y={356 + y * 1.6}
-      >
-        <path
-          d="M0 0H170V70H250V150"
-          fill="none"
-          stroke="#b7c6d8"
-          strokeWidth="16"
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
-        <G x={250} y={190}>
-          <Box w={48} h={120} r={22} c="#8fc4fb" />
+        ))}
+        <R x={50} y={6} w={380} h={12} f={['#ffc45a', '#a8620f']} />
+      </Grain>
+      <Pool x={240} y={210} w={220} c="#120c1c" />
+      <clipPath id="before">
+        <rect x={0} y={line} width={480} height={300} />
+      </clipPath>
+      <clipPath id="after">
+        <rect x={0} y={-20} width={480} height={line + 20} />
+      </clipPath>
+      <g clipPath="url(#before)">
+        <G x={234} y={138} s={1.16}>
+          <Mech t={0} />
         </G>
-        <Box w={250} h={78} r={34} c="#ff8fb0" />
-      </G>
-      {(['pencil', 'pad', 'note'] as const).map((icon, i) => (
-        <G
-          key={icon}
-          x={[210, 1010, 1100][i]}
-          y={[230, 170, 390][i]! + wave(t, 2.25, i / 3) * 10}
-          s={at(t, 2.6 + i * 0.2)}
-        >
-          <Ball r={68} c={['#b9a4f5', '#8fc4fb', '#8fdcae'][i]!}>
-            <Glyph name={icon} s={1.35} w={6} />
-          </Ball>
+      </g>
+      <g clipPath="url(#after)">
+        <G x={234} y={138} s={1.16}>
+          <Mech t={0} team="teal" />
         </G>
-      ))}
+      </g>
+      {/* Rampe de peinture qui descend. */}
+      <Grain>
+        <R x={64} y={line - 5} w={352} h={9} r={3} f={SILVER} />
+        {[150, 210, 270, 330].map((x) => (
+          <R key={x} x={x - 5} y={line - 11} w={10} h={18} r={2} f={['#5fc9bb', '#17615f']} />
+        ))}
+      </Grain>
+      {arc
+        ? [0, 1, 2, 3, 4, 5, 6].map((i) => {
+            const a = rnd(i + Math.floor(t * 9)) * TAU;
+            const r = 8 + rnd(i * 5 + Math.floor(t * 9)) * 20;
+            return (
+              <L
+                key={i}
+                d={`M160 176L${160 + Math.cos(a) * r} ${176 + Math.sin(a) * r}`}
+                c="#fff3c0"
+                w={1.5}
+              />
+            );
+          })
+        : null}
+      <Light x={160} y={176} r={arc ? 44 : 20} c="#d8f2ff" o={0.9} />
     </>
   );
 };
 
 export const gunbam: Show = {
-  sky: (t, period) => <Sky t={t} period={period} colors={['#fff9ee', '#ffe9d3', '#ffd6bf']} />,
-  Thumb,
-  shots: [Pilot, Teams, Rework],
+  title: 'GUNBAM',
+  look: {
+    font: 'Black Ops One',
+    size: 56,
+    f: ['#fff3c4', '#ffb52e', '#e4501f'],
+    edge: '#3d1228',
+    spacing: 1,
+    y: 54,
+  },
+  Hero,
+  shots: [Duel, Workshop],
 };

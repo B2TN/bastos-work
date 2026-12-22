@@ -5,83 +5,53 @@
  *   npm run render -- --planche agent planche-contact d'images fixes dans video/out, pour relire sans tout rendre
  *
  * Chaque animation est rendue une fois en très haute qualité, puis compressée deux fois par ffmpeg
- * (VP9 en WebM, H.264 en MP4 pour les navigateurs sans VP9), avec une image d'attente en WebP.
+ * (VP9 en WebM, H.264 en MP4), avec une image d'attente en WebP.
+ *
+ * COULEURS : la sortie est forcée en gamme vidéo (16-235) et BT.709. En gamme pleine, le décodeur matériel
+ * de Chrome sous Windows abandonne le VP9 après quelques images (PIPELINE_ERROR_DECODE) : la vidéo se fige.
  */
 import { execFile } from 'node:child_process';
 import { mkdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { bundle } from '@remotion/bundler';
-import { openBrowser, renderMedia, renderStill, selectComposition } from '@remotion/renderer';
+import { getCompositions, openBrowser, renderMedia, renderStill } from '@remotion/renderer';
 
 const run = promisify(execFile);
 const here = import.meta.dirname;
 const OUT = path.join(here, '..', 'public', 'films');
 const TEMP = path.join(here, 'out');
-const ALL = ['agent', 'iptv', 'studoo', 'olympus', 'gunbam', 'lab', 'site', 'skills', 'about'];
-/** Image d'attente du film, en secondes : une scène complète, lisible sans mouvement. */
-const FILM_POSTER = 2.9;
+/** Image d'attente du film, en secondes : le titre est posé, la scène complète. */
+const FILM_POSTER = 2.2;
 
 const args = process.argv.slice(2);
 const sheet = args.includes('--planche');
-const names = args.filter((arg) => !arg.startsWith('--'));
-const ids = names.length ? names : ALL;
+const wanted = args.filter((arg) => !arg.startsWith('--'));
 
 await mkdir(OUT, { recursive: true });
 await mkdir(TEMP, { recursive: true });
 const serveUrl = await bundle({ entryPoint: path.join(here, 'src', 'index.ts') });
-const browser = await openBrowser('chrome');
+const browser = await openBrowser('chrome', { chromiumOptions: { gl: 'angle' } });
 const base = { serveUrl, puppeteerInstance: browser, logLevel: 'error' };
 const ffmpeg = (...options) => run('ffmpeg', ['-v', 'error', '-y', ...options]);
 const size = async (file) => `${Math.round((await stat(file)).size / 1024)} Ko`;
+const TV = ['-color_range', 'tv', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709'];
 
 async function compress(master, name, { width, vp9, h264, poster }) {
   const target = path.join(OUT, name);
   const scale = `scale=${width}:-2:flags=lanczos`;
+  const video = `${scale}:out_range=tv:out_color_matrix=bt709,format=yuv420p`;
+  const input = ['-i', master, '-an', '-vf', video, ...TV];
   await Promise.all([
     ffmpeg(
-      '-i',
-      master,
-      '-an',
-      '-vf',
-      scale,
-      '-c:v',
-      'libvpx-vp9',
-      '-crf',
-      vp9,
-      '-b:v',
-      '0',
-      '-pix_fmt',
-      'yuv420p',
-      '-row-mt',
-      '1',
-      '-deadline',
-      'good',
-      '-cpu-used',
-      '2',
-      '-g',
-      '300',
-      `${target}.webm`,
+      ...input,
+      ...['-c:v', 'libvpx-vp9', '-crf', vp9, '-b:v', '0', '-row-mt', '1'],
+      ...['-deadline', 'good', '-cpu-used', '2', '-g', '150', `${target}.webm`],
     ),
     ffmpeg(
-      '-i',
-      master,
-      '-an',
-      '-vf',
-      scale,
-      '-c:v',
-      'libx264',
-      '-crf',
-      h264,
-      '-preset',
-      'slow',
-      '-tune',
-      'animation',
-      '-pix_fmt',
-      'yuv420p',
-      '-movflags',
-      '+faststart',
-      `${target}.mp4`,
+      ...input,
+      ...['-c:v', 'libx264', '-profile:v', 'main', '-crf', h264, '-preset', 'slow'],
+      ...['-movflags', '+faststart', `${target}.mp4`],
     ),
     ffmpeg(
       '-ss',
@@ -93,69 +63,61 @@ async function compress(master, name, { width, vp9, h264, poster }) {
       '-vf',
       scale,
       '-quality',
-      '72',
+      '74',
       `${target}.webp`,
     ),
   ]);
   console.log(name, await size(`${target}.webm`), await size(`${target}.mp4`), await size(`${target}.webp`));
 }
 
-for (const id of ids) {
-  const inputProps = { id };
-  for (const kind of ['boucle', 'film']) {
-    const composition = await selectComposition({ ...base, id: `${id}-${kind}`, inputProps });
-    if (sheet) {
-      const seconds =
-        kind === 'boucle' ? [0, 1, 2, 3, 4] : [0.7, 1.7, 2.7, 3.7, 5.2, 6.2, 7.2, 8.2, 9.7, 10.7, 11.7, 12.7];
-      const dir = path.join(TEMP, `${id}-${kind}`);
-      await mkdir(dir, { recursive: true });
-      await Promise.all(
-        seconds.map((s, i) =>
-          renderStill({
-            ...base,
-            composition,
-            inputProps,
-            frame: Math.round(s * 30),
-            output: path.join(dir, `${i}.png`),
-            scale: 0.375,
-            overwrite: true,
-          }),
-        ),
-      );
-      const [columns, rows] = kind === 'boucle' ? [5, 1] : [4, 3];
-      await ffmpeg(
-        '-i',
-        path.join(dir, '%d.png'),
-        '-vf',
-        `tile=${columns}x${rows}:padding=6`,
-        '-frames:v',
-        '1',
-        `${dir}.jpg`,
-      );
-    } else {
-      const master = path.join(TEMP, `${id}-${kind}.mp4`);
-      await renderMedia({
-        ...base,
-        composition,
-        inputProps,
-        codec: 'h264',
-        crf: 6,
-        pixelFormat: 'yuv444p',
-        imageFormat: 'jpeg',
-        jpegQuality: 98,
-        muted: true,
-        outputLocation: master,
-        concurrency: 8,
-        scale: kind === 'boucle' ? 0.5 : 1,
-      });
-      await compress(
-        master,
-        kind === 'boucle' ? id : `${id}-film`,
-        kind === 'boucle'
-          ? { width: 640, vp9: '38', h264: '28', poster: 0 }
-          : { width: 1280, vp9: '38', h264: '27', poster: FILM_POSTER },
-      );
-    }
+for (const composition of await getCompositions(serveUrl, base)) {
+  const [, name, kind] = /^(.+)-(boucle|film)$/.exec(composition.id);
+  if (wanted.length && !wanted.includes(name.replace(/-(fr|en)$/, ''))) continue;
+  if (sheet) {
+    // Une seule langue suffit pour relire le dessin.
+    if (name.endsWith('-en')) continue;
+    const seconds = kind === 'boucle' ? [0, 1.7, 3.3] : [0.4, 1.4, 3.2, 5, 6.2, 7.6, 9.6, 10.6, 12.4];
+    const dir = path.join(TEMP, composition.id);
+    await mkdir(dir, { recursive: true });
+    await Promise.all(
+      seconds.map((s, i) =>
+        renderStill({
+          ...base,
+          composition,
+          frame: Math.round(s * 30),
+          output: path.join(dir, `${i}.png`),
+          scale: 0.4,
+          overwrite: true,
+        }),
+      ),
+    );
+    await ffmpeg(
+      ...['-i', path.join(dir, '%d.png'), '-vf', `tile=3x${seconds.length / 3}:padding=6`],
+      ...['-frames:v', '1', `${dir}.jpg`],
+    );
+    continue;
   }
+  const master = path.join(TEMP, `${composition.id}.mp4`);
+  await renderMedia({
+    ...base,
+    composition,
+    codec: 'h264',
+    crf: 8,
+    pixelFormat: 'yuv444p',
+    colorSpace: 'bt709',
+    imageFormat: 'jpeg',
+    jpegQuality: 96,
+    muted: true,
+    outputLocation: master,
+    concurrency: 8,
+    scale: kind === 'boucle' ? 0.5 : 1,
+  });
+  await compress(
+    master,
+    kind === 'boucle' ? name : `${name}-film`,
+    kind === 'boucle'
+      ? { width: 640, vp9: '38', h264: '27', poster: 0 }
+      : { width: 1280, vp9: '47', h264: '32', poster: FILM_POSTER },
+  );
 }
 await browser.close({ silent: true });

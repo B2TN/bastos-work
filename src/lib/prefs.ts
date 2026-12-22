@@ -13,7 +13,11 @@ export interface Prefs {
   /** `null` : suit le réglage du système. */
   reduced: boolean | null;
   mailSeen: boolean;
+  /** Dosage de l'effet télévision. */
+  crt: CrtLevel;
 }
+export const CRT_LEVELS = ['off', 'low', 'medium', 'high'] as const;
+export type CrtLevel = (typeof CRT_LEVELS)[number];
 
 export const defaultPrefs: Prefs = {
   theme: 'light',
@@ -23,6 +27,7 @@ export const defaultPrefs: Prefs = {
   cursor: true,
   reduced: null,
   mailSeen: false,
+  crt: 'medium',
 };
 
 /**
@@ -64,6 +69,7 @@ function apply(prefs: Prefs) {
     prefs.theme === 'dark' || (prefs.theme === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   root.dataset.theme = dark ? 'dark' : 'light';
   root.dataset.motion = isReduced(prefs) ? 'reduced' : 'full';
+  root.dataset.crt = prefs.crt;
 }
 
 function isReduced(prefs: Prefs) {

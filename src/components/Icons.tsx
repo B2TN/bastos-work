@@ -38,20 +38,20 @@ function Icon({ d, size = 24 }: { d: string; size?: number }) {
   );
 }
 
-/** Enveloppe pleine, bleu ciel, cachetée d'une pastille orange. */
+/** Enveloppe gris-bleu, cachetée de cire. */
 export const EnvelopeIcon = () => (
   <svg viewBox="0 0 72 56" aria-hidden="true" focusable="false" className="envelope">
     <defs>
       <linearGradient id="mail-body" x1="0" x2="0" y1="0" y2="1">
-        <stop offset="0" stopColor="#9fe3fb" />
-        <stop offset="1" stopColor="#46b6e6" />
+        <stop offset="0" stopColor="#dfe7eb" />
+        <stop offset="1" stopColor="#8fa3ae" />
       </linearGradient>
       <linearGradient id="mail-flap" x1="0" x2="0" y1="0" y2="1">
-        <stop offset="0" stopColor="#e9faff" />
-        <stop offset="1" stopColor="#8ed9f7" />
+        <stop offset="0" stopColor="#ffffff" />
+        <stop offset="1" stopColor="#b9c8d0" />
       </linearGradient>
     </defs>
-    <rect x="3" y="6" width="66" height="48" rx="11" fill="#1f7ba6" opacity="0.22" />
+    <rect x="3" y="6" width="66" height="48" rx="11" fill="#1c2b36" opacity="0.22" />
     <rect x="3" y="3" width="66" height="48" rx="11" fill="url(#mail-body)" />
     <path d="M7 47L27 28M65 47L45 28" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" opacity="0.65" />
     <path
@@ -60,29 +60,37 @@ export const EnvelopeIcon = () => (
       stroke="#fff"
       strokeWidth="2"
     />
-    <circle cx="36" cy="31" r="7.5" fill="#ffa063" stroke="#fff" strokeWidth="2" />
+    <circle cx="36" cy="31" r="7.5" fill="#c8402a" stroke="#fff" strokeWidth="2" />
   </svg>
 );
 export const ExternalIcon = () => (
   <Icon size={18} d="M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4" />
 );
-/** Flèche de page : triangle de plastique arrondi. */
+/** Flèche de page : triangle bleu serti d'argent, cerné de gris pour rester visible sur le fond clair. */
 export const PageArrow = ({ side }: { side: 'left' | 'right' }) => (
-  <svg viewBox="0 0 40 60" aria-hidden="true" focusable="false">
-    <g transform={side === 'left' ? 'translate(40 0) scale(-1 1)' : undefined}>
-      <path className="arrow-body" d="M10 11L31 30 10 49Z" />
-      <path className="arrow-shine" d="M10 13L24 26" />
+  <svg viewBox="0 0 48 68" aria-hidden="true" focusable="false">
+    <g transform={side === 'left' ? 'translate(48 0) scale(-1 1)' : undefined}>
+      <path className="arrow-rim" d="M12 12L37 34 12 56Z" />
+      <path className="arrow-metal" d="M12 12L37 34 12 56Z" />
+      <path className="arrow-body" d="M12 12L37 34 12 56Z" />
+      <path className="arrow-shine" d="M12.500 15L29 29.500 12.500 33Z" />
     </g>
   </svg>
 );
 
-/** Marque Bastos : un « B » fait d'une barre et de deux chaînes empilées. */
-export function Mark({ size = 40 }: { size?: number }) {
+/**
+ * Marque Bastos Dev : un B plein. Le ventre du haut est un écran, celui du bas un chevron de terminal.
+ * Même tracé que public/favicon.svg et que MARK dans video/src/about.tsx.
+ */
+export function Mark({ size = 64 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false">
-      <rect x="12" y="10" width="11" height="44" rx="5.5" fill="currentColor" />
-      <rect x="28" y="10" width="21" height="19" rx="7" fill="currentColor" />
-      <rect x="28" y="34" width="26" height="20" rx="7.5" fill="var(--cyan, #34beed)" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="mark">
+      <path
+        d="M14 8H35C47 8 53 14 53 22.500 53 27.500 50.500 31 46.500 33 52 35 55.500 39.500 55.500 45.500 55.500 55 48 60 37 60H14Z"
+        fill="currentColor"
+      />
+      <rect x="25" y="17" width="16" height="9" rx="3" className="mark-hole" />
+      <path d="M26 39L34 45.500 26 52" className="mark-chevron" />
     </svg>
   );
 }

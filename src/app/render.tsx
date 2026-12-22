@@ -13,11 +13,17 @@ import { bootScript } from '@/lib/prefs-boot';
 /** Rendu partagé par les deux langues : app/(fr) et app/en n'ajoutent que leur code de langue. */
 export const font = localFont({
   src: [
-    { path: '../fonts/m-plus-rounded-1c-latin-300-normal.woff2', weight: '300' },
-    { path: '../fonts/m-plus-rounded-1c-latin-500-normal.woff2', weight: '500' },
-    { path: '../fonts/m-plus-rounded-1c-latin-700-normal.woff2', weight: '700' },
+    { path: '../fonts/zen-maru-gothic-latin-500-normal.woff2', weight: '500' },
+    { path: '../fonts/zen-maru-gothic-latin-700-normal.woff2', weight: '700' },
   ],
   variable: '--font-rounded',
+  display: 'swap',
+});
+
+/** Chiffres d'afficheur, pour l'horloge seulement. */
+export const digits = localFont({
+  src: '../fonts/dseg7-classic-bold.woff2',
+  variable: '--font-digits',
   display: 'swap',
 });
 
@@ -25,7 +31,7 @@ export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
-  themeColor: '#fbfcfc',
+  themeColor: '#d9dde0',
 };
 
 export const allRoutes: Route[] = [
@@ -69,7 +75,7 @@ export async function metadataFor(props: PageProps, lang: Lang): Promise<Metadat
     title = `${name} | ${site.studio}`;
   }
   const url = toPath(route, lang);
-  const image = { url: `/og/${channel?.slug ?? 'accueil'}.png`, width: 1200, height: 630, alt: title };
+  const image = { url: `/og/${channel?.slug ?? 'accueil'}.jpg`, width: 1200, height: 630, alt: title };
   return {
     metadataBase: new URL(site.url),
     title,
@@ -107,7 +113,7 @@ export async function renderPage(props: PageProps, lang: Lang) {
 export function RootDocument({ lang, children }: { lang: Lang; children: ReactNode }) {
   return (
     // L'attribut data-theme est posé par bootScript avant l'hydratation.
-    <html lang={lang} className={font.variable} suppressHydrationWarning>
+    <html lang={lang} className={`${font.variable} ${digits.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: bootScript }} />
       </head>

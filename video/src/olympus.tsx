@@ -1,363 +1,282 @@
 import {
   at,
-  Ball,
-  Box,
+  Backdrop,
   clamp,
-  Cloud,
   cycle,
+  E,
   G,
-  Glyph,
+  Grain,
+  L,
+  Light,
   mix,
+  P,
+  Pool,
+  poly,
   pulse,
-  Shadow,
-  Sky,
-  Sparkle,
+  R,
+  rnd,
+  TAU,
   wave,
-  type GlyphName,
 } from './kit';
+import { Cloud, Helmet, SILVER } from './props';
 import type { Show } from './show';
 
-const GOLD = '#ffcf6b';
-const LILAC = '#c3b4f7';
+const STONE = ['#efe4d2', '#c3b2a6', '#85737c', '#4a3f52'] as const;
+const GOLD = ['#fff0b0', '#f2b53c', '#a8620f', '#5e2f06'] as const;
 
-const Bolt = ({ s = 1, c = GOLD }: { s?: number; c?: string }) => (
-  <g transform={`scale(${s})`} strokeLinejoin="round">
-    <path
-      d="M22-96L-46 12H-6L-24 96 50-22H8Z"
-      fill="#d99b2b"
-      stroke="#d99b2b"
-      strokeWidth="22"
-      transform="translate(0 9)"
-      opacity="0.4"
-    />
-    <path d="M22-96L-46 12H-6L-24 96 50-22H8Z" fill={c} stroke={c} strokeWidth="22" />
-    <path
-      d="M18-84L-30-6H-8"
-      fill="none"
-      stroke="#fff"
-      strokeWidth="12"
-      strokeLinecap="round"
-      opacity="0.8"
-    />
-  </g>
+const Column = ({ x, s = 1 }: { x: number; s?: number }) => (
+  <G x={x} y={212} s={s}>
+    <Grain>
+      <R x={-17} y={-150} w={34} h={150} f={STONE} dir="c" />
+      {[-10, -4, 3, 9].map((n) => (
+        <R key={n} x={n} y={-148} w={2} h={146} f="#51435a" o={0.45} />
+      ))}
+      <R x={-23} y={-158} w={46} h={10} r={2} f={STONE} />
+      <R x={-28} y={-168} w={56} h={11} r={2} f={STONE} />
+      <R x={-24} y={-8} w={48} h={10} r={2} f={STONE} />
+    </Grain>
+  </G>
 );
+const bolt = 'M0 0L-10 28 0 27-13 60 6 56-8 96 26 44 9 46 24 18 10 20 18 0Z';
 
-const Temple = ({ s = 1, k = [1, 1, 1, 1] }: { s?: number; k?: number[] }) => (
-  <g transform={`scale(${s})`}>
-    <G y={156}>
-      <Box w={500} h={44} r={16} c="#f1ecff" />
-    </G>
-    <G y={120}>
-      <Box w={440} h={40} r={14} c="#faf7ff" drop={false} />
-    </G>
-    {k.map((grow, i) => (
-      <G key={i} x={(i - 1.5) * 116} y={100} sy={grow}>
-        <g transform="translate(0 -92)">
-          <Box w={62} h={184} r={16} c="#f6f2ff" gloss={0.3} drop={false} />
-          <path d="M-12-74V78M12-74V78" stroke="#d5caf6" strokeWidth="7" strokeLinecap="round" />
-        </g>
-      </G>
-    ))}
-    <G y={-104}>
-      <Box w={480} h={46} r={16} c="#ffe3a0" />
-    </G>
-    <path d="M-240-136L0-250 240-136Z" fill="#fff" stroke="#fff" strokeWidth="26" strokeLinejoin="round" />
-    <path d="M-190-140L0-232 190-140Z" fill="#e6defd" />
-    <circle cy={-176} r={26} fill={GOLD} />
-    <circle cy={-182} r={12} fill="#fff" opacity="0.6" />
-  </g>
-);
-
-function Hexa({ r = 70, c, icon, s = 1.5 }: { r?: number; c: string; icon?: GlyphName; s?: number }) {
-  const path = Array.from(
-    { length: 6 },
-    (_, i) =>
-      `${Math.cos((i * Math.PI) / 3 + Math.PI / 6) * r},${Math.sin((i * Math.PI) / 3 + Math.PI / 6) * r}`,
-  ).join(' ');
-  return (
-    <g strokeLinejoin="round">
-      <polygon
-        points={path}
-        fill="#8b78c9"
-        stroke="#8b78c9"
-        strokeWidth={r * 0.4}
-        opacity="0.25"
-        transform="translate(0 9)"
-      />
-      <polygon points={path} fill="#fff" stroke="#fff" strokeWidth={r * 0.42} />
-      <polygon points={path} fill={c} stroke={c} strokeWidth={r * 0.22} />
-      <ellipse cy={-r * 0.45} rx={r * 0.72} ry={r * 0.36} fill="#fff" opacity="0.4" />
-      {icon ? <Glyph name={icon} s={s} w={6} /> : null}
-    </g>
-  );
-}
-
-const Clouds = ({ t, period }: { t: number; period: number }) => (
-  <>
-    <G x={150 + wave(t, period) * 26} y={560}>
-      <Cloud s={1.9} />
-    </G>
-    <G x={1140 - wave(t, period, 0.2) * 26} y={570}>
-      <Cloud s={2.1} />
-    </G>
-    <G x={190 - wave(t, period, 0.4) * 34} y={170}>
-      <Cloud s={0.9} o={0.8} />
-    </G>
-    <G x={1090 + wave(t, period, 0.6) * 34} y={130}>
-      <Cloud s={1} o={0.8} />
-    </G>
-  </>
-);
-
-const icons: [GlyphName, string][] = [
-  ['sword', '#ff9fae'],
-  ['shield', '#8fc4fb'],
-  ['boot', '#8fdcae'],
-  ['potion', '#f3a6ea'],
-];
-
-const Thumb = ({ t }: { t: number }) => {
-  const flash = pulse(t, 1.5, 0.5) + pulse(t, 4, 0.5);
+/** Orage sur le mont Olympe : un éclair toutes les 2,5 s. */
+const Storm = ({ t, period = 5 }: { t: number; period?: number }) => {
+  const u = cycle(t, period / 2) * (period / 2);
+  const flash = pulse(u, 0.7, 0.12) + pulse(u, 0.86, 0.4) * 0.8;
+  const side = cycle(t, period) < 0.5;
   return (
     <>
-      <circle cx={640} cy={300} r={300 + wave(t, 2.5) * 12} fill="#fff6d6" opacity={0.6 + flash * 0.3} />
-      <Clouds t={t} period={5} />
-      <G x={640} y={390 + wave(t, 5) * 9}>
-        <Temple s={1.24} />
-        <g transform="translate(0 250)">
-          <G x={-190}>
-            <Cloud s={1.7} />
-          </G>
-          <G x={190} y={12}>
-            <Cloud s={1.9} />
-          </G>
-        </g>
-      </G>
-      {icons.slice(0, 2).map(([icon, c], i) => (
-        <G key={icon} x={i ? 1050 : 230} y={350 + wave(t, 2.5, i / 2) * 24} r={wave(t, 5, i / 2) * 8}>
-          <Hexa r={82} c={c} icon={icon} s={2} />
+      <Backdrop f={['#1f1547', '#4a2a73', '#a24a6c', '#f0a25c']}>
+        <Light x={240} y={226} r={240} c="#ffd28a" o={0.6} />
+      </Backdrop>
+      <Grain soft>
+        <P d="M-40 232L70 150 130 188 200 128 280 190 350 146 520 232V310H-40Z" f={['#5c3a6e', '#2c1d49']} />
+      </Grain>
+      <rect x={-40} y={-40} width={560} height={350} fill="#e7dcff" opacity={flash * 0.28} />
+      {flash > 0.05 ? (
+        <G x={side ? 96 : 386} y={54} s={1.15} o={clamp(flash)} sx={side ? 1.15 : -1.15}>
+          <path d={bolt} fill="#d9c8ff" opacity="0.5" filter="url(#soft)" />
+          <P d={bolt} f={['#ffffff', '#fff0b0']} />
+        </G>
+      ) : null}
+      {(
+        [
+          [40, 56, 1.35],
+          [160, 34, 1],
+          [330, 40, 1.2],
+          [452, 66, 1.3],
+        ] as const
+      ).map(([x, y, s], i) => (
+        <G key={x} x={x + wave(t, period, i * 0.27) * 8} y={y} s={s}>
+          <Cloud f={['#c9a5c2', '#71508b', '#392a5e']} />
         </G>
       ))}
-      <G x={640} y={366 - flash * 16} s={1.25 + flash * 0.3} r={wave(t, 2.5) * 5}>
-        <Bolt />
-      </G>
-      <G x={420} y={110} s={0.6 + cycle(t, 2.5) * 0.7} o={Math.sin(cycle(t, 2.5) * Math.PI)}>
-        <Sparkle r={44} />
-      </G>
-      <G x={870} y={90} s={0.6 + cycle(t, 2.5, 0.5) * 0.7} o={Math.sin(cycle(t, 2.5, 0.5) * Math.PI)}>
-        <Sparkle r={36} />
-      </G>
     </>
   );
 };
-
-const Field = ({ children }: { children?: React.ReactNode }) => (
-  <g>
-    <Box w={760} h={430} r={52} c="#f7f3ff" gloss={0} />
-    <clipPath id="field">
-      <rect x={-352} y={-187} width={704} height={374} rx={34} />
-    </clipPath>
-    <g clipPath="url(#field)">
-      <rect x={-352} y={-187} width={704} height={374} fill="#c6ecc0" />
-      <path
-        d="M-380 210L-300 120C-120 90-80-20 40-30S260-120 400-210L300-230C160-120 60-110-40-60S-220 40-400 90Z"
-        fill="#a9dcf7"
-      />
-      <path d="M-330 170L330-170" stroke="#fff3cf" strokeWidth="46" strokeLinecap="round" />
-      <path
-        d="M-330 170V-120Q-330-164-280-164H300M-330 170H280Q330 170 330 120V-150"
-        fill="none"
-        stroke="#fff3cf"
-        strokeWidth="38"
-        strokeLinecap="round"
-      />
-      {[
-        [-200, 90],
-        [-150, -70],
-        [90, 110],
-        [190, 40],
-        [-40, -120],
-        [60, -90],
-      ].map(([x, y]) => (
-        <g key={`${x}${y}`} transform={`translate(${x} ${y})`}>
-          <circle r={30} fill="#8fd08d" />
-          <circle cx={26} cy={14} r={22} fill="#7cc57d" />
-        </g>
-      ))}
-      {children}
-    </g>
-  </g>
+const Floor = () => (
+  <Grain soft>
+    <R x={-40} y={208} w={560} h={12} f={['#d9c6b8', '#937f88']} />
+    <R x={-40} y={220} w={560} h={90} f={['#6a5870', '#2f2546']} />
+  </Grain>
 );
 
-const Companion = ({ t }: { t: number }) => (
+const Laurel = ({ t }: { t: number }) => (
   <>
-    <Clouds t={t} period={4.5} />
-    <G x={560} y={320} s={at(t, 0.3, 0.7)}>
-      <Field>
-        {[0, 1, 2].map((i) => {
-          const k = cycle(t, 4.5, i * 0.06);
-          return (
-            <G
-              key={i}
-              x={-300 + k * 420 - i * 26}
-              y={150 - k * 220 + i * 26 - Math.abs(wave(t, 0.5, i / 3)) * 12}
-            >
-              <Ball r={24} c="#7db8f7" />
-            </G>
-          );
-        })}
-        {[0, 1, 2].map((i) => {
-          const k = cycle(t, 4.5, i * 0.06);
-          return (
-            <G
-              key={i}
-              x={300 - k * 200 + i * 26}
-              y={-150 + k * 104 - i * 22 - Math.abs(wave(t, 0.5, i / 3 + 0.5)) * 12}
-            >
-              <Ball r={24} c="#ff9fae" />
-            </G>
-          );
-        })}
-      </Field>
-    </G>
-    <G x={mix(1500, 1010, at(t, 1, 0.9))} y={300 + wave(t, 2.25) * 7} r={2}>
-      <Box w={330} h={400} r={46} c="#ffffff" gloss={0} />
-      <G y={-138} x={-96} s={0.42}>
-        <Bolt />
+    {[-1, 1].map((side) => (
+      <g key={side} transform={`scale(${side} 1)`}>
+        <L d="M10 66C52 60 78 26 76-20" c="#6e4a12" w={2.4} />
+        <Grain>
+          {Array.from({ length: 9 }, (_, i) => {
+            const a = (i / 8) * 1.42;
+            return (
+              <G
+                key={i}
+                x={12 + Math.sin(a) * 66}
+                y={-20 + Math.cos(a) * 88}
+                r={(i % 2 ? 52 : 8) - i * 9 + wave(t, 2.5, i * 0.1) * 3}
+                s={1.05}
+              >
+                <P d="M0 0C-7-7-7-18 0-26 7-18 7-7 0 0Z" f={GOLD} />
+              </G>
+            );
+          })}
+        </Grain>
+      </g>
+    ))}
+  </>
+);
+
+const Hero = ({ t }: { t: number }) => (
+  <>
+    <Storm t={t} />
+    <Column x={52} />
+    <Column x={428} />
+    <Column x={118} s={0.8} />
+    <Column x={362} s={0.8} />
+    <Floor />
+    <Pool x={240} y={212} w={190} />
+    <G x={240} y={151 + wave(t, 5) * 1.5} s={0.94}>
+      <Laurel t={t} />
+      <G>
+        <Helmet t={t} glow={0.75 + wave(t, 2.5) * 0.25} />
       </G>
-      <rect x={-44} y={-152} width={160} height={24} rx={12} fill={LILAC} />
-      {icons.slice(0, 3).map(([icon, c], i) => (
-        <G key={icon} y={-52 + i * 86} s={at(t, 1.6 + i * 0.22, 0.5)}>
-          <G x={-104} s={0.42}>
-            <Hexa r={64} c={c} icon={icon} />
-          </G>
-          <rect x={-54} y={-10} width={170} height={20} rx={10} fill="#eae4fb" />
-          <rect
-            x={-54}
-            y={-10}
-            width={170 * [0.8, 0.55, 0.7][i]! * at(t, 1.9 + i * 0.22, 0.8, 'power2.out')}
-            height={20}
-            rx={10}
-            fill={c}
-          />
-        </G>
-      ))}
     </G>
   </>
 );
 
-const Builds = ({ t }: { t: number }) => {
-  const swap = at(t, 2.4, 0.7, 'power2.inOut');
-  const slots: [GlyphName, string][] = [
-    ['boot', '#8fdcae'],
-    ['sword', '#ff9fae'],
-    ['potion', '#f3a6ea'],
-  ];
+const Sword = () => (
+  <Grain>
+    <P d="M0-40L6-30V14H-6V-30Z" f={SILVER} dir="c" />
+    <R x={-15} y={13} w={30} h={6} r={2} f={GOLD} />
+    <R x={-3.5} y={18} w={7} h={17} r={2} f={['#7b2f1d', '#3d140e']} dir="c" />
+    <E y={38} rx={5} f={GOLD} />
+  </Grain>
+);
+const Potion = ({ t }: { t: number }) => (
+  <>
+    <Grain>
+      <R x={-6} y={-36} w={12} h={9} r={2} f={['#c98a4c', '#7b441d']} />
+      <P d="M-7-28H7V-14C26-6 27 32 0 34-27 32-26-6-7-14Z" f={['#f6d9e6', '#c98fae']} o={0.55} />
+      <P
+        d={`M-20 ${6 + wave(t, 1.5) * 1.4}Q0 ${2 - wave(t, 1.5) * 2} 20 ${6 - wave(t, 1.5) * 1.4}C20 26 12 32 0 32S-20 26-20 6Z`}
+        f={['#ff7f9d', '#c21d4c', '#6d0b2c']}
+      />
+    </Grain>
+    <L d="M-14 0C-12-6-8-9-4-10" c="#fff" w={2.4} o={0.8} />
+  </>
+);
+const Shield = () => (
+  <Grain>
+    <E rx={32} f={GOLD} />
+    <E rx={25} f={['#5a7fd0', '#27408c', '#131e52']} />
+    <P d="M0-17L4-4 17 0 4 4 0 17-4 4-17 0-4-4Z" f={GOLD} />
+  </Grain>
+);
+
+/** L'objet dépassé tombe de l'autel, un meilleur prend sa place. */
+const Adapt = ({ t }: { t: number }) => {
+  const swap = at(t, 1.8, 0.5, 'power2.in');
+  const next = at(t, 2.3, 0.7, 'back.out(1.7)');
+  const items = [<Sword key="s" />, <Potion key="p" t={t} />, <Shield key="b" />];
   return (
     <>
-      <Clouds t={t} period={4.5} />
-      <G x={640} y={452} s={at(t, 0.3)}>
-        <Box w={960} h={150} r={75} c="#f3edff" />
-      </G>
-      {slots.map(([icon, c], i) => {
-        const middle = i === 1;
-        const k = at(t, 0.7 + i * 0.25, 0.75, 'bounce.out');
-        const land = clamp((t - 0.7 - i * 0.25) / 0.2);
+      <Storm t={t} period={4.5} />
+      <Floor />
+      {[0, 1, 2].map((i) => {
+        const x = 104 + i * 136;
+        const drop = i === 1 ? swap : 0;
         return (
-          <G
-            key={icon}
-            x={640 + (i - 1) * 290}
-            y={mix(-120, 400, k) + (middle ? swap * 420 : 0)}
-            o={land}
-            r={middle ? swap * 50 : 0}
-          >
-            <Hexa r={98} c={c} icon={icon} s={2.4} />
-            {middle ? (
-              <path
-                d="M-74 74L74-74"
-                stroke="#e0607a"
-                strokeWidth={20}
-                strokeLinecap="round"
-                pathLength={1}
-                strokeDasharray="1 1"
-                strokeDashoffset={1 - at(t, 2, 0.3, 'power2.out')}
-                opacity={t > 2 ? 1 : 0}
-              />
-            ) : null}
-          </G>
+          <g key={i}>
+            <Pool x={x} y={212} w={110} />
+            <G x={x}>
+              <Grain>
+                <R x={-30} y={150} w={60} h={60} f={STONE} dir="c" />
+                <R x={-38} y={142} w={76} h={11} r={2} f={STONE} />
+                <R x={-38} y={202} w={76} h={11} r={2} f={STONE} />
+                <P d="M-9 188L0 166 9 188M-6 181H6" f="#51435a" o={0.6} />
+              </Grain>
+              <G o={i === 1 ? next : at(t, 0.3 + i * 0.25, 0.4)}>
+                <Light x={0} y={92} r={62} c="#ffe08a" o={0.6} />
+              </G>
+              <G
+                y={100 + drop * 190 + wave(t, 2.25, i / 3) * 4}
+                r={drop * 120}
+                s={at(t, 0.15 + i * 0.2, 0.6) * 1.05}
+              >
+                {items[i]}
+              </G>
+              {i === 1 ? (
+                <G y={98 - (1 - next) * 120 + wave(t, 2.25, 0.3) * 4} o={clamp(next * 3)} s={1.1}>
+                  <Grain>
+                    <P
+                      d="M-24-28C-8-22-4-22 0-30 4-22 8-22 24-28 28 6 16 26 0 36-16 26-28 6-24-28Z"
+                      f={SILVER}
+                      dir="c"
+                    />
+                    <P
+                      d="M-15-16C-6-12-3-13 0-18 3-13 6-12 15-16 17 6 10 18 0 25-10 18-17 6-15-16Z"
+                      f={['#6fd3c0', '#1d7a78', '#0b3a45']}
+                    />
+                  </Grain>
+                </G>
+              ) : null}
+            </G>
+          </g>
         );
       })}
-      <G x={640} y={mix(-150, 400, at(t, 2.75, 0.8, 'bounce.out'))} o={clamp((t - 2.75) / 0.15)}>
-        <circle r={150 + pulse(t, 3.2, 0.7) * 60} fill="#fff" opacity={pulse(t, 3.2, 0.7) * 0.6} />
-        <Hexa r={98} c="#8fc4fb" icon="shield" s={2.4} />
-      </G>
-      <G x={640} y={132} s={at(t, 0.5) * (1 + pulse(t, 2.3, 0.5) * 0.35)} r={wave(t, 2.25) * 6}>
-        <Bolt s={0.95} />
-      </G>
     </>
   );
 };
 
-const Coin = ({ r = 40 }: { r?: number }) => (
-  <Ball r={r} c={GOLD}>
-    <circle r={r * 0.66} fill="none" stroke="#fff" strokeWidth={r * 0.1} opacity="0.8" />
-    <G s={r * 0.0062}>
-      <Bolt c="#fff" />
-    </G>
-  </Ball>
+const Coin = () => (
+  <Grain>
+    <E rx={10} ry={4.4} f={GOLD} />
+    <E y={-1} rx={6.6} ry={2.6} f={['#ffe9a0', '#d8922a']} />
+  </Grain>
 );
-
+/** Balance : les pièces tombent, le plateau descend. */
 const Gold = ({ t }: { t: number }) => {
-  const lead = at(t, 1.2, 2.4, 'power1.inOut') * 0.24 + wave(t, 1.5) * 0.02;
-  const split = 0.5 + lead;
+  const count = clamp((t - 0.6) / 2.6) * 9;
+  const tilt = 10 - at(t, 0.8, 2.8, 'power1.inOut') * 22 + wave(t, 1.5) * 0.8;
+  const a = (tilt / 360) * TAU;
+  const pan = (side: -1 | 1) => ({
+    x: 240 + side * Math.cos(a) * 118,
+    y: 74 + side * Math.sin(a) * 118 * -1,
+  });
+  const [left, right] = [pan(-1), pan(1)];
+  const plate = (p: { x: number; y: number }, coins: number) => (
+    <G x={p.x} y={p.y}>
+      <L d="M0 0L-36 66M0 0L36 66" c="#f0c873" w={1.3} />
+      {Array.from({ length: Math.floor(coins) }, (_, i) => (
+        <G key={i} x={(rnd(i + 3) - 0.5) * 38} y={62 - Math.floor(i / 2) * 5}>
+          <Coin />
+        </G>
+      ))}
+      <Grain>
+        <P d="M-42 64H42C36 82-36 82-42 64Z" f={GOLD} />
+      </Grain>
+    </G>
+  );
   return (
     <>
-      <Clouds t={t} period={4.5} />
-      <Shadow x={640} y={560} w={760} o={0.16} />
-      <G x={640} y={350} s={at(t, 0.3)}>
-        <Box w={900} h={150} r={75} c="#ffffff" gloss={0} />
-        <clipPath id="gold">
-          <rect x={-420} y={-46} width={840} height={92} rx={46} />
-        </clipPath>
-        <g clipPath="url(#gold)">
-          <rect x={-420} y={-46} width={840} height={92} fill="#ffb1bd" />
-          <rect x={-420} y={-46} width={840 * split} height={92} fill="#8fc4fb" />
-          <rect x={-420} y={-46} width={840} height={36} fill="#fff" opacity="0.4" />
-        </g>
-        <G x={-420 + 840 * split} s={1 + wave(t, 1.5) * 0.04} r={lead * 300}>
-          <Coin r={82} />
+      <Storm t={t} period={4.5} />
+      <Floor />
+      <Pool x={240} y={212} w={190} />
+      <Grain>
+        <P d={poly(-44, 212, -34, 200, 34, 200, 44, 212)} f={GOLD} dir="c" t="translate(240 0)" />
+        <R x={235} y={62} w={10} h={140} r={3} f={GOLD} dir="c" />
+        <G x={240} y={74} r={-tilt}>
+          <R x={-124} y={-4} w={248} h={8} r={4} f={GOLD} />
         </G>
-      </G>
-      {Array.from({ length: 7 }, (_, i) => {
-        const k = clamp((t - 1.2 - i * 0.32) / 0.75);
+        <E x={240} y={74} rx={10} f={GOLD} />
+        <P d="M240 34L246 54 240 66 234 54Z" f={GOLD} />
+      </Grain>
+      {plate(left, 4)}
+      {plate(right, count)}
+      {Array.from({ length: 9 }, (_, i) => {
+        const k = clamp((t - 0.35 - i * 0.289) / 0.45);
         return k > 0 && k < 1 ? (
-          <G key={i} x={mix(180 + i * 40, 420 + i * 60, k)} y={mix(-40, 290, k * k)} r={k * 200}>
-            <Coin r={36} />
+          <G key={i} x={right.x + (rnd(i + 3) - 0.5) * 30} y={mix(-20, right.y + 58, k * k)} r={k * 180}>
+            <Coin />
           </G>
         ) : null;
       })}
-      <G x={640} y={170} s={at(t, 0.7)}>
-        {[0.3, 0.45, 0.4, 0.62, 0.8, 1].map((h, i) => {
-          const grow = at(t, 1 + i * 0.3, 0.6) * h * 150;
-          return (
-            <rect
-              key={i}
-              x={-190 + i * 66}
-              y={70 - grow}
-              width={46}
-              height={Math.max(0, grow)}
-              rx={14}
-              fill={i > 3 ? GOLD : '#cfc2fa'}
-            />
-          );
-        })}
-      </G>
     </>
   );
 };
 
 export const olympus: Show = {
-  sky: (t, period) => <Sky t={t} period={period} colors={['#f7f3ff', '#e2daff', '#cfe4ff']} />,
-  Thumb,
-  shots: [Companion, Builds, Gold],
+  title: 'OLYMPUS',
+  look: {
+    font: 'Cinzel',
+    weight: 900,
+    size: 44,
+    f: ['#fff6cf', '#f7c752', '#b8711a'],
+    edge: '#3f1a3a',
+    spacing: 2,
+    y: 42,
+  },
+  Hero,
+  shots: [Adapt, Gold],
 };

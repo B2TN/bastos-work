@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useId, type ReactNode } from 'react';
 import { getDictionary } from '@/i18n/dictionary';
 import { screenPath, translatePath, type Lang } from '@/i18n/routes';
-import { setPrefs, useFinePointer, usePrefs, useReduced, type Prefs } from '@/lib/prefs';
+import { CRT_LEVELS, setPrefs, useFinePointer, usePrefs, useReduced, type Prefs } from '@/lib/prefs';
 import { playSound } from '@/lib/sound';
 import { ConsentManager } from './Consent';
 
@@ -56,6 +56,23 @@ export function Settings({ lang }: { lang: Lang }) {
                     onChange={() => update({ theme })}
                   />
                   <span>{t[theme]}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset className="row">
+            <legend>{t.crt}</legend>
+            <div className="segments">
+              {CRT_LEVELS.map((crt) => (
+                <label key={crt}>
+                  <input
+                    type="radio"
+                    name="crt"
+                    value={crt}
+                    checked={prefs.crt === crt}
+                    onChange={() => update({ crt })}
+                  />
+                  <span>{t.crtLevels[crt]}</span>
                 </label>
               ))}
             </div>

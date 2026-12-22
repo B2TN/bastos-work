@@ -15,11 +15,12 @@ export function Wave() {
       <defs>
         <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
           <stop offset="0" stopColor="var(--bar-top)" />
-          <stop offset="0.55" stopColor="var(--bar-mid)" />
+          <stop offset="0.42" stopColor="var(--bar-mid)" />
           <stop offset="1" stopColor="var(--bar-low)" />
         </linearGradient>
       </defs>
       <path d={`${curve}V150H0Z`} fill={`url(#${id})`} />
+      <path d={curve} className="wave-low" transform="translate(0 9)" />
       <path d={curve} className="wave-glow" transform="translate(0 5)" />
       <path d={curve} className="wave-line" />
     </svg>

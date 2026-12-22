@@ -1,6 +1,5 @@
 'use client';
 
-import { animate } from 'motion/mini';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
@@ -31,18 +30,54 @@ import { Clock } from './Clock';
 import { ExternalIcon } from './Icons';
 import { Wave } from './Wave';
 
-const EASE = [0.32, 0.72, 0, 1] as const;
+const EASE = 'cubic-bezier(0.45, 0, 0.15, 1)';
 
-/** Écran réduit à la taille de la case d'où il sort. */
-function collapsed(rect: DOMRect) {
-  const { innerWidth: width, innerHeight: height } = window;
-  const x = rect.x + rect.width / 2 - width / 2;
-  const y = rect.y + rect.height / 2 - height / 2;
-  const scale = Math.max(rect.width / width, rect.height / height);
-  const radius = Math.min(42, rect.width / 2);
+/** Ce qui doit revenir à la case : l'image du film à l'écran, ou l'écran entier sur une page détaillée. */
+function stageRect(root: HTMLElement) {
+  const film = root.querySelector('.launch-film')?.getBoundingClientRect();
+  if (film) return { x: film.x, y: film.y, width: film.width, height: film.height };
+  const width = Math.max(innerWidth, (innerHeight * 16) / 9);
+  const height = (width * 9) / 16;
+  return { x: (innerWidth - width) / 2, y: (innerHeight - height) / 2, width, height };
+}
+
+/** Pose sur `canvas`, à sa taille finale, l'image que la case montre en ce moment. Rend ses deux positions. */
+function prepareZoom(canvas: HTMLCanvasElement, tile: HTMLElement, root: HTMLElement) {
+  const video = tile.querySelector('video');
+  const image = tile.querySelector('img');
+  const source =
+    video && video.readyState >= 2 ? video : image?.complete && image.naturalWidth ? image : null;
+  if (!source) return null;
+  canvas.getContext('2d')?.drawImage(source, 0, 0, canvas.width, canvas.height);
+  const from = (tile.querySelector('.tile-face') ?? tile).getBoundingClientRect();
+  const to = stageRect(root);
+  Object.assign(canvas.style, {
+    display: 'block',
+    left: `${to.x}px`,
+    top: `${to.y}px`,
+    width: `${to.width}px`,
+    height: `${to.height}px`,
+  });
+  // La case rogne un peu les côtés de l'image 16:9 : le détourage part de là et s'ouvre en route.
+  const scale = Math.max(from.width / to.width, from.height / to.height);
+  const x = from.x + from.width / 2 - (to.x + to.width / 2);
+  const y = from.y + from.height / 2 - (to.y + to.height / 2);
+  const [cutX, cutY] = [(to.width - from.width / scale) / 2, (to.height - from.height / scale) / 2];
   return {
-    clip: `inset(${rect.top}px ${width - rect.right}px ${height - rect.bottom}px ${rect.left}px round ${radius}px)`,
-    transform: `translate(${x}px, ${y}px) scale(${scale})`,
+    tile: {
+      transform: `translate(${x}px, ${y}px) scale(${scale})`,
+      clipPath: `inset(${cutY}px ${cutX}px round ${16 / scale}px)`,
+    },
+    full: { transform: 'translate(0px, 0px) scale(1)', clipPath: 'inset(0px 0px round 0px)' },
+  };
+}
+
+/** Ouverture ronde autour des boutons « Bastos » et « Contact ». */
+function iris(rect: DOMRect) {
+  const at = `${rect.x + rect.width / 2}px ${rect.y + rect.height / 2}px`;
+  return {
+    closed: { clipPath: `circle(${rect.width / 2}px at ${at})` },
+    open: { clipPath: `circle(${Math.hypot(innerWidth, innerHeight)}px at ${at})` },
   };
 }
 /** Après un clic à la souris, le contour de focus ne reste pas sur le bouton. Au clavier, rien ne change. */
@@ -51,8 +86,6 @@ const releaseMouseFocus = (event: MouseEvent<HTMLElement>) => {
 };
 /** Champs où Échap doit d'abord quitter la saisie. */
 const TEXT_FIELD = 'textarea, input:not([type=checkbox], [type=radio], [type=range])';
-
-const OPEN = { clip: 'inset(0px 0px 0px 0px round 0px)', transform: 'translate(0px, 0px) scale(1)' };
 
 /** Bouton de droite : « Démarrer » mène à la page détaillée, les autres au projet lui-même. */
 type Action = MainAction | { kind: 'start'; href: string };
@@ -83,8 +116,25 @@ export function Screen({
   const router = useRouter();
   const root = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
-  const veil = useRef<HTMLDivElement>(null);
+  const shade = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
   const closing = useRef(false);
+  const running = useRef<Animation[]>([]);
+
+  /** Joue une animation et garde son dernier état tant que l'écran est là. */
+  const play = useCallback((element: Element, frames: Keyframe[], duration: number, easing = EASE) => {
+    const animation = element.animate(frames, { duration, easing, fill: 'both' });
+    running.current.push(animation);
+    // Une animation annulée (écran quitté en route) n'est pas une erreur.
+    return animation.finished.then(
+      () => true,
+      () => false,
+    );
+  }, []);
+  const stop = useCallback(() => {
+    running.current.forEach((animation) => animation.cancel());
+    running.current = [];
+  }, []);
 
   useLayoutEffect(() => {
     rememberOrigin(origin);
@@ -92,60 +142,67 @@ export function Screen({
     // Le focus va au titre ; à l'arrivée directe, à la zone qui défile, pour que les flèches la fassent défiler.
     root.current?.querySelector<HTMLElement>(isFirstLoad() ? 'main' : 'h1')?.focus({ preventScroll: true });
 
-    const rect = recentOrigin(origin);
-    const animations: ReturnType<typeof animate>[] = [];
-    const animated = root.current && inner.current && veil.current && !motionReduced();
-    if (animated && rect && root.current && inner.current && veil.current) {
-      const from = collapsed(rect);
-      const options = { duration: 0.6, ease: EASE };
-      const reveal = animate(root.current, { clipPath: [from.clip, OPEN.clip] }, options);
-      animations.push(
-        reveal,
-        animate(inner.current, { transform: [from.transform, OPEN.transform] }, options),
-        // La case blanchit en grandissant, puis l'écran sort du blanc.
-        animate(
-          veil.current,
-          { opacity: [0, 1, 1, 0] },
-          { duration: 0.95, times: [0, 0.3, 0.5, 1], ease: 'linear' },
-        ),
-      );
-      void reveal.finished.then(() => {
-        if (!closing.current && root.current) {
-          root.current.style.clipPath = '';
-          setCovered(true);
+    const open = async () => {
+      const [screen, content, back, picture] = [root.current, inner.current, shade.current, canvas.current];
+      if (!screen || !content || !back || !picture || motionReduced()) return setCovered(true);
+      const rect = recentOrigin(origin);
+      const tile = originElement(origin);
+      if (rect && !origin.startsWith('channel:')) {
+        const { closed, open: opened } = iris(rect);
+        if (!(await play(screen, [closed, opened], 520))) return;
+      } else {
+        const zoom = rect && tile ? prepareZoom(picture, tile, screen) : null;
+        if (zoom) {
+          // L'image de la case grandit jusqu'à la place exacte du film, puis le film apparaît dessus.
+          const hidden = content.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'both' });
+          running.current.push(hidden);
+          void play(back, [{ opacity: 0 }, { opacity: 1 }], 520, 'ease-in');
+          if (!(await play(picture, [zoom.tile, zoom.full], 680))) return;
         }
-      });
-    } else {
-      setCovered(true);
-      if (animated && veil.current && !isFirstLoad()) {
-        animations.push(animate(veil.current, { opacity: [1, 0] }, { duration: 0.45, ease: 'linear' }));
+        if (zoom || !isFirstLoad()) {
+          setCovered(true);
+          if (!(await play(content, [{ opacity: 0 }, { opacity: 1 }], 280, 'ease-out'))) return;
+        }
+        picture.style.display = '';
       }
-    }
+      if (closing.current) return;
+      stop();
+      setCovered(true);
+    };
+    void open();
     return () => {
-      animations.forEach((animation) => animation.cancel());
+      stop();
       setCovered(false);
     };
-  }, [origin]);
+  }, [origin, play, stop]);
 
   const close = useCallback(async () => {
     if (closing.current) return;
     closing.current = true;
     playSound('close');
-    const target = originElement(origin);
-    if (target && root.current && inner.current && veil.current && !motionReduced()) {
+    const tile = originElement(origin);
+    const [screen, content, back, picture] = [root.current, inner.current, shade.current, canvas.current];
+    if (tile && screen && content && back && picture && !motionReduced()) {
+      stop();
       setCovered(false);
-      target.scrollIntoView({ block: 'nearest' });
-      const to = collapsed(target.getBoundingClientRect());
-      const options = { duration: 0.4, ease: EASE };
-      await Promise.all([
-        animate(root.current, { clipPath: [OPEN.clip, to.clip] }, options).finished,
-        animate(inner.current, { transform: [OPEN.transform, to.transform] }, options).finished,
-        animate(veil.current, { opacity: [0, 1] }, { duration: 0.22, ease: 'linear' }).finished,
-      ]);
+      tile.scrollIntoView({ block: 'nearest' });
+      if (origin.startsWith('channel:')) {
+        const zoom = prepareZoom(picture, tile, screen);
+        if (zoom) {
+          await play(content, [{ opacity: 1 }, { opacity: 0 }], 160, 'ease-in');
+          await Promise.all([
+            play(back, [{ opacity: 1 }, { opacity: 0 }], 420, 'ease-out'),
+            play(picture, [zoom.full, zoom.tile], 480),
+          ]);
+        }
+      } else {
+        const { closed, open } = iris(tile.getBoundingClientRect());
+        await play(screen, [open, closed], 380);
+      }
     }
     if (openedFromMenu()) router.back();
     else router.push(home(lang), { scroll: false });
-  }, [lang, origin, router]);
+  }, [lang, origin, router, play, stop]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -168,6 +225,8 @@ export function Screen({
       className={immersive ? 'screen screen-immersive' : 'screen'}
       style={accent ? ({ '--accent': accent } as CSSProperties) : undefined}
     >
+      <div ref={shade} className="screen-shade" />
+      <canvas ref={canvas} className="screen-zoom" width={640} height={360} aria-hidden="true" />
       <div ref={inner} className="screen-inner">
         <main
           id="contenu"
@@ -213,7 +272,6 @@ export function Screen({
           {action ? <ActionButton lang={lang} action={action} /> : null}
         </nav>
       </div>
-      <div ref={veil} className="veil" aria-hidden="true" />
     </div>
   );
 }

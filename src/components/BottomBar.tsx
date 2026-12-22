@@ -8,6 +8,7 @@ import { usePrefs } from '@/lib/prefs';
 import { playSound } from '@/lib/sound';
 import { Clock } from './Clock';
 import { EnvelopeIcon } from './Icons';
+import { MusicSign } from './MusicSign';
 import { Wave } from './Wave';
 
 const hover = () => playSound('hover');
@@ -35,6 +36,7 @@ export function BottomBar({ lang }: { lang: Lang }) {
         <span aria-hidden="true">Bastos</span>
       </Link>
       <Clock lang={lang} inline />
+      <MusicSign lang={lang} />
       <Link
         href={screenPath('contact', lang)}
         scroll={false}

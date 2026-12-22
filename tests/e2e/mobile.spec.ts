@@ -16,6 +16,22 @@ test('aucune page ne déborde en largeur', async ({ page }) => {
   }
 });
 
+test('barre : le témoin de la musique ne touche ni l’horloge ni les boutons', async ({ page }) => {
+  for (const width of [320, 360, 390, 430]) {
+    await page.setViewportSize({ width, height: 780 });
+    await page.goto('/');
+    const [round, music, time, date] = await Promise.all(
+      ['.round-brand', '.music', '.clock-time', '.clock-date'].map((selector) =>
+        page.locator(selector).first().boundingBox(),
+      ),
+    );
+    expect.soft(music!.x, `${width} bouton`).toBeGreaterThanOrEqual(round!.x + round!.width);
+    expect.soft(music!.x + music!.width, `${width} heure`).toBeLessThanOrEqual(time!.x);
+    const besideDate = music!.x + music!.width <= date!.x || music!.y + music!.height <= date!.y;
+    expect.soft(besideDate, `${width} date`).toBe(true);
+  }
+});
+
 test('deux colonnes, barre toujours visible, position gardée au retour', async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 640 });
   await page.goto('/');

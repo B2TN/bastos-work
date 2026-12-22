@@ -2,9 +2,13 @@ import gsap from 'gsap';
 import { useId, type ReactNode } from 'react';
 import { useCurrentFrame, useVideoConfig } from 'remotion';
 
-/** Boîte à outils commune : temps, courbes et formes « bonbon ». Toutes les scènes sont en 1280 × 720. */
-export const W = 1280;
-export const H = 720;
+/**
+ * Boîte à outils des illustrations : gouache grainée, d'après .claude/skills/illustration-grainy-gouache.
+ * Aucune forme n'a de contour : chacune a un dégradé, puis un grain sombre qui se ramasse sur ses bords.
+ * Toutes les scènes sont dessinées en 480 × 270 et rendues en 1280 × 720.
+ */
+export const W = 480;
+export const H = 270;
 /** Durée d'une scène de film, en secondes. À garder égale à FILM_SCENE dans src/data/channels.ts. */
 export const SCENE = 4.5;
 /** Durée d'une miniature. Tout ce qui y bouge a une période qui divise 5 s : la boucle est invisible. */
@@ -20,7 +24,7 @@ export const wave = (t: number, period: number, phase = 0) => Math.sin((t / peri
 
 const eases = new Map<string, (n: number) => number>();
 /** Progression de 0 à 1 entre `start` et `start + length`, avec une courbe GSAP. */
-export function at(t: number, start: number, length = 0.6, ease = 'back.out(1.7)') {
+export function at(t: number, start: number, length = 0.6, ease = 'back.out(1.4)') {
   let curve = eases.get(ease);
   if (!curve) {
     curve = gsap.parseEase(ease) as (n: number) => number;
@@ -28,37 +32,116 @@ export function at(t: number, start: number, length = 0.6, ease = 'back.out(1.7)
   }
   return curve(clamp((t - start) / length));
 }
+/** Monte à 1 puis redescend à 0 : un aller-retour entre `a` et `d`, tenu de `b` à `c`. */
+export const hold = (t: number, a: number, b: number, c: number, d: number, ease = 'power2.inOut') =>
+  at(t, a, b - a, ease) - at(t, c, d - c, ease);
 /** 0 → 1 → 0 : une pression, un éclat. */
 export const pulse = (t: number, start: number, length = 0.4) =>
   Math.sin(clamp((t - start) / length) * Math.PI);
 /** Position dans une boucle décalée, de 0 à 1. */
 export const cycle = (t: number, period: number, phase = 0) => (((t / period + phase) % 1) + 1) % 1;
-/** Hauteur d'un rebond : 0 au sol, 1 au sommet. */
-export const hop = (k: number) => 4 * k * (1 - k);
-/** Paupière : 1 ouverte, 0 fermée. */
-export const blink = (t: number, period = 2.5, phase = 0) => {
-  const k = cycle(t, period, phase) * period;
-  return k > 0.16 ? 1 : 1 - Math.sin((k / 0.16) * Math.PI) * 0.92;
+/** Hasard reproductible, entre 0 et 1. */
+export const rnd = (n: number) => {
+  const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return s - Math.floor(s);
 };
 
-const parse = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-export const blend = (a: string, b: string, k: number) => {
-  const [from, to] = [parse(a), parse(b)];
-  return `#${from
-    .map((n, i) =>
-      Math.round(mix(n, to[i] ?? 0, k))
-        .toString(16)
-        .padStart(2, '0'),
-    )
-    .join('')}`;
-};
-export const tint = (c: string, k: number) => blend(c, '#ffffff', k);
-export const shade = (c: string, k: number) => blend(c, '#23405e', k);
+export const useKey = () => `k${useId().replace(/[^a-z0-9]/gi, '')}`;
 
-/** Les blancs restent blancs : à peine ombrés, sinon ils virent au gris. */
-const isPale = (c: string) => parse(c).every((n) => n > 226);
+/* ---------- Peinture ---------- */
 
-const useKey = () => `k${useId().replace(/[^a-z0-9]/gi, '')}`;
+/** Couleur unie, ou dégradé du clair vers le sombre. */
+export type Paint = string | readonly string[];
+/** v : haut → bas ; h : gauche → droite ; r : boule éclairée d'en haut à gauche ; c : cylindre. */
+export type Dir = 'v' | 'h' | 'r' | 'c' | 'd';
+
+function usePaint(f: Paint, dir: Dir) {
+  const id = useKey();
+  if (typeof f === 'string') return [null, f] as const;
+  const colors = dir === 'c' ? [f[2] ?? f[1], f[1], f[0], f[1], f[3] ?? f[2] ?? f[1]] : f;
+  const places = dir === 'c' ? [0, 0.22, 0.42, 0.72, 1] : colors.map((_, i) => i / (colors.length - 1));
+  const stops = colors.map((c, i) => <stop key={i} offset={places[i]} stopColor={c} />);
+  const node =
+    dir === 'r' ? (
+      <radialGradient id={id} cx="0.4" cy="0.3" r="0.78">
+        {stops}
+      </radialGradient>
+    ) : (
+      <linearGradient
+        id={id}
+        x1="0"
+        y1="0"
+        x2={dir === 'h' || dir === 'c' || dir === 'd' ? 1 : 0}
+        y2={dir === 'v' || dir === 'd' ? 1 : 0}
+      >
+        {stops}
+      </linearGradient>
+    );
+  return [node, `url(#${id})`] as const;
+}
+
+interface Look {
+  f: Paint;
+  dir?: Dir;
+  o?: number;
+}
+export function P({ d, f, dir = 'v', o, t }: Look & { d: string; t?: string }) {
+  const [def, fill] = usePaint(f, dir);
+  return (
+    <>
+      {def}
+      <path d={d} fill={fill} opacity={o} transform={t} />
+    </>
+  );
+}
+export function R({
+  x,
+  y,
+  w,
+  h,
+  r = 0,
+  f,
+  dir = 'v',
+  o,
+}: Look & { x: number; y: number; w: number; h: number; r?: number }) {
+  const [def, fill] = usePaint(f, dir);
+  return (
+    <>
+      {def}
+      <rect x={x} y={y} width={Math.max(0, w)} height={Math.max(0, h)} rx={r} fill={fill} opacity={o} />
+    </>
+  );
+}
+export function E({
+  x = 0,
+  y = 0,
+  rx,
+  ry = rx,
+  f,
+  dir = 'r',
+  o,
+}: Look & { x?: number; y?: number; rx: number; ry?: number }) {
+  const [def, fill] = usePaint(f, dir);
+  return (
+    <>
+      {def}
+      <ellipse cx={x} cy={y} rx={Math.max(0, rx)} ry={Math.max(0, ry)} fill={fill} opacity={o} />
+    </>
+  );
+}
+/** Trait fin et rond : nervure, reflet, fil. Reste net, hors du grain. */
+export const L = ({ d, c, w = 1, o, k }: { d: string; c: string; w?: number; o?: number; k?: number }) => (
+  <path
+    d={d}
+    fill="none"
+    stroke={c}
+    strokeWidth={w}
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    opacity={k !== undefined && k <= 0.001 ? 0 : o}
+    {...(k === undefined ? {} : { pathLength: 1, strokeDasharray: '1 1', strokeDashoffset: 1 - k })}
+  />
+);
 
 export function G({
   x = 0,
@@ -68,6 +151,8 @@ export function G({
   sy = s,
   r = 0,
   o = 1,
+  cx = 0,
+  cy = 0,
   children,
 }: {
   x?: number;
@@ -77,450 +162,383 @@ export function G({
   sy?: number;
   r?: number;
   o?: number;
+  /** Centre de la rotation et de l'échelle. */
+  cx?: number;
+  cy?: number;
   children?: ReactNode;
 }) {
-  if (o <= 0.002 || sx === 0 || sy === 0) return null;
+  if (o <= 0.002 || Math.abs(sx) < 0.001 || Math.abs(sy) < 0.001) return null;
   return (
-    <g transform={`translate(${x} ${y}) rotate(${r}) scale(${sx} ${sy})`} opacity={o < 1 ? o : undefined}>
+    <g
+      transform={`translate(${x + cx} ${y + cy}) rotate(${r}) scale(${sx} ${sy}) translate(${-cx} ${-cy})`}
+      opacity={o < 1 ? o : undefined}
+    >
       {children}
     </g>
   );
 }
 
-export function Vertical({ id, stops }: { id: string; stops: [number, string, number?][] }) {
-  return (
-    <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-      {stops.map(([offset, color, opacity]) => (
-        <stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity ?? 1} />
-      ))}
-    </linearGradient>
-  );
-}
+/** Grain de gouache : à poser autour de chaque objet. `soft` pour les grands plans clairs. */
+export const Grain = ({ soft = false, children }: { soft?: boolean; children: ReactNode }) => (
+  <g filter={`url(#${soft ? 'grainL' : 'grain'})`}>{children}</g>
+);
 
-/** Ombre de contact, sans filtre de flou. */
-export function Shadow({
-  x = 0,
-  y = 0,
+const grain = (id: string, dens: number, k1: number, k3: number) => (
+  <filter id={id} x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed="5" result="n" />
+    <feColorMatrix
+      in="n"
+      type="matrix"
+      values={`0 0 0 0 0.12  0 0 0 0 0.07  0 0 0 0 0.13  0 -2.6 0 0 ${dens}`}
+      result="dk"
+    />
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3.4" result="b" />
+    <feComposite in="SourceAlpha" in2="b" operator="arithmetic" k1="0" k2="2" k3="-1.75" k4="0" result="w" />
+    <feColorMatrix
+      in="SourceGraphic"
+      type="matrix"
+      values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.66 -1.3 -0.24 0 1.82"
+      result="dw"
+    />
+    <feComposite in="w" in2="dw" operator="arithmetic" k1={k1} k2="0" k3={k3} k4="0" result="wt" />
+    <feComposite in="wt" in2="SourceAlpha" operator="in" result="wm" />
+    <feComposite in="dk" in2="wm" operator="in" result="g" />
+    <feBlend in="g" in2="SourceGraphic" mode="multiply" />
+  </filter>
+);
+
+const Defs = () => (
+  <defs>
+    {grain('grain', 1.36, 1.35, 0.2)}
+    {grain('grainL', 1.26, 0.7, 0.09)}
+    {/* Ombre à la craie : bord déchiqueté, matière irrégulière. */}
+    <filter id="chalk" x="-12%" y="-90%" width="124%" height="280%" colorInterpolationFilters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="fine" />
+      <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="b" />
+      <feDisplacementMap in="b" in2="fine" scale="7" xChannelSelector="R" yChannelSelector="G" result="d" />
+      <feTurbulence type="fractalNoise" baseFrequency="0.16 0.5" numOctaves="3" seed="12" result="m" />
+      <feColorMatrix
+        in="m"
+        type="matrix"
+        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.4 0 0 0 0.25"
+        result="ma"
+      />
+      <feComposite in="d" in2="ma" operator="in" />
+    </filter>
+    {/* Coups de brosse des fonds. */}
+    <filter id="brush" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.16" numOctaves="4" seed="8" result="n" />
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.94  0 0 0 0 0.82  2.6 0 0 0 -1.2" />
+    </filter>
+    <filter id="brushDark" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.013 0.2" numOctaves="4" seed="21" result="n" />
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.03  0 0 0 0 0.1  2.8 0 0 0 -1.25" />
+    </filter>
+    {/* Lumière pulvérisée : un cône de lampe fait de points, jamais un halo numérique. */}
+    <filter id="speck" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="4" result="n" />
+      <feColorMatrix
+        in="n"
+        type="matrix"
+        values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.2 0 0 0 -1.05"
+        result="s"
+      />
+      <feComposite in="SourceGraphic" in2="s" operator="in" />
+    </filter>
+    <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="3" />
+    </filter>
+    <radialGradient id="vignette" cx="0.5" cy="0.45" r="0.75">
+      <stop offset="0.45" stopColor="#0a0612" stopOpacity="0" />
+      <stop offset="1" stopColor="#0a0612" stopOpacity="0.5" />
+    </radialGradient>
+  </defs>
+);
+
+/** Fond peint : dégradé, traces de brosse, coins assombris. */
+export const Backdrop = ({ f, children }: { f: readonly string[]; children?: ReactNode }) => (
+  <>
+    <R x={-40} y={-40} w={560} h={350} f={f} />
+    {children}
+    <g transform="rotate(-6 240 135)">
+      <rect x="-40" y="-60" width="560" height="390" filter="url(#brush)" opacity="0.16" />
+      <rect x="-40" y="-60" width="560" height="390" filter="url(#brushDark)" opacity="0.2" />
+    </g>
+    <rect x="-40" y="-40" width="560" height="350" fill="url(#vignette)" />
+  </>
+);
+
+/** Ombre portée au sol. */
+export const Pool = ({
+  x,
+  y,
   w,
-  h = w * 0.16,
-  o = 0.26,
-  c = '#2c5a7c',
+  h = w * 0.09,
+  c = '#120a18',
+  o = 0.6,
 }: {
-  x?: number;
-  y?: number;
+  x: number;
+  y: number;
   w: number;
   h?: number;
+  c?: string;
   o?: number;
-  c?: string;
-}) {
-  const id = useKey();
-  return (
-    <>
-      <radialGradient id={id}>
-        <stop offset="0" stopColor={c} stopOpacity={o} />
-        <stop offset="0.55" stopColor={c} stopOpacity={o * 0.55} />
-        <stop offset="1" stopColor={c} stopOpacity="0" />
-      </radialGradient>
-      <ellipse cx={x} cy={y} rx={w / 2} ry={h / 2} fill={`url(#${id})`} />
-    </>
-  );
-}
-
-/** Bloc de plastique brillant, centré sur l'origine. */
-export function Box({
-  w,
-  h,
-  r = 28,
-  c,
-  gloss = 0.75,
-  drop = true,
-  children,
-}: {
-  w: number;
-  h: number;
-  r?: number;
-  c: string;
-  gloss?: number;
-  drop?: boolean;
-  children?: ReactNode;
-}) {
-  const id = useKey();
-  const inset = Math.min(7, h * 0.07);
-  const shine = Math.max(6, r - inset);
-  return (
-    <g>
-      <defs>
-        <Vertical
-          id={id}
-          stops={[
-            [0, tint(c, 0.38)],
-            [0.55, c],
-            [1, shade(c, isPale(c) ? 0.05 : 0.13)],
-          ]}
-        />
-        <Vertical
-          id={`${id}g`}
-          stops={[
-            [0, '#ffffff', gloss],
-            [1, '#ffffff', gloss * 0.12],
-          ]}
-        />
-      </defs>
-      {drop ? (
-        <rect x={-w / 2} y={-h / 2 + 9} width={w} height={h} rx={r} fill={shade(c, 0.45)} opacity="0.22" />
-      ) : null}
-      <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={r} fill={`url(#${id})`} />
-      <rect
-        x={-w / 2 + 2.5}
-        y={-h / 2 + 2.5}
-        width={w - 5}
-        height={h - 5}
-        rx={r - 2.5}
-        fill="none"
-        stroke="#fff"
-        strokeOpacity="0.6"
-        strokeWidth="4"
-      />
-      {gloss > 0 ? (
-        <path
-          d={`M${-w / 2 + inset} ${-h / 2 + inset + shine}a${shine} ${shine} 0 0 1 ${shine} ${-shine}H${w / 2 - inset - shine}a${shine} ${shine} 0 0 1 ${shine} ${shine}V${-h * 0.1}Q0 ${h * 0.06} ${-w / 2 + inset} ${-h * 0.1}Z`}
-          fill={`url(#${id}g)`}
-        />
-      ) : null}
-      {children}
-    </g>
-  );
-}
-
-/** Bille brillante. */
-export function Ball({
-  r,
-  c,
-  children,
-  glass = false,
-}: {
-  r: number;
-  c: string;
-  children?: ReactNode;
-  glass?: boolean;
-}) {
-  const id = useKey();
-  return (
-    <g>
-      <defs>
-        <radialGradient id={id} cx="0.5" cy="0.92" r="0.95">
-          <stop offset="0" stopColor={tint(c, 0.5)} stopOpacity={glass ? 0.75 : 1} />
-          <stop offset="0.5" stopColor={c} stopOpacity={glass ? 0.32 : 1} />
-          <stop offset="1" stopColor={shade(c, glass ? 0 : 0.14)} stopOpacity={glass ? 0.6 : 1} />
-        </radialGradient>
-        <Vertical
-          id={`${id}g`}
-          stops={[
-            [0, '#ffffff', 0.92],
-            [1, '#ffffff', 0.08],
-          ]}
-        />
-      </defs>
-      <circle r={r} fill={`url(#${id})`} />
-      <circle
-        r={r - 2.5}
-        fill="none"
-        stroke="#fff"
-        strokeOpacity="0.65"
-        strokeWidth={Math.max(2, r * 0.05)}
-      />
-      {children}
-      <ellipse cy={-r * 0.46} rx={r * 0.7} ry={r * 0.4} fill={`url(#${id}g)`} />
-    </g>
-  );
-}
-
-export function Eyes({
-  gap = 60,
-  h = 40,
-  w = h * 0.62,
-  open = 1,
-  dx = 0,
-  dy = 0,
-  c = '#2b4860',
-  smile = true,
-  cheeks,
-}: {
-  gap?: number;
-  h?: number;
-  w?: number;
-  open?: number;
-  dx?: number;
-  dy?: number;
-  c?: string;
-  smile?: boolean;
-  cheeks?: string;
-}) {
-  return (
-    <g transform={`translate(${dx} ${dy})`}>
-      {[-1, 1].map((side) => (
-        <g key={side} transform={`translate(${(side * gap) / 2} 0) scale(1 ${Math.max(0.1, open)})`}>
-          <ellipse rx={w / 2} ry={h / 2} fill={c} />
-          <ellipse cx={-w * 0.1} cy={-h * 0.2} rx={w * 0.17} ry={h * 0.14} fill="#fff" />
-        </g>
-      ))}
-      {cheeks
-        ? [-1, 1].map((side) => (
-            <ellipse
-              key={side}
-              cx={side * gap * 0.86}
-              cy={h * 0.72}
-              rx={h * 0.3}
-              ry={h * 0.18}
-              fill={cheeks}
-              opacity="0.7"
-            />
-          ))
-        : null}
-      {smile ? (
-        <path
-          d={`M${-gap * 0.22} ${h * 0.62}Q0 ${h * 1.02} ${gap * 0.22} ${h * 0.62}`}
-          fill="none"
-          stroke={c}
-          strokeWidth={h * 0.13}
-          strokeLinecap="round"
-        />
-      ) : null}
-    </g>
-  );
-}
-
-const glyphs = {
-  mail: 'M-26-17H26V19H-26ZM-26-15L0 5 26-15',
-  doc: 'M-18-25H8L20-13V25H-18ZM-8-4H10M-8 9H10',
-  check: 'M-22 2L-7 17 23-15',
-  calendar: 'M-24-18H24V23H-24ZM-24-5H24M-11-26V-13M11-26V-13',
-  clock: 'M0-25A25 25 0 1 1 0 25A25 25 0 1 1 0-25M0-13V2L11 9',
-  search: 'M-5-23A18 18 0 1 1-5 13A18 18 0 1 1-5-23M9 9L24 24',
-  mic: 'M0-26A10 10 0 0 1 10-16V-3A10 10 0 0 1-10-3V-16A10 10 0 0 1 0-26M-19-6A19 19 0 0 0 19-6M0 13V26',
-  headphones: 'M-24 18V0A24 24 0 0 1 24 0V18M-24 4H-15V22H-24ZM24 4H15V22H24Z',
-  film: 'M-26-18H26V18H-26ZM-7-9L10 0-7 9Z',
-  pencil: 'M-22 22L-18 6 12-24 24-12-6 18Z',
-  globe: 'M0-25A25 25 0 1 0 0 25A25 25 0 1 0 0-25M-24 0H24M0-25C15-10 15 10 0 25M0-25C-15-10-15 10 0 25',
-  robot: 'M-22-10H22V20H-22ZM0-10V-22M-9 2V8M9 2V8',
-  tv: 'M-27-20H27V14H-27ZM-12 25H12',
-  pad: 'M-17-14H17A15 15 0 0 1 28 14C22 20 14 14 11 8H-11C-14 14-22 20-28 14A15 15 0 0 1-17-14M-14-7V3M-19-2H-9M13-2V-1',
-  window: 'M-26-21H26V21H-26ZM-26-8H26M-17-14.500V-14.400M-8-14.500V-14.400',
-  sword: 'M22-24L-8 8M22-24L20-10-4 12-12 4ZM-20 6L-4 20M-13 12L-24 24',
-  shield: 'M0-25L21-17V0C21 14 12 21 0 26C-12 21-21 14-21 0V-17Z',
-  boot: 'M-14-24H4V2C10 6 22 6 23 16V22H-14Z',
-  potion: 'M-7-25H7M-5-25V-9L-18 12A9 9 0 0 0-11 25H11A9 9 0 0 0 18 12L5-9V-25M-14 7H14',
-  code: 'M-12-16L-27 0-12 16M12-16L27 0 12 16M5-22L-5 22',
-  note: 'M-9 18V-18L20-24V12M-9 18A8 7 0 1 1-10 13M20 12A8 7 0 1 1 19 7',
-} as const;
-export type GlyphName = keyof typeof glyphs;
-
-export function Glyph({
-  name,
-  c = '#fff',
-  s = 1,
-  w = 6,
-  fill = 'none',
-  draw,
-}: {
-  name: GlyphName;
-  c?: string;
-  s?: number;
-  w?: number;
-  fill?: string;
-  draw?: number;
-}) {
-  return (
-    <path
-      d={glyphs[name]}
-      transform={s === 1 ? undefined : `scale(${s})`}
-      fill={fill}
-      stroke={c}
-      strokeWidth={w}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      {...(draw === undefined ? {} : { pathLength: 1, strokeDasharray: '1 1', strokeDashoffset: 1 - draw })}
-    />
-  );
-}
-
-export function Star({ r = 20, c = '#ffd45e' }: { r?: number; c?: string }) {
-  const points = Array.from({ length: 10 }, (_, i) => {
-    const radius = i % 2 ? r * 0.52 : r;
-    const angle = (i / 10) * TAU - Math.PI / 2;
-    return `${Math.cos(angle) * radius},${Math.sin(angle) * radius}`;
-  });
-  return (
-    <polygon points={points.join(' ')} fill={c} stroke={c} strokeWidth={r * 0.35} strokeLinejoin="round" />
-  );
-}
-
-export function Sparkle({ r = 22, c = '#fff' }: { r?: number; c?: string }) {
-  const k = r * 0.16;
-  return (
-    <path
-      d={`M0 ${-r}Q${k} ${-k} ${r} 0Q${k} ${k} 0 ${r}Q${-k} ${k} ${-r} 0Q${-k} ${-k} 0 ${-r}Z`}
-      fill={c}
-    />
-  );
-}
-
-/** Gerbe de confettis au moment `start`. */
-export function Burst({
-  t,
-  start,
-  n = 14,
-  reach = 210,
-  colors,
-}: {
-  t: number;
-  start: number;
-  n?: number;
-  reach?: number;
-  colors: string[];
-}) {
-  const k = clamp((t - start) / 1.1);
-  if (k <= 0 || k >= 1) return null;
-  const out = at(t, start, 1.1, 'power3.out');
-  return (
-    <>
-      {Array.from({ length: n }, (_, i) => {
-        const angle = (i / n) * TAU + (i % 3) * 0.2;
-        const far = reach * (0.65 + ((i * 7) % 5) / 11);
-        return (
-          <G
-            key={i}
-            x={Math.cos(angle) * far * out}
-            y={Math.sin(angle) * far * out + k * k * 90}
-            r={i * 40 + k * 260}
-            o={1 - clamp((k - 0.6) / 0.4)}
-          >
-            {i % 3 ? (
-              <rect x="-9" y="-6" width="18" height="12" rx="4" fill={colors[i % colors.length]} />
-            ) : (
-              <circle r="8" fill={colors[i % colors.length]} />
-            )}
-          </G>
-        );
-      })}
-    </>
-  );
-}
-
-export const Cloud = ({ s = 1, o = 1 }: { s?: number; o?: number }) => (
-  <g transform={`scale(${s})`} opacity={o}>
-    <path d="M-96 34A34 34 0 0 1-84-32A48 48 0 0 1 4-52A40 40 0 0 1 72-26A31 31 0 0 1 92 34Z" fill="#fff" />
-    <path d="M-96 34A34 34 0 0 1-120 6Q-60 26 114 8A31 31 0 0 1 92 34Z" fill="#cfe6f5" opacity="0.55" />
+}) => (
+  <g filter="url(#chalk)" opacity={o}>
+    <ellipse cx={x} cy={y} rx={w / 2} ry={h / 2} fill={c} />
+    <ellipse cx={x} cy={y} rx={w * 0.36} ry={h * 0.32} fill={c} />
   </g>
 );
 
-/** Main du site, l'index sur l'origine. */
-export function Hand({ s = 1, press = 0, c = '#5cc8f2' }: { s?: number; press?: number; c?: string }) {
+/** Lumière pulvérisée, forte à sa source `x, y` et éteinte à la distance `r`. */
+export function Light({
+  d,
+  x,
+  y,
+  r,
+  c = '#ffe2a0',
+  o = 0.6,
+}: {
+  d?: string;
+  x: number;
+  y: number;
+  r: number;
+  c?: string;
+  o?: number;
+}) {
+  const id = useKey();
   return (
-    <g transform={`scale(${s}) rotate(-14) scale(${1 - press * 0.1}) translate(-36 -4)`}>
-      <g transform="scale(2)" strokeLinejoin="round" strokeLinecap="round">
-        <path d="M17 63h29l2 9a3 3 0 0 1-3 3H19a3 3 0 0 1-3-3Z" fill="#174a68" opacity="0.18" />
-        <path
-          d="M15 58h29l2 10a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3Z"
-          fill={c}
-          stroke="#3b8fb8"
-          strokeWidth="2.2"
-        />
-        <path
-          d="M12 34C7 29 2 33 5 38l9 15c2 4 5 6 9 6h15c7 0 12-5 12-12V34c0-6-7-7-8-2 0-6-8-7-9-1 0-5-8-6-9-1l-4 12Z"
-          fill="#fff"
-          stroke="#3b8fb8"
-          strokeWidth="2.2"
-        />
-        <path
-          d="M13 42V8.500C13 0 24 0 24 8.500V36"
-          fill="#fff"
-          stroke="#3b8fb8"
-          strokeWidth="2.2"
-          transform={`translate(0 ${press * 5})`}
-        />
-        <path d="M33 32v7M42 33v6" fill="none" stroke="#3b8fb8" strokeWidth="1.8" />
-      </g>
+    <g filter="url(#speck)" opacity={o}>
+      <radialGradient id={id} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r}>
+        <stop offset="0" stopColor={c} />
+        <stop offset="0.45" stopColor={c} stopOpacity="0.5" />
+        <stop offset="1" stopColor={c} stopOpacity="0" />
+      </radialGradient>
+      {d ? <path d={d} fill={`url(#${id})`} /> : <circle cx={x} cy={y} r={r} fill={`url(#${id})`} />}
     </g>
   );
 }
 
-/** Fond d'une chaîne : dégradé vertical clair et pastilles de lumière qui dérivent. */
-export function Sky({
+/** Fumée ou vapeur : rubans qui montent et s'effacent. */
+export const Steam = ({
+  x,
+  y,
   t,
-  period,
-  colors,
-  dots = '#ffffff',
-  children,
+  h = 34,
+  n = 3,
+  gap = 7,
+  period = 2.5,
+  c = '#fff3dd',
+  o = 0.5,
 }: {
+  x: number;
+  y: number;
   t: number;
-  period: number;
-  colors: [string, string, string];
-  dots?: string;
-  children?: ReactNode;
+  h?: number;
+  n?: number;
+  gap?: number;
+  period?: number;
+  c?: string;
+  o?: number;
+}) => (
+  <>
+    {Array.from({ length: n }, (_, i) => {
+      const px = x + (i - (n - 1) / 2) * gap;
+      const tall = h * (0.75 + rnd(i + x) * 0.4);
+      const pts = Array.from({ length: 9 }, (_, k) => {
+        const u = k / 8;
+        return `${(px + wave(u * 1.3 - t / period, 1, i * 0.3) * 3.4 * u).toFixed(2)} ${(y - u * tall).toFixed(2)}`;
+      });
+      return (
+        <L key={i} d={`M${pts.join('L')}`} c={c} w={1.7} o={o * (0.7 + 0.3 * wave(t, period, i * 0.33))} />
+      );
+    })}
+  </>
+);
+
+/* ---------- Formes ---------- */
+
+type Point = readonly [number, number];
+function curve(points: readonly Point[], n = 12): Point[] {
+  const p = [points[0]!, ...points, points[points.length - 1]!];
+  const out: Point[] = [];
+  for (let i = 1; i < p.length - 2; i++) {
+    const [a, b, c, d] = [p[i - 1]!, p[i]!, p[i + 1]!, p[i + 2]!];
+    for (let k = 0; k < n; k++) {
+      const u = k / n;
+      const f = (j: 0 | 1) =>
+        0.5 *
+        (2 * b[j] +
+          (c[j] - a[j]) * u +
+          (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * u * u +
+          (3 * b[j] - a[j] - 3 * c[j] + d[j]) * u ** 3);
+      out.push([f(0), f(1)]);
+    }
+  }
+  out.push(points[points.length - 1]!);
+  return out;
+}
+export const smooth = (points: readonly Point[]) =>
+  `M${curve(points)
+    .map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`)
+    .join('L')}`;
+/** Tube effilé le long d'une courbe : bras, câble, plume, fumée. */
+export function tube(points: readonly Point[], widths: readonly number[]) {
+  const c = curve(points);
+  const left: string[] = [];
+  const right: string[] = [];
+  c.forEach(([x, y], i) => {
+    const a = c[Math.max(i - 1, 0)]!;
+    const b = c[Math.min(i + 1, c.length - 1)]!;
+    const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    const u = (i / (c.length - 1)) * (widths.length - 1);
+    const k = Math.min(Math.floor(u), widths.length - 2);
+    const w = mix(widths[k]!, widths[k + 1]!, u - k) / 2;
+    const [nx, ny] = [(-(b[1] - a[1]) / len) * w, ((b[0] - a[0]) / len) * w];
+    left.push(`${(x + nx).toFixed(2)} ${(y + ny).toFixed(2)}`);
+    right.unshift(`${(x - nx).toFixed(2)} ${(y - ny).toFixed(2)}`);
+  });
+  const [r0, r1] = [widths[0]! / 2, widths[widths.length - 1]! / 2];
+  return `M${left.join('L')}A${r1} ${r1} 0 0 0 ${right[0]}L${right.slice(1).join('L')}A${r0} ${r0} 0 0 0 ${left[0]}Z`;
+}
+export const poly = (...points: number[]) => {
+  let d = '';
+  for (let i = 0; i < points.length; i += 2) d += `${i ? 'L' : 'M'}${points[i]} ${points[i + 1]}`;
+  return `${d}Z`;
+};
+
+/** Boîte peinte : face éclairée, arête claire en haut, bouts plus sombres. */
+export const Slab = ({
+  x,
+  y,
+  w,
+  h,
+  r = 3,
+  f,
+  edge,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  r?: number;
+  f: readonly string[];
+  edge?: string;
+}) => (
+  <>
+    <R x={x} y={y} w={w} h={h} r={r} f={f} />
+    <R x={x} y={y} w={w} h={h} r={r} f="url(#ends)" />
+    {edge ? <R x={x + r} y={y + 0.8} w={w - r * 2} h={1.4} r={0.7} f={edge} o={0.8} /> : null}
+  </>
+);
+
+export const Shade = () => (
+  <defs>
+    <linearGradient id="ends" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stopColor="#14060f" stopOpacity="0.1" />
+      <stop offset="0.1" stopColor="#14060f" stopOpacity="0" />
+      <stop offset="0.72" stopColor="#14060f" stopOpacity="0" />
+      <stop offset="1" stopColor="#14060f" stopOpacity="0.5" />
+    </linearGradient>
+  </defs>
+);
+
+/* ---------- Titres peints ---------- */
+
+export interface Lettering {
+  font: string;
+  weight?: number;
+  size: number;
+  f: readonly string[];
+  /** Tranche et ombre des lettres. */
+  edge: string;
+  spacing?: number;
+  y?: number;
+  tilt?: number;
+}
+/**
+ * Nom de la chaîne en lettres épaisses, façon écran-titre. `t` depuis l'entrée ; sans `t`, le titre est posé.
+ * Un reflet le traverse toutes les cinq secondes.
+ */
+export function Title({
+  text,
+  look,
+  t,
+  clock,
+  x = W / 2,
+  y = look.y ?? 52,
+  s = 1,
+}: {
+  text: string;
+  look: Lettering;
+  t?: number;
+  clock: number;
+  x?: number;
+  y?: number;
+  s?: number;
 }) {
   const id = useKey();
-  const spots = [
-    [120, 150, 92, 0.34],
-    [330, 560, 130, 0.24],
-    [560, 110, 58, 0.36],
-    [900, 590, 110, 0.26],
-    [1010, 170, 120, 0.28],
-    [1190, 430, 80, 0.34],
-    [70, 440, 60, 0.32],
-  ] as const;
+  const enter = t === undefined ? 1 : at(t, 0.15, 0.75, 'back.out(1.9)');
+  const style = {
+    fontFamily: look.font,
+    fontWeight: look.weight ?? 400,
+    fontSize: look.size,
+    letterSpacing: look.spacing ?? 0,
+  };
+  const label = (props: object) => (
+    <text textAnchor="middle" style={style} {...props}>
+      {text}
+    </text>
+  );
+  const sweep = mix(-300, 300, clamp((cycle(clock, 5) * 5 - 1.6) / 0.9));
   return (
-    <>
-      <defs>
-        <Vertical
-          id={id}
-          stops={[
-            [0, colors[0]],
-            [0.55, colors[1]],
-            [1, colors[2]],
-          ]}
-        />
-      </defs>
-      <rect width={W} height={H} fill={`url(#${id})`} />
-      {spots.map(([x, y, r, o], i) => (
-        <circle
-          key={x}
-          cx={x + wave(t, period, i * 0.23) * 26}
-          cy={y + wave(t, period, i * 0.37 + 0.2) * 20}
-          r={r}
-          fill={dots}
-          opacity={o}
-        />
+    <G
+      x={x}
+      y={y - (1 - enter) * 90}
+      s={s * mix(1.5, 1, enter)}
+      r={look.tilt ?? 0}
+      o={clamp((t ?? 1) / 0.25)}
+    >
+      <g filter="url(#soft)" opacity="0.55">
+        {label({ y: 7, fill: '#0b0614' })}
+      </g>
+      {[5, 4, 3, 2, 1].map((n) => (
+        <g key={n}>
+          {label({ y: n, fill: look.edge, stroke: look.edge, strokeWidth: 2.4, strokeLinejoin: 'round' })}
+        </g>
       ))}
-      {children}
-    </>
+      {label({ fill: '#fff8ea', stroke: '#fff8ea', strokeWidth: 2.4, strokeLinejoin: 'round' })}
+      <defs>
+        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
+          {look.f.map((c, i) => (
+            <stop key={i} offset={i / (look.f.length - 1)} stopColor={c} />
+          ))}
+        </linearGradient>
+        <clipPath id={`${id}c`}>{label({})}</clipPath>
+      </defs>
+      <Grain>{label({ fill: `url(#${id})` })}</Grain>
+      <g clipPath={`url(#${id}c)`}>
+        <path d={`M${sweep - 12} 30L${sweep + 14}-70h16L${sweep + 6} 30Z`} fill="#fff" opacity="0.6" />
+      </g>
+    </G>
   );
 }
 
-/** Sol clair arrondi, qui garde la couleur du bas du fond. */
-export const Ground = ({ c, y = 560, o = 1 }: { c: string; y?: number; o?: number }) => (
-  <path d={`M-20 ${y + 40}Q640 ${y - 50} 1300 ${y + 40}V740H-20Z`} fill={c} opacity={o} />
-);
-
 export const Svg = ({ children }: { children: ReactNode }) => (
   <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
+    <Defs />
+    <Shade />
     {children}
   </svg>
 );
 
-/** Entrée par la droite, sortie par la gauche : les scènes se suivent sur un fond continu. */
+/** Plan de film : coupe franche, puis la caméra se pose. */
 export function Shot({ t, children }: { t: number; children: ReactNode }) {
   if (t < 0 || t >= SCENE) return null;
-  const enter = at(t, 0, 0.7, 'back.out(1.15)');
-  const leave = at(t, SCENE - 0.42, 0.42, 'power2.in');
+  const settle = at(t, 0, 0.7, 'power3.out');
   return (
-    <G
-      x={mix(1080, 0, enter) - leave * 1180 + W / 2}
-      y={H / 2}
-      s={mix(0.86, 1, enter) - leave * 0.08}
-      o={clamp(t / 0.2) * (1 - clamp((leave - 0.55) / 0.45))}
-    >
-      <g transform={`translate(${-W / 2} ${-H / 2})`}>{children}</g>
+    <G cx={W / 2} cy={H / 2} s={mix(1.1, 1, settle) + (t / SCENE) * 0.025}>
+      {children}
     </G>
   );
 }

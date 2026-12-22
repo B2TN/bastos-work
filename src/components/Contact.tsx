@@ -15,57 +15,57 @@ type State =
 export function Contact({ lang }: { lang: Lang }) {
   const t = getDictionary(lang).contact;
   return (
-    <div className="page">
+    <div className="page contact">
       <h1 tabIndex={-1}>{t.title}</h1>
-      <p className="lead">{t.intro}</p>
-      <div className="letter">
-        <p className="letter-head">
-          <EnvelopeIcon />
-          <strong>
-            <span>{t.to}</span> {site.owner}
-          </strong>
+      <div className="contact-side">
+        <EnvelopeIcon />
+        <p className="contact-to">
+          <span>{t.to}</span> <strong>{site.owner}</strong>
         </p>
+        <p>{t.intro}</p>
+        <dl className="contact-links">
+          <div>
+            <dt>{t.github}</dt>
+            <dd>
+              <a href={site.github} target="_blank" rel="noopener me">
+                github.com/b2tn
+              </a>
+            </dd>
+          </div>
+          {/* Une ligne sans valeur dans src/config/site.ts ne s'affiche pas. */}
+          {identity.email ? (
+            <div>
+              <dt>{t.email}</dt>
+              <dd>
+                <a href={`mailto:${identity.email}`}>{identity.email}</a>
+              </dd>
+            </div>
+          ) : null}
+          {identity.instagram ? (
+            <div>
+              <dt>{t.instagram}</dt>
+              <dd>
+                <a href={`https://www.instagram.com/${identity.instagram}`} target="_blank" rel="noopener me">
+                  @{identity.instagram}
+                </a>
+              </dd>
+            </div>
+          ) : null}
+          {identity.cv ? (
+            <div>
+              <dt>{t.cv}</dt>
+              <dd>
+                <a href={identity.cv} download>
+                  {t.cvDownload}
+                </a>
+              </dd>
+            </div>
+          ) : null}
+        </dl>
+      </div>
+      <div className="letter">
         <ContactForm lang={lang} />
       </div>
-      <dl className="contact-links">
-        <div>
-          <dt>{t.github}</dt>
-          <dd>
-            <a href={site.github} target="_blank" rel="noopener me">
-              github.com/b2tn
-            </a>
-          </dd>
-        </div>
-        {/* Une ligne sans valeur dans src/config/site.ts ne s'affiche pas. */}
-        {identity.email ? (
-          <div>
-            <dt>{t.email}</dt>
-            <dd>
-              <a href={`mailto:${identity.email}`}>{identity.email}</a>
-            </dd>
-          </div>
-        ) : null}
-        {identity.instagram ? (
-          <div>
-            <dt>{t.instagram}</dt>
-            <dd>
-              <a href={`https://www.instagram.com/${identity.instagram}`} target="_blank" rel="noopener me">
-                @{identity.instagram}
-              </a>
-            </dd>
-          </div>
-        ) : null}
-        {identity.cv ? (
-          <div>
-            <dt>{t.cv}</dt>
-            <dd>
-              <a href={identity.cv} download>
-                {t.cvDownload}
-              </a>
-            </dd>
-          </div>
-        ) : null}
-      </dl>
     </div>
   );
 }
@@ -182,7 +182,7 @@ function ContactForm({ lang }: { lang: Lang }) {
       </div>
       <div className="field">
         <label htmlFor="contact-message">{t.message}</label>
-        <textarea {...field('message')} rows={4} required maxLength={LIMITS.message} />
+        <textarea {...field('message')} rows={3} required maxLength={LIMITS.message} />
         {error('message')}
       </div>
       <div className="trap" aria-hidden="true">

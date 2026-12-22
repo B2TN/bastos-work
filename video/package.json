@@ -12,6 +12,15 @@
     "typescript": "^6.0.3"
   },
   "dependencies": {
+    "@fontsource/alfa-slab-one": "^5.3.1",
+    "@fontsource/audiowide": "^5.3.1",
+    "@fontsource/black-ops-one": "^5.3.1",
+    "@fontsource/bowlby-one": "^5.3.1",
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/lobster": "^5.3.1",
+    "@fontsource/m-plus-rounded-1c": "^5.3.1",
+    "@fontsource/permanent-marker": "^5.3.1",
+    "@fontsource/righteous": "^5.3.1",
     "@remotion/bundler": "^4.0.551",
     "@remotion/cli": "^4.0.551",
     "@remotion/renderer": "^4.0.551",

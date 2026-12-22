@@ -9,8 +9,8 @@ for (const lang of ['fr', 'en'] as const) {
       test(`${path} (${lang}, ${theme}) : accessibilité, console, requêtes`, async ({ page }) => {
         await page.addInitScript(
           ([key, value]) => localStorage.setItem(key, value),
-          // Animations figées : axe mesure ainsi des contrastes stables.
-          [PREFS_KEY, JSON.stringify({ theme, reduced: true })] as const,
+          // Animations figées et effet télévision éteint : axe ne mesure pas un contraste à travers un calque.
+          [PREFS_KEY, JSON.stringify({ theme, reduced: true, crt: 'off' })] as const,
         );
         const problems = watch(page);
         await page.goto(path);

@@ -6,16 +6,23 @@ import { Privacy } from '@/content/Privacy';
 import { Terms } from '@/content/Terms';
 import { Accessibility } from '@/content/Accessibility';
 import { identity, site } from '@/config/site';
-import { channels, findChannel, localize, paginate, statusLabels, type Channel } from '@/data/channels';
+import {
+  channels,
+  filmName,
+  findChannel,
+  localize,
+  paginate,
+  statusLabels,
+  type Channel,
+} from '@/data/channels';
 import { experiments } from '@/data/lab';
 import { skills } from '@/data/skills';
 import { getDictionary } from '@/i18n/dictionary';
 import { channelPath, detailsPath, screenPath, type Lang, type ScreenId } from '@/i18n/routes';
-import { Art } from './Art';
 import { ChannelGrid } from './ChannelGrid';
 import { ChannelTile } from './ChannelTile';
 import { Contact } from './Contact';
-import { SkillGlyph } from './Icons';
+import { Mark, SkillGlyph } from './Icons';
 import { Launch } from './Launch';
 import { Loop } from './Loop';
 import { ActionLink, Screen } from './Screen';
@@ -39,7 +46,7 @@ export function Grid({ lang }: { lang: Lang }) {
               title={localize(channel.title, lang)}
               subtitle={channel.subtitle[lang]}
             >
-              <Loop film={channel.film} layer="menu" eager={index < 4} />
+              <Loop film={channel.film} lang={lang} layer="menu" eager={index < 4} />
             </ChannelTile>
           ) : (
             <li key={index} className="tile-empty" aria-hidden="true" />
@@ -64,7 +71,7 @@ export function LaunchPage({ slug, lang }: { slug: string; lang: Lang }) {
       immersive
     >
       <Launch
-        film={channel.film}
+        film={filmName(channel.film, lang)}
         sky={channel.sky}
         title={localize(channel.title, lang)}
         pitch={channel.pitch.map((sentence) => sentence[lang])}
@@ -92,7 +99,7 @@ export function DetailsPage({ slug, lang }: { slug: string; lang: Lang }) {
       <header className="banner" style={{ background: `linear-gradient(${channel.sky.join(', ')})` }}>
         <div className="banner-inner">
           <div className="banner-scene">
-            <Loop film={channel.film} layer="screen" eager />
+            <Loop film={channel.film} lang={lang} layer="screen" eager />
           </div>
           <div className="banner-title">
             <h1 tabIndex={-1}>{localize(channel.title, lang)}</h1>
@@ -102,6 +109,17 @@ export function DetailsPage({ slug, lang }: { slug: string; lang: Lang }) {
       </header>
       <div className="channel-body">
         <div className="channel-text">
+          {channel.extra === 'about' ? (
+            <p className="brand">
+              <span className="brand-badge">
+                <Mark size={64} />
+              </span>
+              <span>
+                <strong>{site.studio}</strong>
+                <span className="hint">{site.owner}</span>
+              </span>
+            </p>
+          ) : null}
           <p className="lead">{channel.description[lang]}</p>
           <section className="access" aria-labelledby="access-title">
             <h2 id="access-title">{channel.extra ? t.further : t.access}</h2>
@@ -130,23 +148,19 @@ export function DetailsPage({ slug, lang }: { slug: string; lang: Lang }) {
         {channel.captures ? (
           <section className="captures" aria-labelledby="captures-title">
             <h2 id="captures-title">
-              {channel.captures.some((capture) => 'src' in capture) ? t.captures : t.visuals}
+              {channel.captures.some((capture) => !capture.drawing) ? t.captures : t.visuals}
             </h2>
             <ul>
               {channel.captures.map((capture) => (
-                <li key={capture.caption.fr}>
+                <li key={capture.src} data-wide={capture.width > capture.height * 4 || undefined}>
                   <figure>
-                    {'src' in capture ? (
-                      <Image
-                        src={capture.src}
-                        width={capture.width}
-                        height={capture.height}
-                        alt={capture.alt[lang]}
-                        loading="lazy"
-                      />
-                    ) : (
-                      <Art id={capture.art} label={capture.alt[lang]} />
-                    )}
+                    <Image
+                      src={capture.src}
+                      width={capture.width}
+                      height={capture.height}
+                      alt={capture.alt[lang]}
+                      loading="lazy"
+                    />
                     <figcaption>{capture.caption[lang]}</figcaption>
                   </figure>
                 </li>

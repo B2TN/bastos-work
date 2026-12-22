@@ -1,5 +1,5 @@
 import { identity, site } from '../config/site.ts';
-import type { Localized } from '../i18n/routes.ts';
+import type { Lang, Localized } from '../i18n/routes.ts';
 
 /**
  * Ajouter un projet = ajouter une entrée dans `projects`, plus son film dans video/src.
@@ -7,6 +7,10 @@ import type { Localized } from '../i18n/routes.ts';
  */
 /** Nom des fichiers de la chaîne dans public/films (dessinés dans video/src). */
 export type FilmId = 'agent' | 'iptv' | 'studoo' | 'olympus' | 'gunbam' | 'lab' | 'site' | 'skills' | 'about';
+
+/** Leur nom est peint dans l'image : il existe donc un film par langue. */
+const TRANSLATED: FilmId[] = ['agent', 'site', 'skills', 'about'];
+export const filmName = (film: FilmId, lang: Lang) => (TRANSLATED.includes(film) ? `${film}-${lang}` : film);
 
 /** Durée d'une scène de film, en secondes. À garder égale à SCENE dans video/src/kit.tsx. */
 export const FILM_SCENE = 4.5;
@@ -23,14 +27,9 @@ export interface Capture {
   height: number;
   alt: Localized;
   caption: Localized;
+  /** Image tirée du film de la chaîne, faute de capture publiable. */
+  drawing?: true;
 }
-/** Dessin original (components/Art.tsx), pour un projet sans capture publiable. */
-export interface Illustration {
-  art: ArtId;
-  alt: Localized;
-  caption: Localized;
-}
-export type ArtId = 'agent-sort' | 'agent-approve' | 'aero-remote' | 'gunbam-block' | 'gunbam-arena';
 
 export interface Channel {
   slug: string;
@@ -46,7 +45,7 @@ export interface Channel {
   /** Couleur d'accent de la page (doit rester lisible avec du texte blanc). */
   color: string;
   film: FilmId;
-  /** Fond du film (haut, milieu, bas) : il prolonge l'image au-delà de ses bords. */
+  /** Couleurs du bord du film (haut, milieu, bas) : elles le prolongent, et portent du texte blanc. */
   sky: [string, string, string];
   /** Une phrase courte par scène du film. */
   pitch: [Localized, Localized, Localized];
@@ -55,7 +54,7 @@ export interface Channel {
   action: MainAction | null;
   links?: { label: Localized; href: string }[];
   features?: { title: Localized; text: Localized }[];
-  captures?: (Capture | Illustration)[];
+  captures?: Capture[];
   /** Rappel pour `npm run placeholders` ; jamais affiché sur le site. */
   missingCaptures?: Localized;
   /** Contenu particulier rendu sous la description. */
@@ -85,7 +84,7 @@ const projects: Channel[] = [
     stack: ['Python', 'TypeScript', 'API de modèles de langage', 'MCP'],
     color: '#0b7a70',
     film: 'agent',
-    sky: ['#f2fffb', '#cdf5ea', '#a3e8d8'],
+    sky: ['#1f5452', '#1b4c4d', '#4a2a18'],
     pitch: [
       { fr: 'Un agent lit votre demande.', en: 'An agent reads your request.' },
       { fr: 'Il choisit le bon outil, puis agit.', en: 'It picks the right tool, then acts.' },
@@ -127,7 +126,10 @@ const projects: Channel[] = [
     ],
     captures: [
       {
-        art: 'agent-sort',
+        src: '/captures/agent-outils.webp',
+        drawing: true,
+        width: 960,
+        height: 540,
         alt: {
           fr: 'Dessin : des messages arrivent à un agent, qui les range dans trois bacs',
           en: 'Drawing: messages reach an agent, which sorts them into three trays',
@@ -138,7 +140,10 @@ const projects: Channel[] = [
         },
       },
       {
-        art: 'agent-approve',
+        src: '/captures/agent-validation.webp',
+        drawing: true,
+        width: 960,
+        height: 540,
         alt: {
           fr: 'Dessin : un brouillon attend une validation, à côté du journal des actions',
           en: 'Drawing: a draft waiting for approval, next to a log of actions',
@@ -165,7 +170,7 @@ const projects: Channel[] = [
     license: 'GPL-3.0',
     color: '#0a5fb4',
     film: 'iptv',
-    sky: ['#e9f9ff', '#b9e8fd', '#8fd4f7'],
+    sky: ['#214074', '#2f6296', '#2f6b5c'],
     pitch: [
       { fr: 'Votre liste IPTV, sur la télé ou le PC.', en: 'Your IPTV playlist, on the TV or the PC.' },
       { fr: 'Tout se pilote à la télécommande.', en: 'Everything works with the remote.' },
@@ -235,14 +240,16 @@ const projects: Channel[] = [
         },
       },
       {
-        art: 'aero-remote',
+        src: '/captures/aero-commandes.webp',
+        width: 1200,
+        height: 120,
         alt: {
-          fr: 'Dessin : une télévision affiche une grille de programmes, une télécommande au premier plan',
-          en: 'Drawing: a TV showing a programme grid, with a remote in front',
+          fr: 'Bas du lecteur d’Aero IPTV : barre de progression, pause, volume, version, sous-titres',
+          en: 'Bottom of the Aero IPTV player: progress bar, pause, volume, version, subtitles',
         },
         caption: {
-          fr: 'Tout se parcourt à la croix directionnelle (illustration)',
-          en: 'Everything works with the D-pad (illustration)',
+          fr: 'Les commandes du lecteur (capture recadrée)',
+          en: 'The player controls (cropped screenshot)',
         },
       },
     ],
@@ -261,7 +268,7 @@ const projects: Channel[] = [
     license: 'GPL-3.0',
     color: '#b02a6b',
     film: 'studoo',
-    sky: ['#fffdf6', '#fff8e9', '#fff3dc'],
+    sky: ['#8c5e3e', '#6b4a32', '#573222'],
     pitch: [
       { fr: 'Enregistrez un cours : Studoo l’écrit.', en: 'Record a lesson: Studoo writes it down.' },
       {
@@ -372,7 +379,7 @@ const projects: Channel[] = [
     license: 'MIT',
     color: '#7d5a12',
     film: 'olympus',
-    sky: ['#f7f3ff', '#e2daff', '#cfe4ff'],
+    sky: ['#53386b', '#663d6e', '#554360'],
     pitch: [
       { fr: 'Un compagnon léger pour League of Legends.', en: 'A light companion for League of Legends.' },
       { fr: 'Runes et objets s’adaptent à la partie.', en: 'Runes and items adapt to the game.' },
@@ -477,7 +484,7 @@ const projects: Channel[] = [
     platforms: same('Roblox'),
     color: '#b3421a',
     film: 'gunbam',
-    sky: ['#fff9ee', '#ffe9d3', '#ffd6bf'],
+    sky: ['#842a2b', '#a93e2f', '#8a4630'],
     pitch: [
       { fr: 'Pilotez votre Mobile Block.', en: 'Pilot your own Mobile Block.' },
       { fr: 'Deux équipes, une arène, sur Roblox.', en: 'Two teams, one arena, on Roblox.' },
@@ -525,7 +532,10 @@ const projects: Channel[] = [
     ],
     captures: [
       {
-        art: 'gunbam-block',
+        src: '/captures/gunbam-atelier.webp',
+        drawing: true,
+        width: 960,
+        height: 540,
         alt: {
           fr: 'Dessin : un robot fait de blocs, ses pièces écartées comme sur un plan de montage',
           en: 'Drawing: a robot made of blocks, its parts spread out like an assembly plan',
@@ -536,7 +546,10 @@ const projects: Channel[] = [
         },
       },
       {
-        art: 'gunbam-arena',
+        src: '/captures/gunbam-arene.webp',
+        drawing: true,
+        width: 960,
+        height: 540,
         alt: {
           fr: 'Dessin : une arène en blocs vue de haut, avec une base orange et une base turquoise',
           en: 'Drawing: a block arena seen from above, with an orange base and a teal base',
@@ -558,10 +571,10 @@ const projects: Channel[] = [
     stack: [],
     color: '#5b3fa8',
     film: 'lab',
-    sky: ['#fbf7ff', '#ebe0ff', '#dccbfb'],
+    sky: ['#2e204e', '#46305f', '#3a2036'],
     pitch: [
       { fr: 'Ici, on essaie.', en: 'This is where things get tried.' },
-      { fr: 'Un curseur, des sons, des miniatures…', en: 'A cursor, sounds, thumbnails…' },
+      { fr: 'Un curseur, des sons, une vieille télé…', en: 'A cursor, sounds, an old TV…' },
       { fr: 'Un bon essai peut devenir une chaîne.', en: 'A good trial can become a channel.' },
     ],
     access: [
@@ -587,11 +600,11 @@ const pinned: Channel[] = [
       en: 'This portfolio looks like a console menu, entirely redrawn and recoded. Every channel is a real page with its own address, which opens over the menu and closes back into it.',
     },
     status: 'live',
-    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Motion', 'Cloudflare Pages'],
+    stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Remotion', 'Cloudflare Pages'],
     platforms: { fr: 'Navigateur, ordinateur et téléphone', en: 'Browser, computer and phone' },
     color: '#345c94',
     film: 'site',
-    sky: ['#fbfeff', '#e4f5fd', '#c9eafa'],
+    sky: ['#462b41', '#563347', '#5a2b24'],
     pitch: [
       { fr: 'Un menu de console, dans le navigateur.', en: 'A console menu, in the browser.' },
       { fr: 'Entièrement dessiné et codé pour ce site.', en: 'Drawn and coded from scratch for this site.' },
@@ -652,7 +665,7 @@ const pinned: Channel[] = [
     stack: [],
     color: '#0b6c92',
     film: 'skills',
-    sky: ['#fffdf4', '#fff3cf', '#ffe7ad'],
+    sky: ['#214b43', '#1d413d', '#142c2f'],
     pitch: [
       { fr: 'Cinq terrains de jeu.', en: 'Five fields to play in.' },
       { fr: 'Un vrai projet pour chacun.', en: 'A real project for each one.' },
@@ -683,7 +696,7 @@ const pinned: Channel[] = [
     stack: [],
     color: '#0b6c92',
     film: 'about',
-    sky: ['#eefaff', '#cdeefd', '#b3e4fb'],
+    sky: ['#513642', '#64464a', '#462212'],
     pitch: [
       { fr: 'Bonjour, ici Bastos Dev.', en: 'Hello, this is Bastos Dev.' },
       { fr: 'Des applications que j’ai envie d’utiliser.', en: 'Apps I want to use myself.' },

@@ -11,6 +11,7 @@ import { initSound, playSound } from '@/lib/sound';
 import { setLive } from '@/lib/stage';
 import { BottomBar } from './BottomBar';
 import { ConsentBanner } from './Consent';
+import { Tube } from './Tube';
 
 const HandCursor = dynamic(() => import('./HandCursor'), { ssr: false });
 
@@ -92,6 +93,7 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
       {children}
       <ConsentBanner lang={lang} />
       {cursor && finePointer && !reduced ? <HandCursor /> : null}
+      <Tube />
     </>
   );
 }

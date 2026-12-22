@@ -87,6 +87,85 @@ test('contact : une panne du serveur garde le message saisi', async ({ page }) =
   await expect(page.getByLabel('Name')).toHaveValue('Camille Test');
 });
 
+test('effet télévision : réglable, éteint sur demande, gardé d’une visite à l’autre', async ({ page }) => {
+  await page.goto('/parametres');
+  const html = page.locator('html');
+  await expect(html).toHaveAttribute('data-crt', 'medium');
+  await expect(page.locator('.tube')).toBeVisible();
+  await expect(page.locator('.tube')).toHaveCSS('pointer-events', 'none');
+  await page.getByText('Éteint', { exact: true }).click();
+  await expect(page.locator('.tube')).toBeHidden();
+  await page.reload();
+  await expect(html).toHaveAttribute('data-crt', 'off');
+  await page.getByText('Fort', { exact: true }).click();
+  await expect(html).toHaveAttribute('data-crt', 'high');
+  await expect(page.locator('.tube')).toBeVisible();
+});
+
+test('paramètres et contact : tout tient sur un écran, au-dessus de la barre', async ({ page }) => {
+  for (const [path, last] of [
+    ['/parametres', '.settings'],
+    ['/contact', '.letter'],
+  ] as const) {
+    for (const [width, height] of [
+      [1440, 810],
+      [1920, 1080],
+      [1366, 768],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      const gap = await page.evaluate((selector) => {
+        const bottom = document.querySelector(selector)!.getBoundingClientRect().bottom;
+        return document.querySelector('.actions')!.getBoundingClientRect().top - bottom;
+      }, last);
+      expect.soft(gap, `${path} ${width}×${height}`).toBeGreaterThanOrEqual(0);
+    }
+  }
+});
+
+test('musique : vraiment audible au premier clic, et le témoin le montre', async ({ page }) => {
+  await page.addInitScript(() => {
+    // Comme la plupart des navigateurs : pas de son sans geste (celui des tests le laisse partir seul).
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      return this instanceof HTMLAudioElement
+        ? Promise.reject(new DOMException('', 'NotAllowedError'))
+        : play.call(this);
+    };
+    // Une oreille posée juste avant les haut-parleurs.
+    const connect = AudioNode.prototype.connect as (this: AudioNode, to: AudioNode) => AudioNode;
+    AudioNode.prototype.connect = function (this: AudioNode, to: AudioNode) {
+      if (to instanceof AudioDestinationNode) {
+        const ear = this.context.createAnalyser();
+        ear.fftSize = 32768;
+        connect.call(this, ear);
+        Object.assign(window, { ear });
+      }
+      return connect.call(this, to);
+    } as typeof AudioNode.prototype.connect;
+  });
+  await page.goto('/');
+  await expect(page.locator('.hand')).toBeAttached();
+  const sign = page.locator('.music');
+  await page.waitForTimeout(1500);
+  await expect(sign).toHaveAttribute('data-state', 'waiting');
+  // Le premier clic, même sur le témoin, lance la musique au lieu de la couper.
+  await sign.click();
+  await expect(sign).toHaveAttribute('data-state', 'on');
+  await expect(sign).toHaveAttribute('aria-pressed', 'true');
+  const level = () =>
+    page.evaluate(() => {
+      const samples = new Float32Array(32768);
+      (window as unknown as { ear: AnalyserNode }).ear.getFloatTimeDomainData(samples);
+      return 10 * Math.log10(samples.reduce((sum, value) => sum + value * value, 1e-9) / samples.length);
+    });
+  // -28 dB : nettement au-dessus du souffle, là où l'ancienne nappe se perdait.
+  await expect.poll(level).toBeGreaterThan(-28);
+  await sign.click();
+  await expect(sign).toHaveAttribute('data-state', 'off');
+  await expect.poll(level).toBeLessThan(-60);
+});
+
 test('musique : part seule ou au premier geste, et reste coupée une fois coupée', async ({ page }) => {
   await page.addInitScript(() => {
     const notes = { started: 0 };
