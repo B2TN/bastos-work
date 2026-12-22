@@ -1,28 +1,3 @@
-import type { SkillIcon } from '@/data/skills';
-
-/** Icônes originales, trait de 2 sur une grille de 24. */
-const glyphs: Record<SkillIcon, string> = {
-  web: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18',
-  agent: 'M12 6V3M7 7h10a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3v-6a3 3 0 0 1 3-3M9 12v2M15 12v2',
-  tv: 'M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2M8 21h8',
-  game: 'M7 7h10a5 5 0 0 1 4 8c-1 2-3 2-4 0l-1-1H8l-1 1c-1 2-3 2-4 0a5 5 0 0 1 4-8M8 9.5v3M6.5 11h3M16 10v.01M18 12v.01',
-  windows:
-    'M5 4h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2M3 9h18M6 6.5v.01M9 6.5v.01',
-};
-
-export function SkillGlyph({ icon, color = 'currentColor' }: { icon: SkillIcon; color?: string }) {
-  return (
-    <path
-      d={glyphs[icon]}
-      fill="none"
-      stroke={color}
-      strokeWidth="2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  );
-}
-
 function Icon({ d, size = 24 }: { d: string; size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -78,19 +53,26 @@ export const PageArrow = ({ side }: { side: 'left' | 'right' }) => (
   </svg>
 );
 
+/** Maison du bouton Home : un toit, une porte, dessinés d'un seul bloc. */
+export const HouseIcon = () => (
+  <svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+    <path d="M16 4L29 16H25V28H19V20H13V28H7V16H3Z" fill="currentColor" />
+  </svg>
+);
+
+const B =
+  'M14 8H35C47 8 53 14 53 22.500 53 27.500 50.500 31 46.500 33 52 35 55.500 39.500 55.500 45.500 55.500 55 48 60 37 60H14ZM25 17V26H38C43 26 43 17 38 17ZM26 39L34 45.500 26 52H38C46 52 46 39 38 39Z';
 /**
- * Marque Bastos Dev : un B plein. Le ventre du haut est un écran, celui du bas un chevron de terminal.
+ * Marque Bastos Dev : un B dont le ventre du haut est un écran, celui du bas un chevron de terminal.
+ * Elle est imprimée comme sur un tube mal réglé : le rouge et le bleu débordent de chaque côté.
  * Même tracé que public/favicon.svg et que MARK dans video/src/about.tsx.
  */
 export function Mark({ size = 64 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="mark">
-      <path
-        d="M14 8H35C47 8 53 14 53 22.500 53 27.500 50.500 31 46.500 33 52 35 55.500 39.500 55.500 45.500 55.500 55 48 60 37 60H14Z"
-        fill="currentColor"
-      />
-      <rect x="25" y="17" width="16" height="9" rx="3" className="mark-hole" />
-      <path d="M26 39L34 45.500 26 52" className="mark-chevron" />
+      <path d={B} fillRule="evenodd" fill="#ff2d4d" transform="translate(-3.500 0)" />
+      <path d={B} fillRule="evenodd" fill="#18b9f2" transform="translate(3.500 0)" />
+      <path d={B} fillRule="evenodd" fill="currentColor" />
     </svg>
   );
 }

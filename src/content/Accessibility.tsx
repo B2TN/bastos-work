@@ -21,7 +21,7 @@ export function Accessibility({ lang }: { lang: Lang }) {
           <li>Thèmes clair et nuit, aux contrastes contrôlés.</li>
           <li>
             Animations réduites si votre système le demande, ou depuis les paramètres. Cette option fige aussi
-            les miniatures et retire le curseur main.
+            les miniatures et supprime l’écran de démarrage.
           </li>
           <li>Sons facultatifs : aucun ne porte une information absente de l’écran.</li>
           <li>
@@ -71,7 +71,7 @@ export function Accessibility({ lang }: { lang: Lang }) {
         <li>Light and night themes with checked contrast.</li>
         <li>
           Reduced motion if your system asks for it, or from the settings. This also freezes the thumbnails
-          and removes the hand cursor.
+          and skips the launch screen.
         </li>
         <li>Optional sounds: none carries information missing from the screen.</li>
         <li>

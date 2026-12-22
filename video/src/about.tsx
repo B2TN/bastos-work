@@ -96,10 +96,12 @@ const Code = ({ t }: { t: number }) => {
 
 /** Un bureau, la nuit, vu de dos. */
 const Hero = ({ t }: { t: number }) => {
-  const nod = wave(t, 1.25) * 1.1;
+  // Il code en musique : la tête marque le temps, les épaules suivent.
+  const nod = wave(t, 1.25) * 8;
+  const beat = Math.abs(wave(t, 1.25));
   return (
     <>
-      <Backdrop f={['#3a2140', '#4d2a42', '#331b33']}>
+      <Backdrop f={['#0f2a55', '#164a78', '#123a5e']}>
         <Light x={86} y={96} r={170} c="#ffcf7a" o={0.8} />
       </Backdrop>
       <G x={246} y={100} s={1.08}>
@@ -178,7 +180,7 @@ const Hero = ({ t }: { t: number }) => {
         <Steam x={0} y={-7} t={t} n={2} h={30} />
       </G>
       {/* De dos : fauteuil, épaules, casque audio. */}
-      <G x={240} y={252}>
+      <G x={240 + wave(t, 2.5) * 17} y={252 + beat * 4} r={wave(t, 2.5) * 6}>
         <Grain>
           <P
             d="M-74 40C-76-8-54-34-26-40L0-46 26-40C54-34 76-8 74 40Z"
@@ -187,7 +189,7 @@ const Hero = ({ t }: { t: number }) => {
           <P d="M-15-36C-14-50 14-50 15-36 10-28-10-28-15-36Z" f={['#a8653e', '#6b3a22']} />
         </Grain>
         <L d="M-52 20C-52 0-44-16-34-24M52 20C52 0 44-16 34-24" c="#0c2630" w={1.4} o={0.6} />
-        <G r={nod} y={wave(t, 0.625) * 0.7} cy={-44}>
+        <G r={nod} y={beat * 5} cy={-44}>
           <Grain>
             <P
               d="M-27-66C-29-96-14-108 0-108S29-96 27-66C26-50 14-42 0-42S-26-50-27-66Z"
@@ -222,7 +224,7 @@ const Shelf = ({ t }: { t: number }) => {
   const rise = (i: number) => at(t, 0.3 + i * 0.4, 0.7);
   return (
     <>
-      <Backdrop f={['#3a2140', '#5a3048', '#3a1f38']}>
+      <Backdrop f={['#0f2a55', '#1a5a86', '#123a5e']}>
         <Light x={240} y={20} r={300} c="#ffd98a" o={0.75} />
       </Backdrop>
       <Grain soft>

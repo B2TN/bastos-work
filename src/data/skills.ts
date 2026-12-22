@@ -1,10 +1,7 @@
 import type { Localized } from '@/i18n/routes';
 
-export type SkillIcon = 'web' | 'agent' | 'tv' | 'game' | 'windows';
-
-export const skills: { icon: SkillIcon; title: Localized; text: Localized; channel: string }[] = [
+export const skills: { title: Localized; text: Localized; channel: string }[] = [
   {
-    icon: 'web',
     title: { fr: 'Web', en: 'Web' },
     text: {
       fr: 'Sites et API, de la maquette à la mise en ligne : JavaScript, TypeScript, Python, FastAPI.',
@@ -13,7 +10,6 @@ export const skills: { icon: SkillIcon; title: Localized; text: Localized; chann
     channel: 'studoo',
   },
   {
-    icon: 'agent',
     title: { fr: 'IA et agents', en: 'AI and agents' },
     text: {
       fr: 'Transcription, génération de contenus et agents reliés à des outils, avec des garde-fous.',
@@ -22,7 +18,6 @@ export const skills: { icon: SkillIcon; title: Localized; text: Localized; chann
     channel: 'ia-agent',
   },
   {
-    icon: 'tv',
     title: { fr: 'Applications TV', en: 'TV apps' },
     text: {
       fr: 'Des interfaces à la télécommande, fluides même sur un petit boîtier : Flutter et Dart.',
@@ -31,7 +26,6 @@ export const skills: { icon: SkillIcon; title: Localized; text: Localized; chann
     channel: 'aero-iptv',
   },
   {
-    icon: 'game',
     title: { fr: 'Jeux', en: 'Games' },
     text: {
       fr: 'Règles de jeu, modes, bots et interface sur Roblox, en Luau.',
@@ -40,7 +34,6 @@ export const skills: { icon: SkillIcon; title: Localized; text: Localized; chann
     channel: 'gunbam-evolution',
   },
   {
-    icon: 'windows',
     title: { fr: 'Outils Windows', en: 'Windows tools' },
     text: {
       fr: 'Des programmes légers qui se lancent d’un clic, en Python.',

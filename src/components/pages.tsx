@@ -7,25 +7,29 @@ import { Terms } from '@/content/Terms';
 import { Accessibility } from '@/content/Accessibility';
 import { identity, site } from '@/config/site';
 import {
+  bandUrl,
   channels,
+  filmUrl,
   filmName,
   findChannel,
   localize,
   paginate,
   statusLabels,
   type Channel,
+  type Install,
 } from '@/data/channels';
-import { experiments } from '@/data/lab';
+import { coursework, experiments } from '@/data/lab';
 import { skills } from '@/data/skills';
 import { getDictionary } from '@/i18n/dictionary';
 import { channelPath, detailsPath, screenPath, type Lang, type ScreenId } from '@/i18n/routes';
 import { ChannelGrid } from './ChannelGrid';
 import { ChannelTile } from './ChannelTile';
 import { Contact } from './Contact';
-import { Mark, SkillGlyph } from './Icons';
+import { Mark } from './Icons';
+import { Early } from './Early';
 import { Launch } from './Launch';
 import { Loop } from './Loop';
-import { ActionLink, Screen } from './Screen';
+import { Screen } from './Screen';
 import { Settings } from './Settings';
 
 /** Grille du menu, rendue une fois par langue dans le layout. */
@@ -62,17 +66,31 @@ export function LaunchPage({ slug, lang }: { slug: string; lang: Lang }) {
   const channel = findChannel(slug);
   if (!channel) return null;
   const t = getDictionary(lang);
+  const { start } = channel;
   return (
     <Screen
       key={slug}
       lang={lang}
       origin={`channel:${slug}`}
-      action={{ kind: 'start', href: detailsPath(slug, lang) }}
+      action={
+        start === 'soon'
+          ? { kind: 'soon' }
+          : start === 'page'
+            ? {
+                kind: 'game',
+                game: {
+                  href: detailsPath(slug, lang),
+                  title: localize(channel.title, lang),
+                  band: bandUrl(channel.film),
+                },
+              }
+            : { kind: 'site', href: start.href }
+      }
       immersive
     >
       <Launch
         film={filmName(channel.film, lang)}
-        sky={channel.sky}
+        band={bandUrl(channel.film)}
         title={localize(channel.title, lang)}
         pitch={channel.pitch.map((sentence) => sentence[lang])}
         label={t.film}
@@ -81,7 +99,7 @@ export function LaunchPage({ slug, lang }: { slug: string; lang: Lang }) {
   );
 }
 
-/** Derrière « Démarrer » : ce qu'est le projet, et comment l'avoir. */
+/** Derrière « Démarrer » : la page lancée comme un jeu. Ce qu'est le projet, et comment l'avoir, sur place. */
 export function DetailsPage({ slug, lang }: { slug: string; lang: Lang }) {
   const channel = findChannel(slug);
   if (!channel) return null;
@@ -95,8 +113,10 @@ export function DetailsPage({ slug, lang }: { slug: string; lang: Lang }) {
       origin={`channel:${slug}`}
       action={channel.action}
       accent={channel.color}
+      launched
     >
-      <header className="banner" style={{ background: `linear-gradient(${channel.sky.join(', ')})` }}>
+      <Early src={bandUrl(channel.film)} priority="high" />
+      <header className="banner" style={{ backgroundImage: `url(${bandUrl(channel.film)})` }}>
         <div className="banner-inner">
           <div className="banner-scene">
             <Loop film={channel.film} lang={lang} layer="screen" eager />
@@ -111,26 +131,26 @@ export function DetailsPage({ slug, lang }: { slug: string; lang: Lang }) {
         <div className="channel-text">
           {channel.extra === 'about' ? (
             <p className="brand">
-              <span className="brand-badge">
-                <Mark size={64} />
-              </span>
+              <Mark size={92} />
               <span>
                 <strong>{site.studio}</strong>
-                <span className="hint">{site.owner}</span>
+                <span>{site.owner}</span>
               </span>
             </p>
           ) : null}
           <p className="lead">{channel.description[lang]}</p>
-          <section className="access" aria-labelledby="access-title">
-            <h2 id="access-title">{channel.extra ? t.further : t.access}</h2>
-            <ol>
-              {channel.access.map((step) => (
-                <li key={step.fr}>{step[lang]}</li>
-              ))}
-            </ol>
-            {channel.action ? <ActionLink lang={lang} action={channel.action} /> : null}
-          </section>
+          {channel.install ? <InstallBlock install={channel.install} lang={lang} /> : null}
           {channel.extra ? <Extra kind={channel.extra} lang={lang} /> : null}
+          {channel.access ? (
+            <section className="access" aria-labelledby="access-title">
+              <h2 id="access-title">{channel.extra ? t.further : t.access}</h2>
+              <ul>
+                {channel.access.map((step) => (
+                  <li key={step.fr}>{step[lang]}</li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
           {channel.features ? (
             <section aria-label={t.features}>
               <dl className="features">
@@ -147,9 +167,7 @@ export function DetailsPage({ slug, lang }: { slug: string; lang: Lang }) {
         <Facts channel={channel} status={status} lang={lang} />
         {channel.captures ? (
           <section className="captures" aria-labelledby="captures-title">
-            <h2 id="captures-title">
-              {channel.captures.some((capture) => !capture.drawing) ? t.captures : t.visuals}
-            </h2>
+            <h2 id="captures-title">{t.captures}</h2>
             <ul>
               {channel.captures.map((capture) => (
                 <li key={capture.src} data-wide={capture.width > capture.height * 4 || undefined}>
@@ -171,6 +189,79 @@ export function DetailsPage({ slug, lang }: { slug: string; lang: Lang }) {
         {channel.notice ? <p className="notice">{channel.notice[lang]}</p> : null}
       </div>
     </Screen>
+  );
+}
+
+/** Fichiers à télécharger depuis la page, puis la marche à suivre par appareil. */
+function InstallBlock({ install, lang }: { install: Install; lang: Lang }) {
+  const t = getDictionary(lang);
+  return (
+    <section id="installer" className="install" aria-labelledby="install-title">
+      <h2 id="install-title">{t.installTitle}</h2>
+      <ul className="install-files">
+        {install.files.map((file) => (
+          <li key={file.href}>
+            <a href={file.href} download>
+              <strong>{file.label[lang]}</strong>
+              <span>{file.note[lang]}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p className="hint">{t.installSource}</p>
+      <div className="install-guides">
+        {install.guides.map((guide) => (
+          <div key={guide.title.fr}>
+            <h3>{guide.title[lang]}</h3>
+            <ol>
+              {guide.steps.map((step) => (
+                <li key={step.fr}>{step[lang]}</li>
+              ))}
+            </ol>
+          </div>
+        ))}
+      </div>
+      <p className="install-warning">{install.warning[lang]}</p>
+    </section>
+  );
+}
+
+/** Étagère des projets du BUT : une boîte par projet. Vide, elle montre ses emplacements et le dit. */
+function Shelf({ lang }: { lang: Lang }) {
+  const t = getDictionary(lang);
+  return (
+    <section className="shelf" aria-labelledby="shelf-title">
+      <h2 id="shelf-title">{t.shelf}</h2>
+      {coursework.length > 0 ? (
+        <ul className="shelf-boxes">
+          {coursework.map((project) => (
+            <li key={project.title.fr}>
+              {project.image ? (
+                <Image src={project.image.src} width={640} height={360} alt={project.image.alt[lang]} />
+              ) : null}
+              <h3>{project.title[lang]}</h3>
+              <p className="hint">{project.term[lang]}</p>
+              <p>{project.text[lang]}</p>
+              <p className="hint">{project.tools.join(', ')}</p>
+              {project.href ? (
+                <a href={project.href} target="_blank" rel="noopener">
+                  {lang === 'fr' ? 'Voir le projet' : 'See the project'} {project.title[lang]}
+                </a>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <>
+          <div className="shelf-slots" aria-hidden="true">
+            <span className="tile-empty" />
+            <span className="tile-empty" />
+            <span className="tile-empty" />
+          </div>
+          <p>{t.shelfEmpty}</p>
+        </>
+      )}
+    </section>
   );
 }
 
@@ -223,12 +314,17 @@ function Extra({ kind, lang }: { kind: NonNullable<Channel['extra']>; lang: Lang
         {skills.map((skill) => {
           const channel = findChannel(skill.channel);
           return (
-            <li key={skill.icon}>
-              <span className={`skill-orb skill-${skill.icon}`}>
-                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                  <SkillGlyph icon={skill.icon} />
-                </svg>
-              </span>
+            <li key={skill.channel}>
+              {channel ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={filmUrl(filmName(channel.film, lang), '.webp')}
+                  width={640}
+                  height={360}
+                  alt=""
+                  loading="lazy"
+                />
+              ) : null}
               <div>
                 <h2>{skill.title[lang]}</h2>
                 <p>{skill.text[lang]}</p>
@@ -246,22 +342,26 @@ function Extra({ kind, lang }: { kind: NonNullable<Channel['extra']>; lang: Lang
   }
   if (kind === 'lab') {
     return (
-      <dl className="features">
-        {experiments.map((experiment) => (
-          <div key={experiment.title.fr}>
-            <dt>{experiment.title[lang]}</dt>
-            <dd>
-              {experiment.text[lang]}
-              <small className="hint">{experiment.tools.join(', ')}</small>
-              {experiment.href ? (
-                <a href={experiment.href} target="_blank" rel="noopener">
-                  {lang === 'fr' ? 'Voir l’essai' : 'See the experiment'}
-                </a>
-              ) : null}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <>
+        <Shelf lang={lang} />
+        <h2 className="shelf-title">{getDictionary(lang).experiments}</h2>
+        <dl className="features">
+          {experiments.map((experiment) => (
+            <div key={experiment.title.fr}>
+              <dt>{experiment.title[lang]}</dt>
+              <dd>
+                {experiment.text[lang]}
+                <small className="hint">{experiment.tools.join(', ')}</small>
+                {experiment.href ? (
+                  <a href={experiment.href} target="_blank" rel="noopener">
+                    {lang === 'fr' ? 'Voir l’essai' : 'See the experiment'}
+                  </a>
+                ) : null}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </>
     );
   }
   return (

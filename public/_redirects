@@ -3,3 +3,14 @@
 /en/channel/code-ouvert /en 301
 /chaines / 301
 /channels /en 301
+/chaine/ia-agent/details /chaine/ia-agent 301
+/en/channel/ia-agent/details /en/channel/ia-agent 301
+/chaine/gunbam-evolution/details /chaine/gunbam-evolution 301
+/en/channel/gunbam-evolution/details /en/channel/gunbam-evolution 301
+/chaine/studoo/details /chaine/studoo 301
+/en/channel/studoo/details /en/channel/studoo 301
+/installer/aero-iptv-windows https://github.com/b2tn/aero-iptv/releases/latest/download/aero-iptv-windows-x64-setup.exe 302
+/installer/aero-iptv-zip https://github.com/b2tn/aero-iptv/releases/latest/download/aero-iptv-windows-x64.zip 302
+/installer/aero-iptv-tv https://github.com/b2tn/aero-iptv/releases/latest/download/aero-iptv-fire-tv-armeabi-v7a.apk 302
+/tv https://github.com/b2tn/aero-iptv/releases/latest/download/aero-iptv-fire-tv-armeabi-v7a.apk 302
+/installer/olympus-overlay https://github.com/b2tn/OlympusOverlay/releases/latest/download/OlympusOverlay.exe 302

@@ -5,7 +5,7 @@ import type { ReactNode } from 'react';
 import { DetailsPage, Grid, LaunchPage, ScreenPage } from '@/components/pages';
 import { Shell } from '@/components/Shell';
 import { site } from '@/config/site';
-import { channels, findChannel, localize } from '@/data/channels';
+import { channels, findChannel, hasPage, localize } from '@/data/channels';
 import { getDictionary } from '@/i18n/dictionary';
 import { LANGS, parseSegments, SCREENS, toPath, toSegments, type Lang, type Route } from '@/i18n/routes';
 import { bootScript } from '@/lib/prefs-boot';
@@ -36,10 +36,8 @@ export const viewport: Viewport = {
 
 export const allRoutes: Route[] = [
   { kind: 'home' },
-  ...channels.flatMap(({ slug }): Route[] => [
-    { kind: 'channel', slug },
-    { kind: 'details', slug },
-  ]),
+  ...channels.map(({ slug }): Route => ({ kind: 'channel', slug })),
+  ...channels.filter(hasPage).map(({ slug }): Route => ({ kind: 'details', slug })),
   ...SCREENS.map((id): Route => ({ kind: 'screen', id })),
 ];
 

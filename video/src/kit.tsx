@@ -178,73 +178,11 @@ export function G({
   );
 }
 
-/** Grain de gouache : à poser autour de chaque objet. `soft` pour les grands plans clairs. */
-export const Grain = ({ soft = false, children }: { soft?: boolean; children: ReactNode }) => (
-  <g filter={`url(#${soft ? 'grainL' : 'grain'})`}>{children}</g>
-);
-
-const grain = (id: string, dens: number, k1: number, k3: number) => (
-  <filter id={id} x="-8%" y="-8%" width="116%" height="116%" colorInterpolationFilters="sRGB">
-    <feTurbulence type="fractalNoise" baseFrequency="1.15" numOctaves="2" seed="5" result="n" />
-    <feColorMatrix
-      in="n"
-      type="matrix"
-      values={`0 0 0 0 0.12  0 0 0 0 0.07  0 0 0 0 0.13  0 -2.6 0 0 ${dens}`}
-      result="dk"
-    />
-    <feGaussianBlur in="SourceAlpha" stdDeviation="3.4" result="b" />
-    <feComposite in="SourceAlpha" in2="b" operator="arithmetic" k1="0" k2="2" k3="-1.75" k4="0" result="w" />
-    <feColorMatrix
-      in="SourceGraphic"
-      type="matrix"
-      values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.66 -1.3 -0.24 0 1.82"
-      result="dw"
-    />
-    <feComposite in="w" in2="dw" operator="arithmetic" k1={k1} k2="0" k3={k3} k4="0" result="wt" />
-    <feComposite in="wt" in2="SourceAlpha" operator="in" result="wm" />
-    <feComposite in="dk" in2="wm" operator="in" result="g" />
-    <feBlend in="g" in2="SourceGraphic" mode="multiply" />
-  </filter>
-);
+/** Groupe d'un même objet. La matière vient ensuite de `peintre.py`, touche par touche. */
+export const Grain = ({ children }: { soft?: boolean; children: ReactNode }) => <g>{children}</g>;
 
 const Defs = () => (
   <defs>
-    {grain('grain', 1.36, 1.35, 0.2)}
-    {grain('grainL', 1.26, 0.7, 0.09)}
-    {/* Ombre à la craie : bord déchiqueté, matière irrégulière. */}
-    <filter id="chalk" x="-12%" y="-90%" width="124%" height="280%" colorInterpolationFilters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="fine" />
-      <feGaussianBlur in="SourceGraphic" stdDeviation="2" result="b" />
-      <feDisplacementMap in="b" in2="fine" scale="7" xChannelSelector="R" yChannelSelector="G" result="d" />
-      <feTurbulence type="fractalNoise" baseFrequency="0.16 0.5" numOctaves="3" seed="12" result="m" />
-      <feColorMatrix
-        in="m"
-        type="matrix"
-        values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1.4 0 0 0 0.25"
-        result="ma"
-      />
-      <feComposite in="d" in2="ma" operator="in" />
-    </filter>
-    {/* Coups de brosse des fonds. */}
-    <filter id="brush" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.16" numOctaves="4" seed="8" result="n" />
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.94  0 0 0 0 0.82  2.6 0 0 0 -1.2" />
-    </filter>
-    <filter id="brushDark" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.013 0.2" numOctaves="4" seed="21" result="n" />
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.05  0 0 0 0 0.03  0 0 0 0 0.1  2.8 0 0 0 -1.25" />
-    </filter>
-    {/* Lumière pulvérisée : un cône de lampe fait de points, jamais un halo numérique. */}
-    <filter id="speck" x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-      <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="4" result="n" />
-      <feColorMatrix
-        in="n"
-        type="matrix"
-        values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  3.2 0 0 0 -1.05"
-        result="s"
-      />
-      <feComposite in="SourceGraphic" in2="s" operator="in" />
-    </filter>
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="3" />
     </filter>
@@ -260,10 +198,6 @@ export const Backdrop = ({ f, children }: { f: readonly string[]; children?: Rea
   <>
     <R x={-40} y={-40} w={560} h={350} f={f} />
     {children}
-    <g transform="rotate(-6 240 135)">
-      <rect x="-40" y="-60" width="560" height="390" filter="url(#brush)" opacity="0.16" />
-      <rect x="-40" y="-60" width="560" height="390" filter="url(#brushDark)" opacity="0.2" />
-    </g>
     <rect x="-40" y="-40" width="560" height="350" fill="url(#vignette)" />
   </>
 );
@@ -284,7 +218,7 @@ export const Pool = ({
   c?: string;
   o?: number;
 }) => (
-  <g filter="url(#chalk)" opacity={o}>
+  <g filter="url(#soft)" opacity={o}>
     <ellipse cx={x} cy={y} rx={w / 2} ry={h / 2} fill={c} />
     <ellipse cx={x} cy={y} rx={w * 0.36} ry={h * 0.32} fill={c} />
   </g>
@@ -308,7 +242,7 @@ export function Light({
 }) {
   const id = useKey();
   return (
-    <g filter="url(#speck)" opacity={o}>
+    <g opacity={o * 0.8}>
       <radialGradient id={id} gradientUnits="userSpaceOnUse" cx={x} cy={y} r={r}>
         <stop offset="0" stopColor={c} />
         <stop offset="0.45" stopColor={c} stopOpacity="0.5" />

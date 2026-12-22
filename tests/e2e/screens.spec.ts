@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { opened } from './helpers';
+import { opened, ready } from './helpers';
 
 test('paramètres : thème et son sont gardés d’une visite à l’autre', async ({ page }) => {
   await page.goto('/');
@@ -145,7 +145,7 @@ test('musique : vraiment audible au premier clic, et le témoin le montre', asyn
     } as typeof AudioNode.prototype.connect;
   });
   await page.goto('/');
-  await expect(page.locator('.hand')).toBeAttached();
+  await ready(page);
   const sign = page.locator('.music');
   await page.waitForTimeout(1500);
   await expect(sign).toHaveAttribute('data-state', 'waiting');

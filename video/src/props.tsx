@@ -326,18 +326,26 @@ export const Mech = ({
   team = 'orange',
   fire = 0,
   step = 0,
+  lift = 0,
 }: {
   t: number;
   team?: keyof typeof HULL;
   fire?: number;
+  /** Marche : écart des jambes et jambe levée, de -1 à 1. */
   step?: number;
+  lift?: number;
 }) => {
   const f = HULL[team];
   const sink = Math.abs(wave(t, 2.5)) * 1.6 + fire * 2;
   return (
     <>
       {[-1, 1].map((side) => (
-        <G key={side} x={side * 19 + (side * step) / 2} y={Math.max(0, side * step) * -0.3}>
+        <G
+          key={side}
+          x={side * 19 + side * step * 15}
+          y={-Math.max(0, side * lift) * 15}
+          r={side * step * -9}
+        >
           <Grain>
             <Block y={34} w={15} h={34} f={METAL} />
             <Block y={30} w={20} h={18} f={f} />
@@ -346,7 +354,7 @@ export const Mech = ({
         </G>
       ))}
       <G y={sink}>
-        <G x={-44 + fire * -2} y={-12} r={-4 + wave(t, 2.5) * 2}>
+        <G x={-44 + fire * -2} y={-12} r={-4 + wave(t, 2.5) * 2 + step * 22}>
           <Grain>
             <Block y={20} w={15} h={32} f={METAL} />
             <Block y={36} w={20} h={17} f={f} />
@@ -381,14 +389,18 @@ export const Mech = ({
 };
 
 /** Casque corinthien de bronze, panache rouge. */
-export const Helmet = ({ t, glow = 1 }: { t: number; glow?: number }) => {
+export const Helmet = ({ t, glow = 1, turn = 0 }: { t: number; glow?: number; turn?: number }) => {
+  // Le panache traîne derrière la tête quand elle tourne.
+  const turnLag = turn === 0 ? 0 : 20;
+  /** La face glisse sur le casque : il paraît tourner, pas seulement pencher. */
+  const face = turn * 11;
   const bronze = ['#ffe3a1', '#dc9a3d', '#955419', '#4a230b'] as const;
   return (
     <>
       <Grain>
         {Array.from({ length: 19 }, (_, i) => {
           const a = ((i - 9) / 9) * 1.18;
-          const sway = wave(t, 2.5, i * 0.05) * 4;
+          const sway = wave(t, 2.5, i * 0.05) * 5 - wave(t, 5, -0.09) * turnLag;
           const long = 74 - Math.abs(i - 9) * 1.4;
           return (
             <P
@@ -413,15 +425,19 @@ export const Helmet = ({ t, glow = 1 }: { t: number; glow?: number }) => {
           dir="c"
         />
         <P d="M-49-52C-30-70 30-70 49-52L45-44C28-60-28-60-45-44Z" f={['#fff0bd', '#b97325']} />
-        <P d="M-38-4C-30-16-14-14-6-4L-8 8C-18 12-32 10-38-4Z" f="#120808" />
-        <P d="M38-4C30-16 14-14 6-4L8 8C18 12 32 10 38-4Z" f="#120808" />
-        <P d="M-7 2L-4 34C-2 38 2 38 4 34L7 2 4-14H-4Z" f={bronze} dir="c" />
+        <G x={face}>
+          <P d="M-38-4C-30-16-14-14-6-4L-8 8C-18 12-32 10-38-4Z" f="#120808" />
+          <P d="M38-4C30-16 14-14 6-4L8 8C18 12 32 10 38-4Z" f="#120808" />
+          <P d="M-7 2L-4 34C-2 38 2 38 4 34L7 2 4-14H-4Z" f={bronze} dir="c" />
+        </G>
       </Grain>
-      <L d="M-40-8C-30-20-14-18-5-8M40-8C30-20 14-18 5-8" c="#ffe9b0" w={2.2} />
+      <G x={face}>
+        <L d="M-38-8C-30-20-14-18-5-8M38-8C30-20 14-18 5-8" c="#ffe9b0" w={2.2} />
+      </G>
       <L d="M-43 14C-41 32-36 46-27 57M43 14C41 32 36 46 27 57" c="#ffe0a0" w={1.4} o={0.7} />
       <L d="M-36-34C-28-48-14-54-2-55" c="#fff6d8" w={3} o={0.75} />
       {[-20, 20].map((x) => (
-        <G key={x} x={x} y={0} o={glow}>
+        <G key={x} x={x + face * 1.25} y={0} o={glow}>
           <E rx={10} ry={5} f="#ff9d2e" o={0.35} />
           <E rx={5.4} ry={2.8} f={['#fffbe0', '#ffc648']} />
         </G>

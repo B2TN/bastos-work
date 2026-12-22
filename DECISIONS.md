@@ -6,13 +6,14 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 
 - **Maquettes absentes.** Les trois images de référence n'ont été trouvées ni à la première version, ni à la deuxième. L'interface suit leur description écrite : grille 4×3, barre argentée à courbe bleu clair, bouton rond Bastos à gauche, enveloppe avec badge à droite, horloge au centre.
 - **Mentions légales incomplètes.** Statut, SIRET, adresse et téléphone manquent dans `src/config/site.ts`. La page dit qu'ils seront publiés. Ils sont obligatoires pour une activité professionnelle.
-- **Gunbam Evolution.** Présenté comme un projet en cours de refonte, sans date ni lien. Le bouton « Jouer sur Roblox » apparaîtra sur sa page détaillée quand `gunbamUrl` sera rempli.
+- **Projets du BUT informatique.** La chaîne Lab leur réserve une étagère, vide pour l'instant : aucun n'était décrit dans les documents fournis, et rien n'a été inventé. Ils s'ajoutent dans `src/data/lab.ts`.
 
 ## Contenus
 
 - **Studoo** suit le README du projet : Microsoft Azure, et Gemini seulement avec la clé personnelle d'un élève. Le lien ouvre `studoo-app.vercel.app` ; `studoo.vercel.app`, affiché sur GitHub, renvoie une erreur 404.
 - **Neuf chaînes.** « Ce site », « Compétences » et « À propos » sont à part dans `src/data/channels.ts` (`pinned`) : elles restent en dernier, dans cet ordre, quel que soit le nombre de projets. « Code ouvert » est retirée ; les liens GitHub restent sur chaque page détaillée et dans « Contact ».
-- **Images tirées des films** pour IA Agent et Gunbam Evolution, faute de captures. Leur légende précise « illustration ».
+- **IA Agent et Gunbam Evolution : « Bientôt ».** Le bouton est éteint et ne mène nulle part. Leurs pages détaillées et les images tirées des films ont été retirées ; les anciennes adresses renvoient à la chaîne.
+- **Installer sans passer par GitHub.** Les boutons de la page pointent vers `/installer/…`, sur ce site, qui renvoie vers le fichier de la dernière version publiée. Une nouvelle version est donc servie sans rien changer ici. `bastos.work/tv` est l'adresse courte à taper sur une télé.
 - **Aero IPTV.** Les captures montrant des affiches, un visage d'acteur ou des logos de chaînes restent écartées. Celle du lecteur affichait le titre d'un film : seule sa barre de commandes est montrée, et la légende dit qu'elle est recadrée.
 - **Informations manquantes.** Rien de provisoire n'est visible : la ligne disparaît, et les textes légaux renvoient au formulaire tant qu'aucun e-mail public n'est donné. Un test le vérifie sur toutes les pages.
 - **Olympus Overlay** précise qu'il n'est pas affilié à Riot Games.
@@ -21,7 +22,8 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 
 - **Remotion et GSAP pour les films, animations natives sur le site.** Miniatures et films sont écrits en React dans `video/`, avec les courbes de GSAP, puis rendus en WebM et MP4. Rien n'en est envoyé au visiteur. Le zoom d'ouverture utilise les animations du navigateur : la bibliothèque Motion a été retirée.
 - **Vidéos en gamme de couleurs « télé » (BT.709, 16-235).** En gamme pleine, le décodeur matériel de Chrome sous Windows abandonnait le WebM après une image : miniatures figées et écrans de lancement vides, alors que les tests, sans carte graphique, passaient. `render.mjs` force la gamme, un test la vérifie, et le site passe au MP4 si le WebM échoue.
-- **Vidéos plutôt que dessins animés en direct.** Une boucle de 5 s pèse 75 à 180 Ko et ne coûte presque rien à l'affichage. Un film pèse 420 à 710 Ko en WebM et n'est chargé qu'à l'ouverture de sa chaîne. C'est plus qu'avant : le grain de la peinture se compresse mal.
+- **Vidéos plutôt que dessins animés en direct.** Une boucle de 5 s ne coûte presque rien à l'affichage, et un film n'est chargé qu'à l'ouverture de sa chaîne. Quinze images par seconde : c'est le rythme d'un dessin animé peint, et cela laisse du poids à la matière.
+- **Films repeints image par image.** `video/peintre.py` pose de vrais coups de brosse, du plus large au plus fin, dans le sens des formes. Seules les zones qui bougent sont repeintes, sinon toute la toile fourmille. Aucune image générée par une IA, aucun service extérieur : tout tourne sur le PC.
 - **L'adresse des films porte l'empreinte de leur contenu** (`?v=…`, calculée à la compilation). Sans elle, Cloudflare et les navigateurs servaient les anciens films jusqu'à huit jours après une mise à jour.
 - **Phrases des films en HTML**, synchronisées avec la vidéo : nettes, traduites, lisibles par un lecteur d'écran. Le nom de la chaîne, lui, est peint en grand dans l'image ; quatre chaînes ont donc un film par langue.
 - **Remotion** est gratuit pour une personne seule ou une petite entreprise ; au-delà, il faut une licence.
@@ -44,12 +46,14 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 - **Rien en haut du menu.** Le titre principal existe toujours dans la page, pour les moteurs de recherche et les lecteurs d'écran.
 - **Nom des chaînes au survol ou au focus.** Au doigt, le premier appui montre le nom et le deuxième ouvre.
 - **Flèches toujours présentes**, serties d'argent ; bleues quand il y a une page de ce côté, grises sinon. `NEXT_PUBLIC_DEMO_PAGES=1` ajoute une deuxième page pour les essayer.
-- **Ouvrir une chaîne montre d'abord son film**, avec « Menu » et « Démarrer ». La page détaillée est derrière « Démarrer », à sa propre adresse (`/chaine/…/details`) : c'est la seule qui mène au projet.
+- **Chaque chaîne est un jeu.** Ouvrir montre son film, avec « Menu » et « Démarrer ». « Démarrer » plonge dans l'image, coupe au noir, allume le tube sur le titre, puis ouvre la page, où un bouton Home ramène au menu. Tout se règle par chaîne avec `start` ; Studoo s'ouvre directement.
 - **Même vague en bas de tous les écrans.** La zone qui défile s'arrête au-dessus : rien ne passe dessous. Paramètres et Contact tiennent sur un écran d'ordinateur, sans défiler.
-- **Curseur main sans ressort.** Le bout de l'index est exactement le point de clic et suit la souris sans retard. La flèche du système est masquée partout, champs compris, dès que la main est là.
+- **La main est le curseur du système.** L'ancienne main était dessinée par la page, et la flèche de Windows revenait à côté. C'est maintenant une image donnée au navigateur (`cursor: url(…)`) : une seule main, sans retard, partout. Près des bords, Chrome refuse les grands curseurs : une main plus petite prend le relais.
 - **Ouverture : un vrai zoom.** L'image que la case montre à cet instant grandit jusqu'à la place exacte du film, puis le film apparaît dessus. Pas de blanc : on passe par un écran de télé éteint.
-- **Direction artistique : peinture à la gouache, objets réels éclairés.** Robot de fer-blanc, casque de bronze, télé en bois, couteau suisse… Dégradés, grain au pinceau dans les ombres, une couleur dominante profonde par chaîne. Pas de mascotte ni de pastel, pour ne pas retomber dans l'enfantin. Tout est tracé en code pour ce site ; le style vient du skill `illustration-grainy-gouache`, choisi parce que son grain se marie avec celui d'un tube cathodique.
-- **Effet télévision** : lignes de balayage, grille de phosphore, neige, bande qui descend, bavure rouge et bleue, bords sombres et coins arrondis. Quatre dosages dans les paramètres, « Moyen » au départ. Sur téléphone et avec les animations réduites, il reste fixe. Les tests d'accessibilité mesurent les contrastes effet éteint, car aucun outil ne sait les mesurer à travers un calque.
+- **Direction artistique** : voir [DESIGN.md](DESIGN.md). Les dessins vectoriels à grain ont été remplacés par des toiles peintes, et le robot d'IA Agent par une trieuse et une main humaine.
+- **Outils d'audit.** Impeccable pour détecter, antislop comme seule porte de sortie. Taste n'a servi que par ses règles écrites : ses scripts, trop volumineux pour être relus, n'ont pas été lancés.
+- **Logo.** Un B aux contours dédoublés rouge et cyan, sans carré d'application autour. Sur « À propos », il est posé sur une plaque de constructeur en aluminium brossé.
+- **Effet télévision** : lignes de balayage, grille de phosphore, neige, bande qui descend, perte de piste de temps en temps, bavure rouge et bleue, bords sombres et coins arrondis. Quatre dosages dans les paramètres, « Moyen » au départ. Sur téléphone et avec les animations réduites, il reste fixe. Les tests d'accessibilité mesurent les contrastes effet éteint, car aucun outil ne sait les mesurer à travers un calque.
 - **Musique** : huit mesures originales, piano électrique, basse et balai. L'ancienne nappe partait bien au premier geste, mais trop faible pour être entendue. Le témoin à côté du bouton Bastos bouge quand elle joue, et sert à la couper.
 - **Échap** ferme la page depuis une case, un choix ou le volume. Dans un champ de texte, il quitte d'abord la saisie.
 - Sur connexion lente, un reflet parcourt la case cliquée en attendant la page.

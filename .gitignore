@@ -23,3 +23,5 @@ revue/
 
 # Réglages locaux de Claude Code
 .claude/
+skills-lock.json
+__pycache__/

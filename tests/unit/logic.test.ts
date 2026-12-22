@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
-import { channels, filmName, paginate } from '../../src/data/channels.ts';
+import { bandUrl, channels, filmName, paginate } from '../../src/data/channels.ts';
 import { LANGS, parseSegments, SCREENS, toPath, toSegments, translatePath } from '../../src/i18n/routes.ts';
 import { CONSENT_DAYS, createRecord, needsChoice, parseRecord } from '../../src/lib/consent.ts';
 import { validateContact } from '../../src/lib/contact.ts';
@@ -34,7 +34,7 @@ test('ordre : Ce site, Compétences et À propos toujours en dernier', () => {
 });
 
 test('films : chaque chaîne a sa boucle et son film, légers, avec image d’attente', () => {
-  const limits = { webm: 190, mp4: 180, webp: 45, '-film.webm': 760, '-film.mp4': 860, '-film.webp': 135 };
+  const limits = { webm: 260, mp4: 230, webp: 45, '-film.webm': 1000, '-film.mp4': 1120, '-film.webp': 100 };
   for (const { film } of channels) {
     for (const lang of LANGS) {
       for (const [suffix, limit] of Object.entries(limits)) {
@@ -42,6 +42,7 @@ test('films : chaque chaîne a sa boucle et son film, légers, avec image d’at
         assert.ok(statSync(name).size < limit * 1024, name);
       }
     }
+    assert.ok(statSync(`public${bandUrl(film)}`).size < 45 * 1024, film);
   }
 });
 

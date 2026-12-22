@@ -186,45 +186,83 @@ const Notebook = ({ t }: { t: number }) => {
   );
 };
 
+/** Une courbe tracée d'un grand geste sur la page de droite, puis soulignée. */
+const PLOT = Array.from({ length: 41 }, (_, i) => {
+  const u = i / 40;
+  return [18 + u * 90, 30 - Math.sin(u * Math.PI * 2.5 + 0.4) * 30 * (0.55 + u * 0.5) - u * 26] as const;
+});
+const alongPlot = (k: number) => {
+  const u = clamp(k) * 40;
+  const n = Math.min(39, Math.floor(u));
+  return [mix(PLOT[n]![0], PLOT[n + 1]![0], u - n), mix(PLOT[n]![1], PLOT[n + 1]![1], u - n)] as const;
+};
+const Sheet = ({ children }: { children?: React.ReactNode }) => (
+  <>
+    <P d="M0-58C30-63 80-62 116-58V62C80 58 30 57 0 62Z" f={['#e6cfa0', '#fff6e0', '#fbe9c4']} dir="h" />
+    <Lines x={8} />
+    {children}
+  </>
+);
+const Graph = ({ k = 1, axis = 1 }: { k?: number; axis?: number }) => (
+  <>
+    <L d="M14-50V52M10 46H110" c={INK} w={2.2} k={axis} />
+    <L d={smooth(PLOT)} c="#c8321f" w={4.2} k={k} />
+  </>
+);
+
+/** Le crayon trace, la feuille tourne, il recommence : deux pages en cinq secondes. */
 const Hero = ({ t: time }: { t: number }) => {
-  const t = time % 5;
-  const row = Math.floor(clamp((t - 0.3) / 0.8, 0, 3));
-  const k = clamp((t - 0.3 - row * 0.8) / 0.65);
-  const back = clamp((t - 0.3 - row * 0.8 - 0.65) / 0.15);
-  const len = [78, 78, 68, 49][row]!;
-  const rest = at(t, 3.45, 0.5, 'power2.inOut') - at(t, 4.7, 0.3, 'power2.inOut');
-  const nib = {
-    x: mix(26 + len * (row === 3 ? k : mix(k, 0, back)), 118, rest),
-    y: mix(
-      -37 + row * 24 + (row < 3 ? back * 24 : 0) + Math.sin(t * 34) * 2 * (k < 1 && k > 0 ? 1 : 0),
-      30,
-      rest,
-    ),
-  };
-  const start = at(t, 4.7, 0.3, 'power2.inOut');
+  const t = time % 2.5;
+  const draw = at(t, 0.25, 1.05, 'power1.inOut');
+  const flip = at(t, 1.6, 0.8, 'power2.inOut');
+  const away = at(t, 1.35, 0.35, 'power2.out') - at(t, 2.2, 0.3, 'power2.in');
+  const [px, py] = alongPlot(draw * (t > 2.05 ? 0 : 1));
+  const air = Math.sin(flip * Math.PI);
   return (
     <>
       <Desk />
-      <G x={54} y={112} r={wave(t, 5) * 1.5}>
+      <G x={50} y={116 + wave(time, 0.625) * 3} r={wave(time, 1.25) * 9}>
         <Headphones />
       </G>
-      <G x={428} y={104}>
-        <Mug t={t} />
+      <G x={440} y={96}>
+        <Mug t={time * 2} />
       </G>
-      <G x={62} y={196} r={-11}>
+      <G x={56 + air * 8} y={212 - air * 14} r={-11 - air * 24}>
         <Sticky f={['#ff9f8e', '#e0604f']}>
-          <L d={words(-14, -8, 3, 1)} c="#5c1712" w={1.6} />
-          <L d={words(-14, 2, 2, 3)} c="#5c1712" w={1.6} />
+          <L d={words(-14, -8, 3, 1)} c="#5c1712" w={2} />
+          <L d={words(-14, 2, 2, 3)} c="#5c1712" w={2} />
         </Sticky>
       </G>
-      <G x={436} y={184} r={9 + wave(t, 5) * 1.2}>
+      <G x={440 - air * 6} y={196 - air * 12} r={9 + air * 22}>
         <Sticky f={['#a7dbb0', '#4c9c78']}>
           <L d="M-10 0L-3 8 11-9" c="#123f2c" w={3.4} />
         </Sticky>
       </G>
-      <G x={242} y={148} r={-2.5} s={1.14}>
-        <Notebook t={t} />
-        <Pencil x={mix(nib.x, 26, start)} y={mix(nib.y, -37, start) - rest * 6} />
+      <G x={240} y={158} r={-7 + wave(time, 2.5) * 0.8} s={1.2}>
+        <Drop d="M-120-60H120V66H-120Z" />
+        <R x={-121} y={-61} w={242} h={127} r={4} f={['#36508f', '#1c2c5a']} />
+        <g transform="scale(-1 1)">
+          <Sheet />
+        </g>
+        <g transform="translate(-124 0)">
+          <Graph />
+        </g>
+        <Sheet>{flip > 0 ? null : <Graph k={draw} axis={1} />}</Sheet>
+        {flip > 0 && flip < 1 ? (
+          <G sx={Math.cos(flip * Math.PI) || 0.01} sy={1 + air * 0.24} y={-air * 16} r={air * -5}>
+            <Sheet>
+              {flip < 0.5 ? (
+                <Graph />
+              ) : (
+                <g transform="translate(124 0) scale(-1 1)">
+                  <Graph />
+                </g>
+              )}
+            </Sheet>
+            <P d="M0-58C30-63 80-62 116-58V62C80 58 30 57 0 62Z" f="#6b4a22" o={air * 0.28} />
+          </G>
+        ) : null}
+        <Pencil x={mix(px, 104, away)} y={mix(py, -34, away)} r={38 + away * 26 + wave(t, 0.5) * 4} />
       </G>
     </>
   );

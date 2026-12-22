@@ -122,7 +122,12 @@ const Knife = ({ open }: { open: (i: number) => number }) => {
 const Hero = ({ t }: { t: number }) => (
   <>
     <Leather />
-    <G x={236} y={164 + wave(t, 5) * 2} r={-3 + wave(t, 5, 0.2) * 1.6} s={1.16}>
+    <G
+      x={236}
+      y={168 - pulse(t % 5, 0.1, 1.5) * 16 - pulse(t % 5, 3.8, 1) * 12}
+      r={-6 + wave(t, 5, 0.2) * 11}
+      s={1.18}
+    >
       <Knife
         open={(i) =>
           hold(
@@ -171,18 +176,13 @@ const Wall = ({ t }: { t: number }) => {
         />
       </Grain>
     </g>,
-    <g key="head">
+    <g key="stamp">
       <Grain>
-        <P
-          d="M-26 56V24C-26 10-16 6 0 6S26 10 26 24V56C26 60 22 61 20 61H-20C-22 61-26 60-26 56Z"
-          f={['#f26a3a', '#d2431f', '#7d1f0c']}
-          dir="c"
-        />
-        <R x={-21} y={18} w={42} h={18} r={8} f={BLACK} />
-        <R x={-13} y={46} w={26} h={6} r={2} f={BLACK} />
+        <E y={14} rx={12} f={RED} />
+        <P d="M-5 22C-3 38-7 44-16 52H16C7 44 3 38 5 22Z" f={RED} dir="c" />
+        <R x={-26} y={51} w={52} h={11} r={2} f={WOOD} />
+        <R x={-24} y={61} w={48} h={5} r={1} f={BLACK} />
       </Grain>
-      <circle cx={-9} cy={27} r={5} fill="#ffd05a" />
-      <circle cx={9} cy={27} r={5} fill="#ffd05a" />
     </g>,
     <G key="remote" y={52} s={0.52}>
       <Remote press="ok" k={1} />

@@ -57,7 +57,8 @@ function Film({ id, lang }: { id: string; lang: Lang }) {
   );
 }
 
-const FPS = 30;
+/** 15 images par seconde : le rythme d'une animation peinte à la main. Même valeur dans peintre.py. */
+const FPS = 15;
 /** Une version par langue seulement quand le nom change : `skills-fr-boucle`, sinon `iptv-boucle`. */
 export const Root = () =>
   Object.entries(shows).map(([id, show]) => (
@@ -77,7 +78,7 @@ export const Root = () =>
             key="f"
             id={`${id}${suffix}-film`}
             component={Film}
-            durationInFrames={SCENE * 3 * FPS}
+            durationInFrames={Math.round(SCENE * 3 * FPS)}
             {...size}
           />,
         ];

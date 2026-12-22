@@ -48,6 +48,11 @@ const Hero = ({ t }: { t: number }) => {
   const a = (t / 5) * TAU;
   const place = (angle: number) => ({ x: 240 + Math.cos(angle) * 178, y: 146 + Math.sin(angle) * 44 });
   const depth = Math.sin(a);
+  // Le poste sursaute à chaque changement de chaîne.
+  const u = cycle(t, 1.25) * 1.25;
+  const hop = pulse(u, 0, 0.46);
+  const squash = hop * 0.05 - pulse(u, 0.44, 0.24) * 0.09;
+  const lean = hop * (cycle(t, 2.5) < 0.5 ? 1 : -1);
   const dy = Math.cos(a) * 44;
   const dx = -Math.sin(a) * 178;
   const plane = (
@@ -73,7 +78,7 @@ const Hero = ({ t }: { t: number }) => {
       <Sky t={t} />
       {depth < 0 ? plane : null}
       <Pool x={244} y={220} w={220} c="#0d2a24" />
-      <G x={242} y={146} r={wave(t, 5) * 0.6}>
+      <G x={242} y={148 - hop * 17} r={lean * 5} cy={70} sy={1 + squash} sx={1 - squash * 0.7}>
         <TvSet t={t} antenna={false}>
           <Zapping t={t} />
         </TvSet>

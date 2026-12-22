@@ -78,8 +78,10 @@ const Glass = ({
   span = 40,
   bottom = 0,
   dir = 'v',
+  slosh = 6,
 }: {
   d: string;
+  slosh?: number;
   f: readonly string[];
   level: number;
   t: number;
@@ -97,12 +99,12 @@ const Glass = ({
     <Grain>
       <g clipPath={`url(#${id})`}>
         <P
-          d={`M-90 ${level}Q-45 ${level + wave(t, 1.25) * 3.4} 0 ${level}T90 ${level}V120H-90Z`}
+          d={`M-90 ${level}Q-45 ${level + wave(t, 1.25) * slosh} 0 ${level}T90 ${level}V120H-90Z`}
           f={f}
           dir={dir}
         />
         <P
-          d={`M-90 ${level}Q-45 ${level + wave(t, 1.25) * 3.4} 0 ${level}T90 ${level}V${level + 4}H-90Z`}
+          d={`M-90 ${level}Q-45 ${level + wave(t, 1.25) * slosh} 0 ${level}T90 ${level}V${level + 4}H-90Z`}
           f={f[0]!}
           o={0.7}
         />
@@ -131,6 +133,11 @@ const BALL = 'M-8-60H8V-34A34 34 0 1 1-8-34Z';
 
 const Hero = ({ t }: { t: number }) => {
   const drop = cycle(t, 1.25);
+  const u = cycle(t, 2.5) * 2.5;
+  const swell = pulse(u, 0.2, 2);
+  const foam = pulse(u, 0.95, 1.15);
+  const fall = clamp((u - 1.5) / 0.6) ** 2;
+  const shake = wave(t, 0.3125) * swell * 0.55 + wave(t, 2.5) * 0.5;
   return (
     <>
       <Room />
@@ -163,7 +170,7 @@ const Hero = ({ t }: { t: number }) => {
         />
         <R x={74} y={166} w={76} h={4} r={2} f={BLACK} />
       </Grain>
-      <G x={112} y={176} cy={0} sy={1 + wave(t, 0.625) * 0.16} sx={1 - wave(t, 0.625) * 0.08}>
+      <G x={112} y={176} cy={0} sy={1.3 + wave(t, 0.625) * 0.4} sx={1.2 - wave(t, 0.625) * 0.2}>
         <P d="M-7 0C-9-8-2-9 0-18 2-9 9-8 7 0Z" f={['#fff6c0', '#ffb13c', '#f0592a']} />
         <P d="M-3.500 0C-4-4-1-5 0-9 1-5 4-4 3.500 0Z" f="#aee6ff" />
       </G>
@@ -173,8 +180,40 @@ const Hero = ({ t }: { t: number }) => {
       </G>
       {/* Grande fiole au centre. */}
       <Pool x={240} y={210} w={150} />
-      <G x={240} y={162} s={1.02}>
-        <Glass d={ERLEN} f={GREEN} level={-10} t={t} id="erlen" bubbles={15} span={70} bottom={42} />
+      {/* La réaction s'emballe : la fiole danse, puis la mousse jaillit. */}
+      <G x={240} y={162} s={1.02} r={shake * 9} cy={44}>
+        {foam > 0.02 ? (
+          <Grain>
+            {Array.from({ length: 13 }, (_, i) => {
+              const a = (i / 12 - 0.5) * 2.5;
+              const far = foam * (24 + rnd(i) * 36);
+              return (
+                <E
+                  key={i}
+                  x={Math.sin(a) * far}
+                  y={-76 - Math.cos(a) * far * 0.8 + fall * 40}
+                  rx={foam * (7 + rnd(i + 4) * 8)}
+                  f={['#f1ffd0', '#a5e65a', '#3f9a38']}
+                />
+              );
+            })}
+            <P
+              d={`M-11-78H11L${8 + foam * 7}-${84 + foam * 22}H-${8 + foam * 7}Z`}
+              f={['#e6ffb0', '#8fd84a']}
+            />
+          </Grain>
+        ) : null}
+        <Glass
+          d={ERLEN}
+          f={GREEN}
+          level={-10 - swell * 34}
+          slosh={6 + swell * 12}
+          t={t}
+          id="erlen"
+          bubbles={15}
+          span={70}
+          bottom={42}
+        />
         <L d="M-34 26C-28 8-18-14-12-28" c="#fff" w={4} o={0.7} />
         <Grain>
           <R x={-17} y={-83} w={34} h={7} r={3} f={['#eefcf4', '#9ab4bd']} />
@@ -215,7 +254,7 @@ const Hero = ({ t }: { t: number }) => {
         <L d="M-21-24V14" c="#fff" w={3} o={0.6} />
         <circle cy={mix(-56, -8, drop ** 2)} r={3} fill="#ffb13c" opacity={drop < 0.96 ? 1 : 0} />
       </G>
-      <G x={366} y={82} r={wave(t, 5) * 1.5}>
+      <G x={366} y={80 + pulse(t % 1.25, 0, 0.6) * 9} r={wave(t, 2.5) * 7}>
         <Grain>
           <P d="M-7-22C-12-40 12-40 7-22Z" f={PINK} />
           <R x={-8} y={-23} w={16} h={5} r={2} f={BLACK} />

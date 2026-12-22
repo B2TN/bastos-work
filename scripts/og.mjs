@@ -18,7 +18,7 @@ const shoot = async (path, name, css) => {
   await page.waitForTimeout(2600);
   await page.screenshot({ path: `public/og/${name}.jpg`, type: 'jpeg', quality: 80 });
 };
-const hide = '.actions, .hand, .bar { display: none !important }';
+const hide = '.actions, .bar { display: none !important }';
 await shoot('/', 'accueil', `${hide} .arrow { visibility: hidden } .menu { padding: 0 !important }`);
 // Animations réduites : l'écran de lancement montre l'image fixe du film, son nom peint compris.
 await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -31,7 +31,9 @@ for (const slug of slugs) {
   );
 }
 await page.setViewportSize({ width: 180, height: 180 });
-await page.setContent(`<body style="margin:0">${await readFile('public/favicon.svg', 'utf8')}</body>`);
+await page.setContent(
+  `<body style="margin:0;padding:22px;background:linear-gradient(#12507a,#0b2c4c)">${await readFile('public/favicon.svg', 'utf8')}</body>`,
+);
 await page.screenshot({ path: 'public/apple-touch-icon.png' });
 await browser.close();
 console.log(`${slugs.length + 1} images de partage créées.`);

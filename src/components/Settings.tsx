@@ -81,7 +81,7 @@ export function Settings({ lang }: { lang: Lang }) {
             label={t.cursor}
             checked={prefs.cursor}
             onChange={(cursor) => update({ cursor })}
-            hint={!finePointer ? t.cursorTouch : reduced && prefs.cursor ? t.cursorReduced : undefined}
+            hint={finePointer ? undefined : t.cursorTouch}
           />
           <Switch label={t.reduced} checked={reduced} onChange={(value) => update({ reduced: value })} />
         </section>

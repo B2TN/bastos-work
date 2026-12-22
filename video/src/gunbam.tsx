@@ -16,64 +16,79 @@ import {
   R,
   rnd,
   TAU,
+  wave,
 } from './kit';
 import { Block, Mech, SILVER } from './props';
 import type { Show } from './show';
 
 const SAND = ['#f3b56b', '#c97638', '#7c3a1f', '#472015'] as const;
 
-const Arena = ({ t, period = 5 }: { t: number; period?: number }) => (
-  <>
-    <Backdrop f={['#7c1f2c', '#d2502b', '#f59a3f', '#ffd98a']}>
-      <Light x={300} y={150} r={230} c="#fff0b8" o={0.6} />
-    </Backdrop>
-    <E x={330} y={142} rx={38} f={['#fff6d0', '#ffdc7e', '#f9a944']} o={0.95} />
-    {/* Tours de blocs, à contre-jour. */}
-    <Grain soft>
-      {(
-        [
-          [30, 96, 58],
-          [82, 60, 40],
-          [150, 38, 30],
-          [390, 52, 34],
-          [432, 84, 44],
-          [474, 118, 56],
-        ] as const
-      ).map(([x, h, w]) => (
-        <Block
-          key={x}
-          x={x}
-          y={206 - h / 2}
-          w={w}
-          h={h}
-          d={10}
-          f={['#c4553a', '#8c2f33', '#5d1d31', '#3d1228']}
+/** `walk` : le décor défile. Les tours se répètent tous les 560 unités et font un tour en `period`. */
+const Arena = ({ t, period = 5, walk = false }: { t: number; period?: number; walk?: boolean }) => {
+  const shift = walk ? cycle(t, period) * 560 : 0;
+  const wrap = (x: number) => ((((x - shift + 60) % 560) + 560) % 560) - 60;
+  return (
+    <>
+      <Backdrop f={['#7c1f2c', '#d2502b', '#f59a3f', '#ffd98a']}>
+        <Light x={300} y={150} r={230} c="#fff0b8" o={0.6} />
+      </Backdrop>
+      <E x={330} y={142} rx={38} f={['#fff6d0', '#ffdc7e', '#f9a944']} o={0.95} />
+      {/* Tours de blocs, à contre-jour. */}
+      <Grain soft>
+        {(
+          [
+            [30, 96, 58],
+            [82, 60, 40],
+            [150, 38, 30],
+            [390, 52, 34],
+            [432, 84, 44],
+            [474, 118, 56],
+            ...(walk
+              ? ([
+                  [262, 74, 46],
+                  [300, 40, 26],
+                ] as const)
+              : []),
+          ] as const
+        ).map(([x, h, w]) => (
+          <Block
+            key={x}
+            x={wrap(x)}
+            y={206 - h / 2}
+            w={w}
+            h={h}
+            d={10}
+            f={['#c4553a', '#8c2f33', '#5d1d31', '#3d1228']}
+          />
+        ))}
+      </Grain>
+      {Array.from({ length: 12 }, (_, i) => (
+        <circle
+          key={i}
+          cx={(rnd(i) * 520 + cycle(t, period) * 520) % 520}
+          cy={120 + rnd(i + 20) * 90}
+          r={0.8 + rnd(i + 7) * 1.2}
+          fill="#ffe9b0"
+          opacity={0.6}
         />
       ))}
-    </Grain>
-    {Array.from({ length: 12 }, (_, i) => (
-      <circle
-        key={i}
-        cx={(rnd(i) * 520 + cycle(t, period) * 520) % 520}
-        cy={120 + rnd(i + 20) * 90}
-        r={0.8 + rnd(i + 7) * 1.2}
-        fill="#ffe9b0"
-        opacity={0.6}
-      />
-    ))}
-    <Grain soft>
-      <P d="M-40 206H520V310H-40Z" f={['#e79a50', '#a2542a', '#5b2917']} />
-      {[-10, 70, 160, 262, 350, 440].map((x, i) => (
-        <P
-          key={x}
-          d={poly(x, 206, x + 5, 206, 240 + (x - 240) * 1.7 + 8, 300, 240 + (x - 240) * 1.7, 300)}
-          f="#7c3a1f"
-          o={i % 2 ? 0.5 : 0.35}
-        />
-      ))}
-    </Grain>
-  </>
-);
+      <Grain soft>
+        <P d="M-40 206H520V310H-40Z" f={['#e79a50', '#a2542a', '#5b2917']} />
+        {[-90, 0, 90, 180, 270, 360, 450, 540].map((from) => {
+          const x = from - (walk ? cycle(t, period / 5) * 90 : 0);
+          return (
+            <P
+              key={from}
+              d={poly(x, 206, x + 5, 206, 240 + (x - 240) * 1.7 + 8, 300, 240 + (x - 240) * 1.7, 300)}
+              f="#7c3a1f"
+              o={0.45}
+            />
+          );
+        })}
+      </Grain>
+    </>
+  );
+};
 
 const Flash = ({ k }: { k: number }) =>
   k > 0.02 ? (
@@ -104,23 +119,26 @@ const Dust = ({ x, y, k }: { x: number; y: number; k: number }) =>
     </Grain>
   ) : null;
 
-/** Un tir toutes les 2,5 s, avec recul, douille et poussière. */
+/** Il marche, la ville défile, et il tire toutes les 2,5 s, avec recul, douille et poussière. */
 const Hero = ({ t }: { t: number }) => {
   const u = cycle(t, 2.5) * 2.5;
   const fire = pulse(u, 0.9, 0.5) * (u < 1.05 ? 1 : 0.75);
   const flash = pulse(u, 0.88, 0.2);
   const shell = clamp((u - 0.95) / 0.9);
   const bullet = clamp((u - 0.92) / 0.35);
+  const step = wave(t, 1.25);
+  const lift = wave(t, 1.25, 0.25);
+  const bob = Math.abs(wave(t, 1.25)) * 7;
   return (
     <>
-      <Arena t={t} />
+      <Arena t={t} walk />
       <Pool x={226} y={208} w={210} c="#3a1210" />
-      <G x={fire * -4} y={0}>
-        <G x={214} y={142} s={1.08}>
-          <Mech t={t} fire={fire} />
+      <G x={fire * -16} y={bob} r={step * 2.4 - fire * 5} cx={214} cy={200}>
+        <G x={214} y={137} s={1.14}>
+          <Mech t={t} fire={fire} step={step} lift={lift} />
         </G>
       </G>
-      <G x={340} y={144}>
+      <G x={344 - fire * 10} y={142 + bob} s={1.3}>
         <Flash k={flash} />
       </G>
       {bullet > 0 && bullet < 1 ? (
@@ -135,7 +153,7 @@ const Hero = ({ t }: { t: number }) => {
           </Grain>
         </G>
       ) : null}
-      <Dust x={214} y={204} k={clamp((u - 0.95) / 1.1)} />
+      <Dust x={194} y={206} k={cycle(t, 0.625)} />
     </>
   );
 };

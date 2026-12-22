@@ -1,5 +1,22 @@
 import type { Localized } from '@/i18n/routes';
 
+/**
+ * Projets du BUT informatique. Ajouter un projet = ajouter une entrée ; l'étagère se remplit dans cet ordre.
+ * Tant que la liste est vide, la page montre une étagère vide et le dit.
+ */
+export interface Coursework {
+  title: Localized;
+  /** Par exemple « BUT 1, semestre 2 ». */
+  term: Localized;
+  /** Le sujet, puis ce que j'y ai fait. */
+  text: Localized;
+  tools: string[];
+  /** Image dans public/captures, en 16:9. */
+  image?: { src: string; alt: Localized };
+  href?: string;
+}
+export const coursework: Coursework[] = [];
+
 /** Ajouter une expérimentation = ajouter une entrée. `href` est facultatif. */
 export interface Experiment {
   title: Localized;

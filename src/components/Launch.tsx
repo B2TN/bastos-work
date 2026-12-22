@@ -1,14 +1,16 @@
 'use client';
 
-import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { FILM_SCENE, filmUrl } from '@/data/channels';
 import { usePlaying } from '@/lib/stage';
+import { Early } from './Early';
 import { useSources } from './Loop';
 
 interface Props {
   /** Nom du film dans public/films, langue comprise. */
   film: string;
-  sky: [string, string, string];
+  /** Fond peint, visible autour du film. */
+  band: string;
   title: string;
   /** Une phrase par scène, dans la langue de la page. */
   pitch: string[];
@@ -21,7 +23,7 @@ interface Props {
  * Les phrases sont du texte, pas de l'image : nettes, traduites et lues par un lecteur d'écran.
  * Animations réduites ou sans JavaScript : une image fixe, où le nom est visible, et les trois phrases.
  */
-export function Launch({ film, sky, title, pitch, label }: Props) {
+export function Launch({ film, band, title, pitch, label }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const playing = usePlaying(box, 'screen');
@@ -40,10 +42,9 @@ export function Launch({ film, sky, title, pitch, label }: Props) {
   }, [playing, sources.length]);
 
   return (
-    <div
-      className="launch"
-      style={{ '--sky-top': sky[0], '--sky-mid': sky[1], '--sky-low': sky[2] } as CSSProperties}
-    >
+    <div className="launch" style={{ backgroundImage: `url(${band})` }}>
+      <Early src={filmUrl(film, '-film.webp')} priority="high" />
+      <Early src={band} priority="low" />
       <div ref={box} className="launch-film">
         <video
           key={sources.length}

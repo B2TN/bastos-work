@@ -50,24 +50,30 @@ Tout est dans `src/config/site.ts`. Une valeur `null` ne s'affiche pas sur le si
 
 1. Dans `src/data/channels.ts`, copier un objet de `projects` et changer `slug`, les textes FR et EN, la couleur, puis :
    - `pitch` : les trois phrases du film ;
-   - `access` : comment avoir le projet et s'en servir, étape par étape ;
-   - `action` : `{ kind: 'external', href: '…', label: … }` pour un lien, `{ kind: 'contact', label: … }` pour le formulaire, `null` s'il n'y a rien à ouvrir ;
-   - `film` et `sky` : le nom du film et les trois couleurs de son bord (elles portent du texte blanc). Si le titre peint change selon la langue, ajouter aussi le nom à `TRANSLATED`.
+   - `start` : ce que fait le bouton de droite de l'écran de lancement. `'page'` lance la chaîne comme un jeu, puis ouvre sa page ; `{ href: '…' }` ouvre directement un site ; `'soon'` affiche « Bientôt », éteint ;
+   - `install` : les fichiers à installer depuis la page et leur mode d'emploi. Chaque adresse `/installer/…` se déclare aussi dans `public/_redirects`, vers la dernière version publiée ;
+   - `access` : ce qu'il faut savoir pour s'en servir ;
+   - `action` : `{ kind: 'external', href: '…', label: … }` pour un lien, `{ kind: 'install' }` pour descendre à l'installation, `{ kind: 'contact', label: … }` pour le formulaire, `null` s'il n'y a rien à ouvrir ;
+   - `film` : le nom du film. Ses trois couleurs se déclarent dans `video/bandes.py` ; elles portent du texte blanc. Si le titre peint change selon la langue, ajouter aussi le nom à `TRANSLATED`.
 2. Dessiner la miniature et le film (voir ci-dessous).
-3. Déposer les captures en WebP dans `public/captures/` et les déclarer dans `captures`, avec une légende courte. Sans capture publiable, une image tirée du film convient : ajouter `drawing: true` et « illustration » dans la légende.
+3. Déposer les captures en WebP dans `public/captures/` et les déclarer dans `captures`, avec une légende courte. Sans capture publiable, laisser la liste vide.
 4. `npm run build`, `npm start`, puis `npm run og` dans un autre terminal pour l'image de partage, et de nouveau `npm run build`.
 
 La case prend la place d'une case vide. « Ce site », « Compétences » et « À propos » restent en dernier. L'adresse, le plan du site et les tests suivent tout seuls. À la 13ᵉ chaîne, une deuxième page apparaît et les flèches s'activent.
 
+Un projet du BUT s'ajoute dans `coursework`, dans `src/data/lab.ts` : il prend sa boîte sur l'étagère de la chaîne Lab.
+
 ## Miniatures et films
 
-Ils sont écrits en React avec Remotion, dans `video/`, un projet à part que Cloudflare ne compile pas. Chaque fichier de `video/src` dessine une chaîne : une boucle de 5 s et trois scènes de 4,5 s. La matière (grain, dégradés, ombres) vient de `kit.tsx`, les objets partagés de `props.tsx`. Un titre traduit donne deux fichiers, `-fr` et `-en`.
+Ils sont dans `video/`, un projet à part que Cloudflare ne compile pas. Deux étapes : React et Remotion animent les objets (un fichier de `video/src` par chaîne : une boucle de 5 s et trois scènes), puis `peintre.py` repeint chaque image au pinceau. Un titre traduit donne deux fichiers, `-fr` et `-en`.
 
 ```powershell
 cd video; npm install
-npm run studio                    # aperçu en direct
-node render.mjs --planche studoo  # planches d'images dans video/out
-node render.mjs studoo            # rend public/films/studoo.* ; sans nom, tout est rendu (15 min)
+python -m venv out/py; out/py/Scripts/pip install -r requirements.txt
+npm run studio                    # aperçu en direct, avant peinture
+node render.mjs --planche studoo  # planches d'images peintes dans video/out
+node render.mjs studoo            # rend public/films/studoo.* ; sans nom, tout est rendu (compter une demi-heure)
+out/py/Scripts/python bandes.py   # fonds peints des pages, public/bandes
 ```
 
 Il faut `ffmpeg` dans le PATH. Remotion est gratuit pour une personne seule ou une petite entreprise.
@@ -79,15 +85,16 @@ src/config/site.ts      infos personnelles et domaine
 src/data/               chaînes, compétences, lab, traceurs
 src/i18n/               adresses et textes FR / EN
 src/content/            pages légales FR / EN
-src/components/         menu, écrans, effet télévision, curseur, paramètres, contact
+src/components/         menu, écrans, effet télévision, écran de démarrage, paramètres, contact
 src/lib/                son, préférences, consentement, navigation
 src/app/                points d'entrée Next.js et styles
 functions/api/contact.ts  envoi du formulaire (Cloudflare Pages Function)
 public/_headers         en-têtes de sécurité
 video/                  miniatures et films des chaînes (Remotion), projet à part
+scripts/cursor.mjs      dessine le curseur main (public/curseur), `npm run cursor`
 scripts/postbuild.mjs   CSP par empreinte, ajoutée à chaque page après la compilation
 server/                 serveur Contabo : Docker, Caddy, sauvegardes
 tests/                  unitaires et navigateur
 ```
 
-Mise en ligne : [DEPLOY.md](DEPLOY.md). Choix techniques : [DECISIONS.md](DECISIONS.md).
+Direction artistique : [DESIGN.md](DESIGN.md). Mise en ligne : [DEPLOY.md](DEPLOY.md). Choix techniques : [DECISIONS.md](DECISIONS.md).

@@ -40,7 +40,7 @@ test('deux colonnes, barre toujours visible, position gardée au retour', async 
     .first()
     .evaluate((grid) => getComputedStyle(grid).gridTemplateColumns.split(' ').length);
   expect(columns).toBe(2);
-  await expect(page.locator('.hand')).toHaveCount(0);
+  await expect(page.locator('.bar a').first()).toHaveCSS('cursor', 'pointer');
   await page.evaluate(() => scrollTo(0, 60));
   const before = await page.evaluate(() => scrollY);
   expect(before).toBe(60);

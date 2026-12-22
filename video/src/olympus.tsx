@@ -81,49 +81,75 @@ const Floor = () => (
   </Grain>
 );
 
-const Laurel = ({ t }: { t: number }) => (
-  <>
-    {[-1, 1].map((side) => (
-      <g key={side} transform={`scale(${side} 1)`}>
-        <L d="M10 66C52 60 78 26 76-20" c="#6e4a12" w={2.4} />
-        <Grain>
-          {Array.from({ length: 9 }, (_, i) => {
-            const a = (i / 8) * 1.42;
-            return (
-              <G
-                key={i}
-                x={12 + Math.sin(a) * 66}
-                y={-20 + Math.cos(a) * 88}
-                r={(i % 2 ? 52 : 8) - i * 9 + wave(t, 2.5, i * 0.1) * 3}
-                s={1.05}
-              >
-                <P d="M0 0C-7-7-7-18 0-26 7-18 7-7 0 0Z" f={GOLD} />
-              </G>
-            );
-          })}
-        </Grain>
-      </g>
-    ))}
-  </>
+/** Lance de bronze, pointe en haut. */
+const Spear = () => (
+  <Grain>
+    <R x={-3} y={-66} w={6} h={230} f={['#a8653a', '#6b3418', '#3a190b']} dir="c" />
+    <P d="M0-112L11-80 5-62H-5L-11-80Z" f={SILVER} dir="c" />
+    <R x={-5.5} y={-66} w={11} h={9} r={2} f={GOLD} />
+  </Grain>
 );
+/** Pans du manteau, gonflés par le vent. */
+const Cloak = ({ t }: { t: number }) => {
+  const gust = wave(t, 2.5) * 12;
+  return (
+    <Grain>
+      <P
+        d={`M-30 44C-74 56-98 84-${126 + gust} 128H${112 - gust * 0.6}C94 84 70 56 30 44Z`}
+        f={['#d2362a', '#8c1720', '#4a0b1a']}
+      />
+      {[-0.62, -0.28, 0.2, 0.6].map((k) => (
+        <L key={k} d={`M${k * 42} 54Q${k * 100} 84 ${k * (150 + gust)} 126`} c="#3d0815" w={3.4} o={0.7} />
+      ))}
+    </Grain>
+  );
+};
 
-const Hero = ({ t }: { t: number }) => (
-  <>
-    <Storm t={t} />
-    <Column x={52} />
-    <Column x={428} />
-    <Column x={118} s={0.8} />
-    <Column x={362} s={0.8} />
-    <Floor />
-    <Pool x={240} y={212} w={190} />
-    <G x={240} y={151 + wave(t, 5) * 1.5} s={0.94}>
-      <Laurel t={t} />
-      <G>
-        <Helmet t={t} glow={0.75 + wave(t, 2.5) * 0.25} />
+/** Le gardien regarde d'un côté puis de l'autre ; à mi-course, ses lances se croisent et la foudre tombe. */
+const Hero = ({ t }: { t: number }) => {
+  const turn = wave(t, 5);
+  const clash = pulse(cycle(t, 2.5) * 2.5, 0.42, 0.62);
+  return (
+    <>
+      <Storm t={t} />
+      <Column x={36} />
+      <Column x={446} />
+      <Column x={392} s={0.72} />
+      <Floor />
+      {Array.from({ length: 9 }, (_, i) => {
+        const k = cycle(t, 2.5, i / 9);
+        return (
+          <G
+            key={i}
+            x={mix(-30, 510, k)}
+            y={90 + rnd(i) * 110 + wave(k, 0.5, rnd(i)) * 14}
+            r={k * 720 + i * 40}
+            s={0.62}
+          >
+            <P d="M0 0C-7-7-7-18 0-26 7-18 7-7 0 0Z" f={GOLD} />
+          </G>
+        );
+      })}
+      <G x={236 + turn * 20} y={164 - clash * 5} r={turn * 4}>
+        <Cloak t={t} />
+        <G x={-86} y={34} r={mix(-13, 25, clash)}>
+          <Spear />
+        </G>
+        <G x={86} y={34} r={mix(13, -25, clash)}>
+          <Spear />
+        </G>
+        <G x={turn * 9} r={turn * 9} cy={50} s={1.06}>
+          <Helmet t={t} glow={0.6 + clash * 0.4} turn={turn} />
+        </G>
       </G>
-    </G>
-  </>
-);
+      {clash > 0.86 ? (
+        <G x={236 + turn * 20} y={70} s={clash * 1.1} r={t * 90}>
+          <P d="M0-26L5-6 24-14 8 2 22 16 4 8 0 28-5 8-23 15-8 1-22-14-5-6Z" f={['#fffbe0', '#ffd25c']} />
+        </G>
+      ) : null}
+    </>
+  );
+};
 
 const Sword = () => (
   <Grain>

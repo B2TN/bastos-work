@@ -19,7 +19,25 @@ export type Status = 'live' | 'development' | 'open';
 
 /** Action principale de la page détaillée. `null` : rien à ouvrir pour l'instant. */
 export type MainAction =
-  { kind: 'external'; href: string; label: Localized } | { kind: 'contact'; label: Localized };
+  | { kind: 'external'; href: string; label: Localized }
+  | { kind: 'contact'; label: Localized }
+  /** Descend jusqu'au bloc d'installation de la page. */
+  | { kind: 'install' };
+
+/**
+ * Ce que fait « Démarrer » sur l'écran de lancement.
+ * `page` : lance la page de la chaîne, comme un jeu. `soon` : bouton « Bientôt », éteint, et pas de page.
+ * `{ href }` : ouvre directement cette adresse, sans page intermédiaire.
+ */
+export type Start = 'page' | 'soon' | { href: string };
+
+/** Installation depuis la page. Les adresses sont dans public/_redirects et mènent toujours à la dernière version. */
+export interface Install {
+  files: { label: Localized; note: Localized; href: string }[];
+  guides: { title: Localized; steps: Localized[] }[];
+  /** À savoir avant d'installer. */
+  warning: Localized;
+}
 
 export interface Capture {
   src: string;
@@ -27,8 +45,6 @@ export interface Capture {
   height: number;
   alt: Localized;
   caption: Localized;
-  /** Image tirée du film de la chaîne, faute de capture publiable. */
-  drawing?: true;
 }
 
 export interface Channel {
@@ -45,12 +61,12 @@ export interface Channel {
   /** Couleur d'accent de la page (doit rester lisible avec du texte blanc). */
   color: string;
   film: FilmId;
-  /** Couleurs du bord du film (haut, milieu, bas) : elles le prolongent, et portent du texte blanc. */
-  sky: [string, string, string];
+  start: Start;
   /** Une phrase courte par scène du film. */
   pitch: [Localized, Localized, Localized];
   /** Comment l'obtenir ou l'utiliser, étape par étape. */
-  access: Localized[];
+  access?: Localized[];
+  install?: Install;
   action: MainAction | null;
   links?: { label: Localized; href: string }[];
   features?: { title: Localized; text: Localized }[];
@@ -73,6 +89,7 @@ const same = (text: string): Localized => ({ fr: text, en: text });
 const projects: Channel[] = [
   {
     slug: 'ia-agent',
+    start: 'soon',
     title: { fr: 'IA Agent', en: 'AI Agent' },
     subtitle: { fr: 'Agents IA et automatisation', en: 'AI agents and automation' },
     description: {
@@ -84,7 +101,6 @@ const projects: Channel[] = [
     stack: ['Python', 'TypeScript', 'API de modèles de langage', 'MCP'],
     color: '#0b7a70',
     film: 'agent',
-    sky: ['#1f5452', '#1b4c4d', '#4a2a18'],
     pitch: [
       { fr: 'Un agent lit votre demande.', en: 'An agent reads your request.' },
       { fr: 'Il choisit le bon outil, puis agit.', en: 'It picks the right tool, then acts.' },
@@ -124,40 +140,11 @@ const projects: Channel[] = [
         },
       },
     ],
-    captures: [
-      {
-        src: '/captures/agent-outils.webp',
-        drawing: true,
-        width: 960,
-        height: 540,
-        alt: {
-          fr: 'Dessin : des messages arrivent à un agent, qui les range dans trois bacs',
-          en: 'Drawing: messages reach an agent, which sorts them into three trays',
-        },
-        caption: {
-          fr: 'L’agent lit, puis range (illustration)',
-          en: 'The agent reads, then sorts (illustration)',
-        },
-      },
-      {
-        src: '/captures/agent-validation.webp',
-        drawing: true,
-        width: 960,
-        height: 540,
-        alt: {
-          fr: 'Dessin : un brouillon attend une validation, à côté du journal des actions',
-          en: 'Drawing: a draft waiting for approval, next to a log of actions',
-        },
-        caption: {
-          fr: 'Une personne valide avant l’envoi (illustration)',
-          en: 'A person approves before sending (illustration)',
-        },
-      },
-    ],
     missingCaptures: { fr: 'démo ou captures des agents', en: 'agent demo or screenshots' },
   },
   {
     slug: 'aero-iptv',
+    start: 'page',
     title: 'Aero IPTV',
     subtitle: { fr: 'Lecteur IPTV pour la TV et le PC', en: 'IPTV player for TV and PC' },
     description: {
@@ -170,28 +157,65 @@ const projects: Channel[] = [
     license: 'GPL-3.0',
     color: '#0a5fb4',
     film: 'iptv',
-    sky: ['#214074', '#2f6296', '#2f6b5c'],
     pitch: [
       { fr: 'Votre liste IPTV, sur la télé ou le PC.', en: 'Your IPTV playlist, on the TV or the PC.' },
       { fr: 'Tout se pilote à la télécommande.', en: 'Everything works with the remote.' },
       { fr: 'La lecture reprend où vous l’aviez laissée.', en: 'Playback resumes where you left it.' },
     ],
-    access: [
-      {
-        fr: 'Téléchargez la dernière version sur GitHub : Android TV, Fire TV ou Windows.',
-        en: 'Download the latest version from GitHub: Android TV, Fire TV or Windows.',
+    install: {
+      files: [
+        {
+          label: { fr: 'Windows', en: 'Windows' },
+          note: { fr: 'Installeur pour Windows 10 ou 11', en: 'Installer for Windows 10 or 11' },
+          href: '/installer/aero-iptv-windows',
+        },
+        {
+          label: { fr: 'Fire TV et Android TV', en: 'Fire TV and Android TV' },
+          note: { fr: 'Fichier APK, le même pour toutes', en: 'APK file, the same for all' },
+          href: '/installer/aero-iptv-tv',
+        },
+        {
+          label: { fr: 'Windows, sans installation', en: 'Windows, no installation' },
+          note: { fr: 'Archive ZIP à décompresser', en: 'ZIP archive to extract' },
+          href: '/installer/aero-iptv-zip',
+        },
+      ],
+      guides: [
+        {
+          title: { fr: 'Sur un PC', en: 'On a PC' },
+          steps: [
+            {
+              fr: 'Ouvrez le fichier téléchargé. Aucun droit d’administrateur n’est demandé.',
+              en: 'Open the downloaded file. No administrator rights are needed.',
+            },
+            { fr: 'Lancez Aero IPTV depuis le menu Démarrer.', en: 'Start Aero IPTV from the Start menu.' },
+            {
+              fr: 'Ajoutez votre liste M3U ou votre compte Xtream Codes.',
+              en: 'Add your M3U playlist or Xtream Codes account.',
+            },
+          ],
+        },
+        {
+          title: { fr: 'Sur la télé', en: 'On the TV' },
+          steps: [
+            {
+              fr: 'Installez l’application gratuite Downloader, puis autorisez-la à installer des applications inconnues dans les options pour développeurs.',
+              en: 'Install the free Downloader app, then allow it to install unknown apps in the developer options.',
+            },
+            { fr: 'Dans Downloader, tapez bastos.work/tv.', en: 'In Downloader, type bastos.work/tv.' },
+            {
+              fr: 'Ouvrez le fichier reçu, puis ajoutez votre liste à la télécommande.',
+              en: 'Open the file you get, then add your playlist with the remote.',
+            },
+          ],
+        },
+      ],
+      warning: {
+        fr: 'Windows peut afficher « Windows a protégé votre ordinateur » : l’application n’a pas de signature payante. Choisissez « Informations complémentaires », puis « Exécuter quand même ». Aero IPTV ne fournit aucune chaîne ni aucun contenu.',
+        en: 'Windows may show “Windows protected your PC”, because the app has no paid signature. Choose “More info”, then “Run anyway”. Aero IPTV provides no channels and no content.',
       },
-      { fr: 'Installez-la, puis ouvrez l’application.', en: 'Install it, then open the app.' },
-      {
-        fr: 'Ajoutez votre liste M3U ou votre compte Xtream Codes. Aucune chaîne n’est fournie.',
-        en: 'Add your M3U playlist or Xtream Codes account. No channels are provided.',
-      },
-    ],
-    action: {
-      kind: 'external',
-      href: 'https://github.com/b2tn/aero-iptv/releases/latest',
-      label: { fr: 'Télécharger', en: 'Download' },
     },
+    action: { kind: 'install' },
     links: [
       {
         label: { fr: 'Code source sur GitHub', en: 'Source code on GitHub' },
@@ -256,6 +280,7 @@ const projects: Channel[] = [
   },
   {
     slug: 'studoo',
+    start: { href: 'https://studoo-app.vercel.app' },
     title: 'Studoo',
     subtitle: { fr: 'Tes cours, au propre', en: 'Your lessons, neatly done' },
     description: {
@@ -268,7 +293,6 @@ const projects: Channel[] = [
     license: 'GPL-3.0',
     color: '#b02a6b',
     film: 'studoo',
-    sky: ['#8c5e3e', '#6b4a32', '#573222'],
     pitch: [
       { fr: 'Enregistrez un cours : Studoo l’écrit.', en: 'Record a lesson: Studoo writes it down.' },
       {
@@ -367,6 +391,7 @@ const projects: Channel[] = [
   },
   {
     slug: 'olympus-overlay',
+    start: 'page',
     title: 'Olympus Overlay',
     subtitle: { fr: 'Overlay League of Legends léger', en: 'Lightweight League of Legends overlay' },
     description: {
@@ -379,31 +404,44 @@ const projects: Channel[] = [
     license: 'MIT',
     color: '#7d5a12',
     film: 'olympus',
-    sky: ['#53386b', '#663d6e', '#554360'],
     pitch: [
       { fr: 'Un compagnon léger pour League of Legends.', en: 'A light companion for League of Legends.' },
       { fr: 'Runes et objets s’adaptent à la partie.', en: 'Runes and items adapt to the game.' },
       { fr: 'L’écart d’or se lit en direct.', en: 'See the gold difference live.' },
     ],
-    access: [
-      {
-        fr: 'Téléchargez la dernière version pour Windows sur GitHub.',
-        en: 'Download the latest Windows version from GitHub.',
+    install: {
+      files: [
+        {
+          label: { fr: 'Windows', en: 'Windows' },
+          note: { fr: 'Un seul fichier, pour Windows 10 ou 11', en: 'A single file, for Windows 10 or 11' },
+          href: '/installer/olympus-overlay',
+        },
+      ],
+      guides: [
+        {
+          title: { fr: 'Première partie', en: 'First game' },
+          steps: [
+            {
+              fr: 'Dans League of Legends, passez l’affichage en mode sans bordure.',
+              en: 'In League of Legends, set the display to borderless mode.',
+            },
+            {
+              fr: 'Ouvrez le client du jeu, puis OlympusOverlay.exe.',
+              en: 'Open the game client, then OlympusOverlay.exe.',
+            },
+            {
+              fr: 'L’overlay vous suit tout seul, du salon à la fin de la partie.',
+              en: 'The overlay follows you on its own, from the lobby to the end of the game.',
+            },
+          ],
+        },
+      ],
+      warning: {
+        fr: 'Windows peut signaler un éditeur inconnu : le fichier n’a pas de signature payante. Choisissez « Informations complémentaires », puis « Exécuter quand même ».',
+        en: 'Windows may warn about an unknown publisher, because the file has no paid signature. Choose “More info”, then “Run anyway”.',
       },
-      {
-        fr: 'Lancez Olympus Overlay, puis League of Legends.',
-        en: 'Start Olympus Overlay, then League of Legends.',
-      },
-      {
-        fr: 'Rien d’autre à régler : ni compte, ni clé d’API.',
-        en: 'Nothing else to set up: no account, no API key.',
-      },
-    ],
-    action: {
-      kind: 'external',
-      href: 'https://github.com/b2tn/OlympusOverlay/releases/latest',
-      label: { fr: 'Télécharger', en: 'Download' },
     },
+    action: { kind: 'install' },
     links: [
       {
         label: { fr: 'Code source sur GitHub', en: 'Source code on GitHub' },
@@ -472,6 +510,7 @@ const projects: Channel[] = [
   },
   {
     slug: 'gunbam-evolution',
+    start: 'soon',
     title: 'Gunbam Evolution',
     subtitle: { fr: 'Jeu Roblox en équipe', en: 'Team game on Roblox' },
     description: {
@@ -484,7 +523,6 @@ const projects: Channel[] = [
     platforms: same('Roblox'),
     color: '#b3421a',
     film: 'gunbam',
-    sky: ['#842a2b', '#a93e2f', '#8a4630'],
     pitch: [
       { fr: 'Pilotez votre Mobile Block.', en: 'Pilot your own Mobile Block.' },
       { fr: 'Deux équipes, une arène, sur Roblox.', en: 'Two teams, one arena, on Roblox.' },
@@ -530,59 +568,25 @@ const projects: Channel[] = [
         },
       },
     ],
-    captures: [
-      {
-        src: '/captures/gunbam-atelier.webp',
-        drawing: true,
-        width: 960,
-        height: 540,
-        alt: {
-          fr: 'Dessin : un robot fait de blocs, ses pièces écartées comme sur un plan de montage',
-          en: 'Drawing: a robot made of blocks, its parts spread out like an assembly plan',
-        },
-        caption: {
-          fr: 'Un Mobile Block, pièce par pièce (illustration)',
-          en: 'A Mobile Block, part by part (illustration)',
-        },
-      },
-      {
-        src: '/captures/gunbam-arene.webp',
-        drawing: true,
-        width: 960,
-        height: 540,
-        alt: {
-          fr: 'Dessin : une arène en blocs vue de haut, avec une base orange et une base turquoise',
-          en: 'Drawing: a block arena seen from above, with an orange base and a teal base',
-        },
-        caption: { fr: 'Deux équipes, une arène (illustration)', en: 'Two teams, one arena (illustration)' },
-      },
-    ],
     missingCaptures: { fr: 'captures de Gunbam Evolution', en: 'Gunbam Evolution screenshots' },
   },
   {
     slug: 'lab',
+    start: 'page',
     title: 'Lab',
-    subtitle: { fr: 'Expérimentations et prototypes', en: 'Experiments and prototypes' },
+    subtitle: { fr: 'Mes projets de BUT informatique', en: 'My computer science degree projects' },
     description: {
-      fr: 'Les petits essais qui n’ont pas encore de chaîne à eux. Les premiers viennent de ce site.',
-      en: 'Small trials that do not have their own channel yet. The first ones come from this site.',
+      fr: 'Je suis étudiant en BUT informatique. Cette chaîne rassemble les projets réalisés pendant la formation, et les essais faits à côté.',
+      en: 'I am studying for a BUT, a French university degree in computer science. This channel gathers the projects made during the course, and the experiments made alongside.',
     },
     status: 'open',
     stack: [],
     color: '#5b3fa8',
     film: 'lab',
-    sky: ['#2e204e', '#46305f', '#3a2036'],
     pitch: [
-      { fr: 'Ici, on essaie.', en: 'This is where things get tried.' },
-      { fr: 'Un curseur, des sons, une vieille télé…', en: 'A cursor, sounds, an old TV…' },
-      { fr: 'Un bon essai peut devenir une chaîne.', en: 'A good trial can become a channel.' },
-    ],
-    access: [
-      {
-        fr: 'Les premiers essais tournent déjà sur ce site : bougez la souris, montez le son, revenez au menu.',
-        en: 'The first trials already run on this site: move the mouse, turn up the sound, go back to the menu.',
-      },
-      { fr: 'Leur code est public, sur GitHub.', en: 'Their code is public, on GitHub.' },
+      { fr: 'Mes projets de BUT informatique.', en: 'My computer science projects.' },
+      { fr: 'Et des essais, pour apprendre.', en: 'And experiments, to learn.' },
+      { fr: 'Un bon essai peut devenir une chaîne.', en: 'A good one can become a channel.' },
     ],
     action: { kind: 'external', href: site.repository, label: { fr: 'Voir le code', en: 'See the code' } },
     extra: 'lab',
@@ -593,6 +597,7 @@ const projects: Channel[] = [
 const pinned: Channel[] = [
   {
     slug: 'ce-site',
+    start: 'page',
     title: { fr: 'Ce site', en: 'This site' },
     subtitle: { fr: 'Comment ce menu est fabriqué', en: 'How this menu is made' },
     description: {
@@ -604,7 +609,6 @@ const pinned: Channel[] = [
     platforms: { fr: 'Navigateur, ordinateur et téléphone', en: 'Browser, computer and phone' },
     color: '#345c94',
     film: 'site',
-    sky: ['#462b41', '#563347', '#5a2b24'],
     pitch: [
       { fr: 'Un menu de console, dans le navigateur.', en: 'A console menu, in the browser.' },
       { fr: 'Entièrement dessiné et codé pour ce site.', en: 'Drawn and coded from scratch for this site.' },
@@ -655,6 +659,7 @@ const pinned: Channel[] = [
   },
   {
     slug: 'competences',
+    start: 'page',
     title: { fr: 'Compétences', en: 'Skills' },
     subtitle: { fr: 'Cinq terrains, un projet pour chacun', en: 'Five fields, one project for each' },
     description: {
@@ -665,7 +670,6 @@ const pinned: Channel[] = [
     stack: [],
     color: '#0b6c92',
     film: 'skills',
-    sky: ['#214b43', '#1d413d', '#142c2f'],
     pitch: [
       { fr: 'Cinq terrains de jeu.', en: 'Five fields to play in.' },
       { fr: 'Un vrai projet pour chacun.', en: 'A real project for each one.' },
@@ -686,6 +690,7 @@ const pinned: Channel[] = [
   },
   {
     slug: 'a-propos',
+    start: 'page',
     title: { fr: 'À propos', en: 'About' },
     subtitle: { fr: 'Emmanuel Bastos, Bastos Dev', en: 'Emmanuel Bastos, Bastos Dev' },
     description: {
@@ -696,7 +701,6 @@ const pinned: Channel[] = [
     stack: [],
     color: '#0b6c92',
     film: 'about',
-    sky: ['#513642', '#64464a', '#462212'],
     pitch: [
       { fr: 'Bonjour, ici Bastos Dev.', en: 'Hello, this is Bastos Dev.' },
       { fr: 'Des applications que j’ai envie d’utiliser.', en: 'Apps I want to use myself.' },
@@ -733,6 +737,8 @@ export function paginate<T>(items: T[], size = CHANNELS_PER_PAGE): (T | null)[][
   return pages;
 }
 
+/** Chaînes qui ont une page à lancer. */
+export const hasPage = (channel: Channel) => channel.start === 'page';
 export const findChannel = (slug: string) => channels.find((channel) => channel.slug === slug);
 export const localize = (value: string | Localized, lang: 'fr' | 'en') =>
   typeof value === 'string' ? value : value[lang];
@@ -740,3 +746,6 @@ export const localize = (value: string | Localized, lang: 'fr' | 'en') =>
 /** Adresse d'un fichier de film, par exemple `filmUrl('studoo', '-film.webp')`. */
 export const filmUrl = (name: string, suffix: string) =>
   `/films/${name}${suffix}?v=${process.env.FILMS_VERSION}`;
+
+/** Fond peint d'une chaîne, pour le bandeau de sa page et l'écran de démarrage (video/bandes.py). */
+export const bandUrl = (film: FilmId) => `/bandes/${film}.webp`;

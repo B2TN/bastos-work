@@ -68,6 +68,12 @@ export function Privacy({ lang }: { lang: Lang }) {
           pour livrer les pages et bloquer les attaques. Base légale : intérêt légitime à fournir un site sûr
           et disponible.
         </p>
+        <h2>Les téléchargements</h2>
+        <p>
+          Les boutons d’installation d’Aero IPTV et d’Olympus Overlay font télécharger le fichier publié sur
+          GitHub. GitHub (États-Unis) reçoit alors votre adresse IP et le type de votre navigateur, comme pour
+          tout téléchargement. Rien ne lui est envoyé tant que vous n’appuyez pas sur un de ces boutons.
+        </p>
         <h2>Cookies et stockage du navigateur</h2>
         <p>
           Le site ne dépose aucun cookie de mesure d’audience, de publicité ou de réseau social. Il enregistre
@@ -191,6 +197,12 @@ export function Privacy({ lang }: { lang: Lang }) {
       <p>
         Like any host, Cloudflare processes your IP address and technical connection data to deliver pages and
         block attacks. Legal basis: legitimate interest in providing a safe and available site.
+      </p>
+      <h2>Downloads</h2>
+      <p>
+        The install buttons for Aero IPTV and Olympus Overlay download the file published on GitHub. GitHub
+        (United States) then receives your IP address and browser type, as with any download. Nothing is sent
+        to GitHub until you press one of these buttons.
       </p>
       <h2>Cookies and browser storage</h2>
       <p>

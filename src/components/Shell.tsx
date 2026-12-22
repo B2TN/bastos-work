@@ -1,19 +1,17 @@
 'use client';
 
-import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, type ReactNode } from 'react';
 import { getDictionary } from '@/i18n/dictionary';
 import { home, type Lang } from '@/i18n/routes';
 import { arrowDirection, markHydrated, nearest, originElement } from '@/lib/navigation';
-import { useFinePointer, usePrefs, useReduced, watchEnvironment } from '@/lib/prefs';
+import { watchEnvironment } from '@/lib/prefs';
 import { initSound, playSound } from '@/lib/sound';
 import { setLive } from '@/lib/stage';
+import { Boot } from './Boot';
 import { BottomBar } from './BottomBar';
 import { ConsentBanner } from './Consent';
 import { Tube } from './Tube';
-
-const HandCursor = dynamic(() => import('./HandCursor'), { ssr: false });
 
 const center = (element: Element) => {
   const box = element.getBoundingClientRect();
@@ -26,12 +24,11 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
   const isHome = usePathname() === home(lang);
   const wasHome = useRef(isHome);
   const menu = useRef<HTMLDivElement>(null);
-  const { cursor } = usePrefs();
-  const finePointer = useFinePointer();
-  const reduced = useReduced();
 
   useEffect(() => {
     markHydrated();
+    // Repère pour les tests : la page répond au clavier et à la souris.
+    document.documentElement.dataset.ready = '';
     const stopSound = initSound();
     const stopWatching = watchEnvironment();
     const live = setTimeout(setLive, 1000);
@@ -91,8 +88,8 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
         <BottomBar lang={lang} />
       </div>
       {children}
+      <Boot lang={lang} />
       <ConsentBanner lang={lang} />
-      {cursor && finePointer && !reduced ? <HandCursor /> : null}
       <Tube />
     </>
   );

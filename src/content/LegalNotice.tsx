@@ -79,7 +79,7 @@ export function LegalNotice({ lang }: { lang: Lang }) {
         </ul>
         <h2>Interface et marques</h2>
         <p>
-          Interface inspirée des menus de console des années 2000 — projet non affilié à Nintendo. Aucun logo,
+          Interface inspirée des menus de console des années 2000. Projet non affilié à Nintendo. Aucun logo,
           son, image ou police de Nintendo n’est utilisé : tout a été redessiné et recodé.
         </p>
         <p>

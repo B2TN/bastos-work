@@ -70,6 +70,7 @@ function apply(prefs: Prefs) {
   root.dataset.theme = dark ? 'dark' : 'light';
   root.dataset.motion = isReduced(prefs) ? 'reduced' : 'full';
   root.dataset.crt = prefs.crt;
+  root.dataset.cursor = prefs.cursor ? 'hand' : 'arrow';
 }
 
 function isReduced(prefs: Prefs) {

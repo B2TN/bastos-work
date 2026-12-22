@@ -1,4 +1,22 @@
-import { at, Backdrop, clamp, cycle, E, G, Grain, L, Light, mix, P, Pool, poly, pulse, R, wave } from './kit';
+import {
+  at,
+  Backdrop,
+  clamp,
+  cycle,
+  E,
+  G,
+  Grain,
+  hold,
+  L,
+  Light,
+  mix,
+  P,
+  Pool,
+  poly,
+  pulse,
+  R,
+  wave,
+} from './kit';
 import { BLACK, CREAM, Programme, SILVER, TvSet, WOOD } from './props';
 import type { Show } from './show';
 
@@ -65,15 +83,15 @@ const Menu = ({ t, spot, open = 0 }: { t: number; spot: number; open?: number })
 
 const Room = ({ children }: { children?: React.ReactNode }) => (
   <>
-    <Backdrop f={['#3b2a45', '#5a3548', '#6d3d40']}>
+    <Backdrop f={['#0d3a55', '#12607a', '#1b7f86']}>
       {Array.from({ length: 17 }, (_, i) => (
         <g key={i} opacity="0.28">
-          <rect x={-30 + i * 32} y={-20} width={13} height={220} fill="#8c4f55" />
-          <rect x={-24.5 + i * 32} y={-20} width={1.6} height={220} fill="#d98a6a" />
+          <rect x={-30 + i * 32} y={-20} width={13} height={220} fill="#0a3049" />
+          <rect x={-24.5 + i * 32} y={-20} width={1.6} height={220} fill="#f0b45a" />
         </g>
       ))}
       <Light x={408} y={92} r={170} c="#ffd98a" o={0.75} />
-      <Light x={226} y={130} r={190} c="#a8dcff" o={0.4} />
+      <Light x={226} y={130} r={190} c="#a8dcff" o={0.3} />
     </Backdrop>
     {children}
     <Grain soft>
@@ -110,22 +128,27 @@ const Cabinet = () => (
 );
 
 const Hero = ({ t }: { t: number }) => {
-  const path = [0, 1, 6, 7, 2];
-  const n = Math.floor(cycle(t, 5) * 5);
+  // La main vise trois chaînes, puis en ouvre une en plein écran.
+  const path = [0, 6, 1, 1, 0];
+  const u = cycle(t, 5) * 5;
+  const n = Math.min(3, Math.floor(u / 0.8));
+  const open = hold(u, 2.35, 2.85, 4.1, 4.6);
+  const bump = pulse(u, 2.3, 0.5) + pulse(u, 4.1, 0.4) * 0.6;
   const spot = path[n]!;
   const to = (i: number) => ({ x: -40.5 + (i % 4) * 27, y: -25 + Math.floor(i / 4) * 21 });
-  const k = at(cycle(t, 1) * 1, 0.55, 0.45, 'power2.inOut');
-  const [a, b] = [to(spot), to(path[(n + 1) % 5]!)];
+  const k =
+    u > 4.55 ? at(u, 4.55, 0.4, 'power2.inOut') : u < 2.4 ? at(u % 0.8, 0.3, 0.45, 'power2.inOut') : 0;
+  const [a, b] = [to(spot), to(path[n + 1]!)];
   return (
     <>
       <Room />
       <Lamp />
       <Cabinet />
-      <G x={214} y={134} s={0.94 * 1.03}>
+      <G x={214} y={126 - bump * 5} s={1.08 + bump * 0.02} r={bump * 1.6}>
         <TvSet t={0} antenna={false}>
-          <Menu t={t} spot={spot} />
-          <G x={mix(a.x, b.x, k) + 2} y={mix(a.y, b.y, k) + 2}>
-            <Hand s={0.34} />
+          <Menu t={t} spot={spot} open={open} />
+          <G x={mix(a.x, b.x, k) + 2} y={mix(a.y, b.y, k) + 2} o={1 - clamp(open * 2)}>
+            <Hand s={0.5} press={pulse(u, 2.15, 0.3)} />
           </G>
         </TvSet>
       </G>
@@ -229,7 +252,7 @@ const Controls = ({ t }: { t: number }) => {
   const turn = (i: number) => pulse(t, 0.6 + i * 1.15, 0.7);
   return (
     <>
-      <Backdrop f={['#3b2a45', '#5a3548', '#7b4540']}>
+      <Backdrop f={['#0d3a55', '#12607a', '#1b7f86']}>
         <Light x={240} y={60} r={280} c="#ffd98a" o={0.6} />
       </Backdrop>
       <Grain soft>

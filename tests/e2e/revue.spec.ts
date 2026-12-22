@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { channels } from '../../src/data/channels';
+import { channels, hasPage } from '../../src/data/channels';
 import { PREFS_KEY } from '../../src/lib/prefs-boot';
 import { opened, paths } from './helpers';
 
@@ -38,7 +38,7 @@ test('l’heure est écrite avant le chargement de l’application, sous le trai
 test('détails : bandeau à 42 % au plus, bouton visible sans défiler, fin de page dégagée', async ({
   page,
 }) => {
-  for (const { slug, action } of channels) {
+  for (const { slug, action } of channels.filter(hasPage)) {
     await page.goto(`/chaine/${slug}/details`);
     const box = await page.evaluate(() => {
       const at = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
@@ -81,7 +81,12 @@ test('clavier : tout le parcours, focus toujours visible et jamais sous la barre
   await page.goto('/contact');
   // Arrivée directe : les flèches font défiler la page tout de suite.
   await expect(page.locator('main.screen-scroll')).toBeFocused();
-  for (const path of ['/contact', '/parametres', '/chaine/studoo/details', '/chaine/competences/details']) {
+  for (const path of [
+    '/contact',
+    '/parametres',
+    '/chaine/aero-iptv/details',
+    '/chaine/competences/details',
+  ]) {
     await page.goto(path);
     await expect(page.locator('main.screen-scroll')).toBeFocused();
     const seen = new Set<string>();
@@ -117,17 +122,6 @@ test('clavier : Échap depuis le volume revient au menu, au bon endroit', async 
   await page.keyboard.press('Escape');
   await expect(page).toHaveURL('/');
   await expect(page.locator('[data-origin="settings"]')).toBeFocused();
-});
-
-test('souris : « Ouvrir Studoo » ne garde pas le contour après le clic', async ({ page, context }) => {
-  await context.route(/vercel\.app/, (route) => route.fulfill({ body: 'ok' }));
-  await page.goto('/chaine/studoo/details');
-  await opened(page);
-  const popup = page.waitForEvent('popup');
-  const button = page.locator('.actions .pill-start');
-  await button.click();
-  await (await popup).close();
-  await expect(button).not.toBeFocused();
 });
 
 test('réglages de départ : musique active, volume 100', async ({ page }) => {

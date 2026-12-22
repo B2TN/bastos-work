@@ -94,60 +94,107 @@ const Arm = ({
   );
 };
 
-/** Robot de tôle émaillée, comme un vieux jouet mécanique. `look` : -1 gauche, 1 droite. */
-export const TinRobot = ({ t, look = 0, glow = 1 }: { t: number; look?: number; glow?: number }) => (
+/** Machine à trier le courrier : une armoire émaillée, des casiers, un cadran. Aucun visage : c'est un outil. */
+const Sorter = ({ t, lit }: { t: number; lit: number }) => (
   <>
     <Grain>
-      <P d={poly(-46, 104, -40, 26, 40, 26, 46, 104)} f={RED} dir="c" />
-      <R x={-42} y={22} w={84} h={9} r={3} f={STEEL} dir="c" />
-      <R x={-12} y={8} w={24} h={16} f={STEEL} dir="c" />
-      <R x={-28} y={42} w={56} h={42} r={4} f={DARK} />
-      <E x={-11} y={62} rx={13} f={['#fff3d8', '#f0d6a2', '#b98c4c']} />
-      <R x={8} y={48} w={14} h={5} r={2} f={['#ffd367', '#c67d17']} />
-      <R x={8} y={58} w={14} h={5} r={2} f={['#7fd0b4', '#24705e']} />
-      <R x={8} y={68} w={14} h={5} r={2} f={['#ff8a5c', '#a92f12']} />
-      {[-35, 35].map((x) =>
-        [38, 60, 82].map((y) => <E key={`${x}${y}`} x={x} y={y} rx={1.9} f={['#ffd9b8', '#7a1d0c']} />),
-      )}
-    </Grain>
-    {/* Aiguille du cadran. */}
-    <G x={-11} y={62} r={wave(t, 2.5) * 46}>
-      <L d="M0 2V-9" c="#6d170b" w={1.6} />
-    </G>
-    <L d="M-20 62A9 9 0 0 1-2 62" c="#6b4a22" w={0.8} o={0.8} />
-    <G r={look * 4 + wave(t, 5) * 1.2} y={wave(t, 2.5) * 1.2} cy={10}>
-      <Grain>
-        <R x={-1.6} y={-62} w={3.2} h={18} f={STEEL} dir="c" />
-        <E y={-64} rx={5} f={['#ffe9a8', '#ffb52e', '#b8620c']} />
-        <R x={-47} y={-28} w={10} h={24} r={4} f={STEEL} />
-        <R x={37} y={-28} w={10} h={24} r={4} f={STEEL} />
-        <P
-          d="M-40 6V-24C-40-42-28-48 0-48S40-42 40-24V6C40 11 36 12 32 12H-32C-36 12-40 11-40 6Z"
-          f={RED}
-          dir="c"
+      <R x={-78} y={-62} w={156} h={132} r={7} f={RED} />
+      <R x={-78} y={-62} w={156} h={9} r={4} f={['#ffb48e', '#e2542f']} />
+      <R x={-68} y={-46} w={92} h={106} r={3} f={DARK} />
+      {[0, 1, 2, 3, 4, 5].map((i) => {
+        const x = -64 + (i % 2) * 44;
+        const y = -42 + Math.floor(i / 2) * 34;
+        return (
+          <g key={i}>
+            <R x={x} y={y} w={40} h={30} r={2} f={['#0d1519', '#1a262c']} />
+            {i === lit ? <R x={x} y={y} w={40} h={30} r={2} f={['#ffd367', '#b8620c']} o={0.75} /> : null}
+            {[0, 1, 2].slice(0, 1 + ((i * 2) % 3)).map((n) => (
+              <R key={n} x={x + 5 + n * 3} y={y + 22 - n * 5} w={27} h={5} r={1} f={CREAM} />
+            ))}
+          </g>
+        );
+      })}
+      <E x={50} y={-22} rx={19} f={STEEL} />
+      <E x={50} y={-22} rx={15} f={['#fff3d8', '#f0d6a2', '#b98c4c']} />
+      {[0, 1, 2].map((i) => (
+        <R
+          key={i}
+          x={34}
+          y={10 + i * 15}
+          w={32}
+          h={9}
+          r={2}
+          f={(['#ffd367', '#7fd0b4', '#ff8a5c'] as const)[i]!}
         />
-        <P d="M-34-26C-32-40-20-43 0-43 12-43 20-42 26-38 8-37-20-38-34-26Z" f="#ffb48e" o={0.55} />
-        <R x={-33} y={-30} w={66} h={26} r={12} f={DARK} />
-        <R x={-20} y={1} w={40} h={6} r={2} f={DARK} />
-        {[-12, -4, 4, 12].map((x) => (
-          <R key={x} x={x - 1} y={1} w={2} h={6} f={STEEL} />
-        ))}
-      </Grain>
-      {[-14, 14].map((x) => (
-        <g key={x}>
-          <circle cx={x + look * 4} cy={-17} r={12} fill="#ffb52e" opacity={0.22 * glow} />
-          <E
-            x={x + look * 4}
-            y={-17}
-            rx={7.6}
-            ry={7.6 * (cycle(t, 2.5) > 0.95 ? 0.15 : 1)}
-            f={['#fffbe2', '#ffd05a', '#e88a1a']}
-          />
-        </g>
       ))}
-      <L d="M-26-25C-20-28-8-28 2-27" c="#9fc3c4" w={1.6} o={0.55} />
+    </Grain>
+    <G x={50} y={-22} r={-60 + lit * 24 + wave(t, 0.625) * 7}>
+      <L d="M0 3V-12" c="#6d170b" w={2.4} />
     </G>
   </>
+);
+
+/** Chariot qui court sur son rail, avec sa pince au bout d'un câble. */
+const Trolley = ({ x, drop, grip }: { x: number; drop: number; grip: number }) => (
+  <>
+    <Grain>
+      <R x={x - 18} y={64} w={36} h={15} r={3} f={['#ffc45a', '#c67d17', '#7b4414']} />
+      <E x={x - 10} y={66} rx={5} f={STEEL} />
+      <E x={x + 10} y={66} rx={5} f={STEEL} />
+      <R x={x - 2.5} y={78} w={5} h={Math.max(4, drop - 78)} f={STEEL} dir="c" />
+    </Grain>
+    <Arm from={[x, drop - 6]} to={[x, drop]} bend={0} grip={grip} />
+  </>
+);
+const Rail = () => (
+  <Grain>
+    <R x={-30} y={70} w={540} h={6} r={2} f={STEEL} />
+  </Grain>
+);
+
+/** Une vraie main, manche retroussée, qui tient le tampon. L'origine est sous la semelle du tampon. */
+const StampHand = () => (
+  <Grain>
+    <P
+      d={tube(
+        [
+          [112, -118],
+          [66, -74],
+          [26, -46],
+        ],
+        [54, 46, 34],
+      )}
+      f={['#3f7fb8', '#235486', '#12305a']}
+    />
+    <P
+      d={tube(
+        [
+          [46, -62],
+          [24, -46],
+          [6, -38],
+        ],
+        [30, 28, 30],
+      )}
+      f={['#c98a5e', '#9c5f3a', '#6b3a22']}
+    />
+    <P d="M-5-34C-4-16-7-10-15 0H15C7-10 4-16 5-34Z" f={['#e2542f', '#8a240f']} dir="c" />
+    {[0, 1, 2, 3].map((i) => (
+      <P
+        key={i}
+        d={tube(
+          [
+            [14, -50 + i * 8],
+            [-6, -51 + i * 8.5],
+            [-13, -44 + i * 8],
+          ],
+          [11, 10, 8],
+        )}
+        f={['#d79a6c', '#a5683f']}
+      />
+    ))}
+    <R x={-26} y={-2} w={52} h={10} r={2} f={['#c98a4c', '#7b441d']} />
+    <R x={-24} y={7} w={48} h={5} r={1} f={DARK} />
+  </Grain>
 );
 
 const Tray = ({ x, f }: { x: number; f: readonly string[] }) => (
@@ -177,49 +224,76 @@ const Room = () => (
   </Backdrop>
 );
 
-/** Un courrier passe de la pile de gauche au bac de droite toutes les 2,5 s. */
+/** La machine attrape une lettre et l'apporte ; une main la tamponne, et elle seule. Une lettre toutes les 2,5 s. */
 const Hero = ({ t }: { t: number }) => {
   const u = cycle(t, 2.5) * 2.5;
-  const carry = at(u, 0.5, 0.9, 'power2.inOut') - at(u, 1.7, 0.8, 'power2.inOut');
-  const holding = u > 0.4 && u < 1.5;
-  const x = mix(112, 366, carry);
-  const y = 160 - Math.sin(carry * Math.PI) * 46;
+  const n = Math.floor(cycle(t, 5) * 2);
+  const go = at(u, 0.5, 0.65, 'power2.inOut') - at(u, 1.55, 0.7, 'power2.inOut');
+  const x = mix(74, 330, go);
+  const dip = pulse(u, 0.05, 0.6) + pulse(u, 0.95, 0.5);
+  const drop = 116 + dip * 62;
+  const held = u > 0.34 && u < 1.2;
+  const slam = at(u, 1.45, 0.14, 'power3.in') - at(u, 1.68, 0.5, 'power2.out');
+  const away = at(u, 1.95, 0.5, 'power2.in');
+  const shake = pulse(u, 1.58, 0.16) * 4;
   return (
     <>
       <Room />
-      <Pool x={240} y={210} w={230} />
-      <G x={240} y={126} s={1.06}>
-        <TinRobot t={t} look={mix(-1, 1, carry)} />
+      <Pool x={204} y={210} w={210} />
+      <G x={204} y={142} r={wave(t, 0.625) * 0.8}>
+        <Sorter t={t} lit={(Math.floor(u / 0.42) + n * 3) % 6} />
       </G>
-      <Desk />
-      <Tray x={112} f={['#e3a93c', '#a26412']} />
-      <Tray x={366} f={['#3f9d86', '#1b5a4d']} />
-      <G x={112} y={182} r={-4}>
-        <Letter />
-      </G>
-      <G x={366} y={184 - (u > 1.5 ? 0 : 3)} r={5} o={1}>
-        <Letter />
-      </G>
-      <Arm from={[204, 164]} to={[mix(150, 196, pulse(t, 0, 5) * 0.4), 190]} bend={-20} grip={0.2} />
-      {holding ? (
-        <G x={x} y={y + 27} r={mix(-4, 5, carry)}>
-          <Letter />
+      <Rail />
+      <G y={shake}>
+        <Desk />
+        {/* Tapis où arrive la lettre à valider. */}
+        <Grain>
+          <R x={284} y={196} w={230} h={13} r={6} f={DARK} />
+          {Array.from({ length: 9 }, (_, i) => (
+            <R
+              key={i}
+              x={290 + ((((i * 26 + away * 78) % 234) + 234) % 234)}
+              y={198}
+              w={9}
+              h={4}
+              r={1}
+              f={STEEL}
+            />
+          ))}
+        </Grain>
+        <Tray x={74} f={['#e3a93c', '#a26412']} />
+        <G x={74} y={176} r={-5}>
+          <Letter s={1.3} />
         </G>
-      ) : null}
-      <Arm from={[276, 164]} to={[x, y]} bend={mix(24, 20, carry)} grip={holding ? 1 : 0} />
-      <Tray2 />
+        {held ? (
+          <G x={x} y={drop + 28} r={mix(-5, 6, go)}>
+            <Letter s={1.3} />
+          </G>
+        ) : null}
+        {u >= 1.2 ? (
+          <G x={330 + away * 200} y={180}>
+            <Letter s={1.3} />
+            {u > 1.58 ? (
+              <G r={-10}>
+                <circle r={15} fill="none" stroke="#167a54" strokeWidth={4} />
+                <L d="M-7 0L-2 6 8-7" c="#167a54" w={4.6} />
+              </G>
+            ) : null}
+          </G>
+        ) : null}
+        <Tray2 />
+      </G>
+      <Trolley x={x} drop={drop} grip={held ? 1 : 0} />
+      <G x={mix(362, 330, slam)} y={mix(118, 160, slam)} r={mix(16, 0, slam)}>
+        <StampHand />
+      </G>
     </>
   );
 };
 /** Bord avant des bacs, par-dessus les lettres. */
 const Tray2 = () => (
   <>
-    {(
-      [
-        [112, ['#f0b94c', '#a26412']],
-        [366, ['#4fb399', '#1b5a4d']],
-      ] as const
-    ).map(([x, f]) => (
+    {([[74, ['#f0b94c', '#a26412']]] as const).map(([x, f]) => (
       <G key={x} x={x} y={196}>
         <Grain>
           <P d={poly(-38, -4, 38, -4, 33, 16, -33, 16)} f={f} />
@@ -230,7 +304,7 @@ const Tray2 = () => (
   </>
 );
 
-/** Le robot choisit un outil au mur. */
+/** La pince choisit un outil au mur. */
 const Tools = ({ t }: { t: number }) => {
   const reach = hold(t, 0.7, 1.7, 2.3, 3.2);
   const taken = t > 1.8;
@@ -287,8 +361,8 @@ const Tools = ({ t }: { t: number }) => {
         </G>
       )}
       <Pool x={130} y={212} w={190} />
-      <G x={128} y={112} s={1.05}>
-        <TinRobot t={t} look={1} />
+      <G x={98} y={140}>
+        <Sorter t={t} lit={Math.floor(t / 0.75) % 6} />
       </G>
       <Desk />
       {taken ? (
@@ -296,7 +370,7 @@ const Tools = ({ t }: { t: number }) => {
           {wrench}
         </G>
       ) : null}
-      <Arm from={[168, 160]} to={tip} bend={18} grip={taken ? 1 : 0} />
+      <Arm from={[172, 170]} to={tip} bend={18} grip={taken ? 1 : 0} />
     </>
   );
 };
@@ -332,13 +406,9 @@ const Approve = ({ t }: { t: number }) => {
           ) : null}
         </G>
         <G x={284} y={mix(38, 122, down)} r={mix(10, 0, down)}>
-          <Grain>
-            <E y={-34} rx={13} f={RED} />
-            <P d="M-5-26C-3-10-6-2-13 8H13C6-2 3-10 5-26Z" f={RED} dir="c" />
-            <R x={-25} y={8} w={50} h={12} r={3} f={['#c98a4c', '#7b441d']} />
-            <R x={-23} y={20} w={46} h={5} r={1} f={DARK} />
-          </Grain>
-          <L d="M-6-40C-3-44 3-44 6-41" c="#ffd2b6" w={2} o={0.8} />
+          <G y={14} s={1.3}>
+            <StampHand />
+          </G>
         </G>
         <G x={76} y={186}>
           <Grain>

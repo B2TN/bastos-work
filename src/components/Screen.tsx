@@ -23,11 +23,12 @@ import {
   rememberOrigin,
   type OriginId,
 } from '@/lib/navigation';
+import { launchGame, type Game } from '@/lib/boot';
 import { motionReduced, setPrefs } from '@/lib/prefs';
 import { playSound } from '@/lib/sound';
 import { setCovered } from '@/lib/stage';
 import { Clock } from './Clock';
-import { ExternalIcon } from './Icons';
+import { ExternalIcon, HouseIcon } from './Icons';
 import { Wave } from './Wave';
 
 const EASE = 'cubic-bezier(0.45, 0, 0.15, 1)';
@@ -87,8 +88,12 @@ const releaseMouseFocus = (event: MouseEvent<HTMLElement>) => {
 /** Champs où Échap doit d'abord quitter la saisie. */
 const TEXT_FIELD = 'textarea, input:not([type=checkbox], [type=radio], [type=range])';
 
-/** Bouton de droite : « Démarrer » mène à la page détaillée, les autres au projet lui-même. */
-type Action = MainAction | { kind: 'start'; href: string };
+/**
+ * Bouton de droite.
+ * `game` : « Démarrer » lance la page de la chaîne comme un jeu. `site` : « Démarrer » ouvre directement le projet.
+ * `soon` : la chaîne n'est pas encore ouverte.
+ */
+type Action = MainAction | { kind: 'game'; game: Game } | { kind: 'site'; href: string } | { kind: 'soon' };
 
 interface Props {
   lang: Lang;
@@ -97,6 +102,8 @@ interface Props {
   action?: Action | null;
   /** Écran de lancement : le film occupe tout, sans défilement. */
   immersive?: boolean;
+  /** Page lancée comme un jeu : le bouton de gauche est « Home ». */
+  launched?: boolean;
   /** Lien secondaire de la barre, par exemple « Paramètres » depuis une page légale. */
   secondary?: { href: string; label: string };
   accent?: string;
@@ -108,6 +115,7 @@ export function Screen({
   origin,
   action = null,
   immersive = false,
+  launched = false,
   secondary,
   accent,
   children,
@@ -234,7 +242,8 @@ export function Screen({
           className="screen-scroll"
           onClick={(event) => {
             // Tout lien interne suivi depuis cet écran change la nature du retour.
-            if (event.target instanceof Element && event.target.closest('a[href^="/"]')) leaveScreen();
+            if (event.target instanceof Element && event.target.closest('a[href^="/"]:not([download])'))
+              leaveScreen();
           }}
         >
           {children}
@@ -242,7 +251,7 @@ export function Screen({
         <nav className="actions" aria-label={t.actions}>
           <Wave />
           <a
-            className="pill"
+            className={launched ? 'home-button' : 'pill'}
             href={home(lang)}
             onPointerEnter={() => playSound('hover')}
             onClick={(event) => {
@@ -251,7 +260,17 @@ export function Screen({
               void close();
             }}
           >
-            {t.menu}
+            {launched ? (
+              <>
+                <span className="home-dome">
+                  <HouseIcon />
+                </span>
+                {t.home}
+                <span className="sr-only">, {t.homeHint}</span>
+              </>
+            ) : (
+              t.menu
+            )}
           </a>
           <Clock lang={lang} />
           {secondary ? (
@@ -278,17 +297,47 @@ export function Screen({
 
 function ActionButton({ lang, action }: { lang: Lang; action: Action }) {
   const t = getDictionary(lang);
-  if (action.kind !== 'start') return <ActionLink lang={lang} action={action} />;
+  if (action.kind === 'soon') {
+    // TODO : quand la chaîne ouvrira, passer son `start` de 'soon' à 'page' dans src/data/channels.ts.
+    return (
+      <button type="button" className="pill pill-soon" disabled>
+        {t.soon}
+      </button>
+    );
+  }
+  if (action.kind === 'site') {
+    return (
+      <a
+        className="pill pill-start"
+        href={action.href}
+        target="_blank"
+        rel="noopener"
+        onPointerEnter={() => playSound('hover')}
+        onClick={(event) => {
+          playSound('start');
+          releaseMouseFocus(event);
+        }}
+      >
+        {t.start}
+        <ExternalIcon />
+        <span className="sr-only">({t.newTab})</span>
+      </a>
+    );
+  }
+  if (action.kind !== 'game') return <ActionLink lang={lang} action={action} />;
   return (
     <Link
       className="pill pill-start"
-      href={action.href}
+      href={action.game.href}
       scroll={false}
       onPointerEnter={() => playSound('hover')}
       onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey) return;
         leaveScreen();
         playSound('start');
+        if (motionReduced()) return;
+        event.preventDefault();
+        launchGame(action.game);
       }}
     >
       {t.start}
@@ -297,8 +346,15 @@ function ActionButton({ lang, action }: { lang: Lang; action: Action }) {
 }
 
 /** Lien vers le projet ou le formulaire, dans la barre et dans la page. */
-export function ActionLink({ lang, action }: { lang: Lang; action: MainAction }) {
+function ActionLink({ lang, action }: { lang: Lang; action: MainAction }) {
   const t = getDictionary(lang);
+  if (action.kind === 'install') {
+    return (
+      <a className="pill pill-start" href="#installer" onClick={() => playSound('click')}>
+        {t.install}
+      </a>
+    );
+  }
   if (action.kind === 'contact') {
     return (
       <Link

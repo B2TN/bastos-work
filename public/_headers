@@ -13,6 +13,12 @@
 /films/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 
+/curseur/*
+  Cache-Control: public, max-age=604800
+
+/bandes/*
+  Cache-Control: public, max-age=604800
+
 /captures/*
   Cache-Control: public, max-age=604800
 
