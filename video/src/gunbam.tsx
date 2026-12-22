@@ -103,20 +103,21 @@ const Flash = ({ k }: { k: number }) =>
     </g>
   ) : null;
 
+/** Gravillons qui sautent sous le pied, puis retombent. */
 const Dust = ({ x, y, k }: { x: number; y: number; k: number }) =>
   k > 0 && k < 1 ? (
-    <Grain soft>
+    <>
       {[0, 1, 2, 3, 4].map((i) => (
-        <E
+        <G
           key={i}
-          x={x + (i - 2) * 15 * (0.6 + k)}
-          y={y - k * 12 - rnd(i) * 7}
-          rx={(5 + rnd(i + 3) * 6) * (0.6 + k)}
-          f={['#ffe0a8', '#d9975a']}
-          o={(1 - k) * 0.7}
-        />
+          x={x + (i - 2) * 16 * (0.5 + k)}
+          y={y - Math.sin(k * Math.PI) * (7 + rnd(i) * 11)}
+          r={k * 200}
+        >
+          <rect x={-2.4} y={-2.4} width={4.8} height={4.8} fill={i % 2 ? '#ffd9a0' : '#a8522a'} />
+        </G>
       ))}
-    </Grain>
+    </>
   ) : null;
 
 /** Il marche, la ville défile, et il tire toutes les 2,5 s, avec recul, douille et poussière. */
@@ -288,12 +289,11 @@ const Workshop = ({ t }: { t: number }) => {
 export const gunbam: Show = {
   title: 'GUNBAM',
   look: {
-    font: 'Black Ops One',
-    size: 56,
+    font: 'black-ops-one',
+    size: 54,
     f: ['#fff3c4', '#ffb52e', '#e4501f'],
     edge: '#3d1228',
     spacing: 1,
-    y: 54,
   },
   Hero,
   shots: [Duel, Workshop],

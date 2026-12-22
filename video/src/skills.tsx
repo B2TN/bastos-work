@@ -1,338 +1,398 @@
+import type { ReactNode } from 'react';
 import {
   at,
   Backdrop,
   clamp,
+  cycle,
   E,
   G,
   Grain,
-  hold,
   L,
   Light,
   mix,
   P,
-  Pool,
   poly,
   pulse,
   R,
-  rnd,
-  TAU,
+  Tag,
+  tube,
   wave,
 } from './kit';
-import { BLACK, Remote, SILVER, WOOD } from './props';
+import { CREAM, Helmet, WOOD } from './props';
 import type { Show } from './show';
 
-const RED = ['#ff7a55', '#d2281f', '#8a1118', '#4d0a14'] as const;
-const Leather = () => (
-  <Backdrop f={['#1d5b52', '#123f3f', '#0a2a30']}>
-    <Light x={250} y={110} r={250} c="#ffe9b0" o={0.6} />
+const GOLD = ['#fff0b0', '#f2b53c', '#a8620f'] as const;
+const TEAL = ['#3fb8a6', '#1f8578', '#0f4f4c'] as const;
+
+/** Salle de sélection : dalles en losange, rayons derrière le personnage. */
+const Hall = ({ t }: { t: number }) => (
+  <Backdrop f={['#1a1650', '#33257a', '#4a2f86']}>
+    {Array.from({ length: 14 }, (_, i) => (
+      <path
+        key={i}
+        d="M240 140L214 -190H266Z"
+        fill="#8f7be0"
+        opacity={0.13}
+        transform={`rotate(${(i * 360) / 14 + (t / 5) * (360 / 14)} 240 140)`}
+      />
+    ))}
+    <Light x={240} y={130} r={170} c="#9fe8ff" o={0.45} />
+    <Grain soft>
+      <R x={-40} y={206} w={560} h={110} f={['#2a1d60', '#150e38']} />
+    </Grain>
+    {Array.from({ length: 11 }, (_, i) => (
+      <path
+        key={i}
+        d={`M${240 + (i - 5) * 46} 206L${240 + (i - 5) * 130} 320`}
+        stroke="#6d57c4"
+        strokeWidth={1.2}
+        opacity={0.5}
+      />
+    ))}
+    {[218, 238, 268].map((y) => (
+      <path key={y} d={`M-40 ${y}H520`} stroke="#6d57c4" strokeWidth={1.2} opacity={0.5} />
+    ))}
   </Backdrop>
 );
 
-/** Les cinq lames, une par terrain. Chacune est dessinée dépliée vers le haut depuis son axe. */
-const blades = [
-  // Web : la flèche du curseur.
-  <g key="web">
-    <P d="M-4 0L-3-52H3L4 0Z" f={SILVER} dir="c" />
-    <P d="M-12-52L0-88 12-52 4-56H-4Z" f={SILVER} dir="c" />
-  </g>,
-  // Agents : l'antenne et son ampoule.
-  <g key="agent">
-    <P d="M-3.500 0L-2-66H2L3.500 0Z" f={SILVER} dir="c" />
-    <R x={-7} y={-58} w={14} h={4} r={2} f={SILVER} />
-    <R x={-10} y={-46} w={20} h={4} r={2} f={SILVER} />
-    <E y={-74} rx={8.5} f={['#fff3b0', '#ffb52e', '#b8620c']} />
-  </g>,
-  // Télé : une petite dalle.
-  <g key="tv">
-    <P d="M-5 0L-4-50H4L5 0Z" f={SILVER} dir="c" />
-    <R x={-19} y={-82} w={38} h={30} r={4} f={BLACK} />
-    <R x={-15} y={-78} w={30} h={22} r={2} f={['#a8e6ff', '#3a8fc4', '#174a86']} />
-  </g>,
-  // Jeu : le manche.
-  <g key="game">
-    <P d="M-5 0L-3.500-62H3.500L5 0Z" f={SILVER} dir="c" />
-    <E y={-70} rx={11.5} f={['#ffb067', '#e4501f', '#7d1f0c']} />
-  </g>,
-  // Windows : une fenêtre à quatre carreaux.
-  <g key="win">
-    <P d="M-5 0L-4-48H4L5 0Z" f={SILVER} dir="c" />
-    <R x={-17} y={-82} w={34} h={34} r={3} f={['#d8a552', '#7b4a14']} />
-    {[0, 1, 2, 3].map((i) => (
-      <R
-        key={i}
-        x={-13.5 + (i % 2) * 14.5}
-        y={-78.5 + Math.floor(i / 2) * 14.5}
-        w={12.5}
-        h={12.5}
-        r={1}
-        f={['#d9f6ff', '#6db8d8']}
-      />
-    ))}
-  </g>,
-];
-
-const Knife = ({ open }: { open: (i: number) => number }) => {
-  const angles = [-74, -39, 0, 39, 74];
+/** Aventurier à capuche : aucun visage, deux yeux de lumière. Origine aux pieds. */
+export const Hero2 = ({ t }: { t: number }) => {
+  const breath = wave(t, 2.5) * 1.6;
+  const wind = wave(t, 5) * 3;
   return (
     <>
-      <path d="M-104 14H104V56H-104Z" fill="#04110f" opacity="0.6" filter="url(#soft)" />
+      {/* Cape, derrière. */}
       <Grain>
-        <R x={-100} y={-6} w={200} h={16} r={7} f={SILVER} />
+        <P
+          d={`M-28 ${-104 + breath}C-52 -70 -54 -34 ${-50 + wind} -6 -30 2 30 2 ${50 + wind} -6 54 -34 52 -70 28 ${-104 + breath}Z`}
+          f={['#c93a4a', '#8c1f3c', '#54122e']}
+        />
       </Grain>
-      {blades.map((blade, i) => {
-        const side = i < 2 ? -1 : 1;
-        const rest = side * 90;
-        const k = open(i);
-        return (
-          <G
-            key={i}
-            x={(i - 2) * 40}
-            y={4}
-            r={mix(rest, angles[i]! * 0.62, k)}
-            s={0.98}
-            sy={0.98 * mix(0.8, 1, k)}
-          >
-            <Grain>{blade}</Grain>
-            <L d="M-1.500-8V-44" c="#fff" w={1.2} o={0.7} />
-          </G>
-        );
-      })}
       <Grain>
-        <R x={-106} y={0} w={212} h={46} r={23} f={RED} />
-        <R x={-94} y={4} w={188} h={7} r={3.5} f="#ffb59a" o={0.65} />
-        {[-80, 80].map((x) => (
-          <E key={x} x={x} y={23} rx={5} f={SILVER} />
+        <R x={-20} y={-34} w={16} h={30} r={5} f={['#4a3f78', '#2b2350']} />
+        <R x={4} y={-34} w={16} h={30} r={5} f={['#4a3f78', '#2b2350']} />
+        <P d="M-24-8H-3V2H-30C-30-4-28-8-24-8Z" f={WOOD} />
+        <P d="M24-8H3V2H30C30-4 28-8 24-8Z" f={WOOD} />
+      </Grain>
+      <G y={breath}>
+        {/* Bâton, tenu par la main droite. */}
+        <Grain>
+          <R x={43} y={-140} w={6} h={138} r={3} f={WOOD} dir="c" />
+          <P d="M46-166L58-150 46-134 34-150Z" f={['#c8fbff', '#5fd4ff', '#1f7fc0']} />
+          <R x={39} y={-137} w={14} h={7} r={2} f={GOLD} />
+        </Grain>
+        <Grain>
+          <P d="M-27-88C-20-98 20-98 27-88L32-26C14-18-14-18-32-26Z" f={TEAL} />
+          <P d="M-27-88L-32-26C-24-22-14-20-6-20L-4-92Z" f={['#57cdb9', '#2a9686']} />
+          <R x={-31} y={-46} w={62} h={9} r={2} f={WOOD} />
+          <R x={-8} y={-48} w={16} h={13} r={2.5} f={GOLD} />
+        </Grain>
+        <Grain>
+          <P
+            d={tube(
+              [
+                [26, -80],
+                [40, -66],
+                [46, -56],
+              ],
+              [17, 15, 11],
+            )}
+            f={TEAL}
+          />
+          <E x={46} y={-55} rx={7.5} f={WOOD} />
+          <P
+            d={tube(
+              [
+                [-26, -80],
+                [-42, -64],
+                [-38, -46],
+              ],
+              [17, 15, 11],
+            )}
+            f={TEAL}
+          />
+        </Grain>
+        {/* Écu : l'écran d'un terminal. */}
+        <G x={-42} y={-42} r={-4}>
+          <Grain>
+            <P d="M-21-25H21V6C21 20 8 28 0 32-8 28-21 20-21 6Z" f={GOLD} />
+            <P d="M-16-20H16V5C16 16 6 23 0 26-6 23-16 16-16 5Z" f={['#123f3a', '#0a2624']} />
+          </Grain>
+          <L d="M-9-10L-2-3-9 4" c="#7dffb0" w={3} />
+          <L d="M1 6H9" c="#7dffb0" w={3} o={cycle(t, 1.25) < 0.55 ? 1 : 0.15} />
+        </G>
+        {/* Capuche. */}
+        <Grain>
+          <P
+            d="M-33-94C-42-136-20-158 4-160-2-156 0-152 6-150 32-142 40-120 33-94 18-84-18-84-33-94Z"
+            f={['#e25562', '#a82a45', '#6a1734']}
+          />
+          <P d="M-23-98C-28-126-14-140 0-140S28-126 23-98C12-92-12-92-23-98Z" f={['#241536', '#130a20']} />
+        </Grain>
+        {[-9, 9].map((x) => (
+          <R
+            key={x}
+            x={x - 3.4}
+            y={-119 + pulse(cycle(t, 5) * 5, 3.4, 0.2) * 5}
+            w={6.8}
+            h={12 - pulse(cycle(t, 5) * 5, 3.4, 0.2) * 10.5}
+            r={3}
+            f="#c8fbff"
+          />
         ))}
-        {/* Marque de Bastos Dev, incrustée. */}
-        <P
-          d="M-12 10H4C14 10 15 20 8 22.500 18 25 16 37 4 37H-12Z M-5 15.500V20.500H3C7 20.500 7 15.500 3 15.500Z M-5 26V31.500H4C9 31.500 9 26 4 26Z"
-          f={SILVER}
-        />
-      </Grain>
-      <Grain>
-        <P
-          d="M104 14C116 10 124 18 120 26S106 34 102 30L105 26C110 28 115 26 116 22S110 16 106 19Z"
-          f={SILVER}
-        />
-      </Grain>
+        <Grain>
+          <P d="M-24-92C-12-84 12-84 24-92L20-82C10-76-10-76-20-82Z" f={GOLD} />
+        </Grain>
+      </G>
     </>
   );
 };
-
-const Hero = ({ t }: { t: number }) => (
+export const Pedestal = ({ glow = 0.5 }: { glow?: number }) => (
   <>
-    <Leather />
-    <G
-      x={236}
-      y={168 - pulse(t % 5, 0.1, 1.5) * 16 - pulse(t % 5, 3.8, 1) * 12}
-      r={-6 + wave(t, 5, 0.2) * 11}
-      s={1.18}
-    >
-      <Knife
-        open={(i) =>
-          hold(
-            t % 5,
-            0.1 + i * 0.16,
-            0.75 + i * 0.16,
-            3.9 + (4 - i) * 0.08,
-            4.5 + (4 - i) * 0.08,
-            'back.inOut(1.3)',
-          )
-        }
-      />
-    </G>
-    {[0, 1, 2].map((i) => {
-      const k = pulse(t % 5, 1.6 + i * 0.7, 0.6);
-      const [x, y] = [
-        [132, 112],
-        [300, 84],
-        [350, 126],
-      ][i]!;
-      return (
-        <G key={i} x={x} y={y} s={k} r={k * 40}>
-          <path
-            d="M0-14Q1.500-1.500 14 0 1.500 1.500 0 14-1.500 1.500-14 0-1.500-1.500 0-14Z"
-            fill="#fffbe8"
-          />
-        </G>
-      );
-    })}
+    <ellipse cx={0} cy={14} rx={92} ry={13} fill="#070414" opacity="0.6" filter="url(#soft)" />
+    <Grain>
+      <P d="M-74 0V10C-74 24 74 24 74 10V0Z" f={['#7a68c8', '#4a3a96', '#2a1f63']} dir="c" />
+      <E rx={74} ry={12} f={['#b9a9f5', '#8a77dc']} />
+    </Grain>
+    <ellipse rx={58} ry={8.5} fill="none" stroke="#9ff2ff" strokeWidth={2.4} opacity={0.4 + glow * 0.6} />
   </>
 );
 
-/** Panneau d'outils : un objet accroché par projet. */
-const Wall = ({ t }: { t: number }) => {
-  const sway = (i: number) => {
-    const u = t - 0.4 - i * 0.35;
-    return u < 0 ? 0 : Math.sin(u * 7) * 14 * Math.exp(-u * 1.3);
-  };
-  const objects = [
-    <g key="globe">
-      <Grain>
-        <E y={34} rx={27} f={['#a8e6ff', '#3a8fc4', '#143f77']} />
-        <P
-          d="M-20 26C-14 14-2 16-4 24-8 30-2 36-8 42-16 44-22 36-20 26ZM6 14C16 14 24 24 24 32 16 34 12 28 8 26 2 22 2 16 6 14ZM4 42C12 38 18 42 14 50 8 58 2 52 4 42Z"
-          f={['#b6dc6a', '#4a8f3a']}
-        />
-      </Grain>
-    </g>,
-    <g key="stamp">
-      <Grain>
-        <E y={14} rx={12} f={RED} />
-        <P d="M-5 22C-3 38-7 44-16 52H16C7 44 3 38 5 22Z" f={RED} dir="c" />
-        <R x={-26} y={51} w={52} h={11} r={2} f={WOOD} />
-        <R x={-24} y={61} w={48} h={5} r={1} f={BLACK} />
-      </Grain>
-    </g>,
-    <G key="remote" y={52} s={0.52}>
-      <Remote press="ok" k={1} />
-    </G>,
-    <g key="pad">
-      <Grain>
-        <P
-          d="M-20 14H20C36 14 42 50 34 56 26 60 20 46 12 44H-12C-20 46-26 60-34 56-42 50-36 14-20 14Z"
-          f={['#fffdf6', '#cfd3d3', '#7f878e']}
-        />
-        <P d="M-21 22H-15V28H-9V34H-15V40H-21V34H-27V28H-21Z" f={BLACK} />
-        <E x={15} y={35} rx={4.4} f={['#ff8a5c', '#a92f12']} />
-        <E x={24} y={27} rx={4.4} f={['#7fd0b4', '#24705e']} />
-      </Grain>
-    </g>,
-    <g key="window">
-      <Grain>
-        <R x={-29} y={8} w={58} h={52} r={3} f={WOOD} />
-        {[0, 1, 2, 3].map((i) => (
-          <R
-            key={i}
-            x={-24 + (i % 2) * 25.5}
-            y={13 + Math.floor(i / 2) * 22}
-            w={22.5}
-            h={19}
-            f={['#d9f6ff', '#6db8d8', '#2f6f9c']}
-          />
-        ))}
-      </Grain>
-      <L d="M-22 30L-10 15M4 30L14 17" c="#fff" w={1.8} o={0.6} />
-    </g>,
-  ];
+/** Dessins des insignes : C, Python, web, bases de données, puis TypeScript, Dart et Luau. */
+const signs: ((c: string) => ReactNode)[] = [
+  (c) => (
+    <Tag size={27} c={c} font="M PLUS Rounded 1c">
+      C
+    </Tag>
+  ),
+  (c) => (
+    <path
+      d="M-10 9C-10 0 10 3 10-5 10-12-2-13-5-7M-10 9C-6 13 6 12 11 9M-5-7h.1"
+      fill="none"
+      stroke={c}
+      strokeWidth={4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  (c) => (
+    <path
+      d="M-5-8L-13 0-5 8M5-8L13 0 5 8"
+      fill="none"
+      stroke={c}
+      strokeWidth={4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  ),
+  (c) => (
+    <path
+      d="M-10-8C-10-13 10-13 10-8V8C10 13-10 13-10 8ZM-10-8C-10-3 10-3 10-8M-10 0C-10 5 10 5 10 0"
+      fill="none"
+      stroke={c}
+      strokeWidth={3}
+      strokeLinejoin="round"
+    />
+  ),
+];
+for (const name of ['TS', 'D', 'Lu'])
+  signs.push((c) => (
+    <Tag size={name.length > 1 ? 18 : 25} c={c} font="M PLUS Rounded 1c">
+      {name}
+    </Tag>
+  ));
+const TINTS = [
+  ['#7fbfe4', '#2f72ab'],
+  ['#ffe07a', '#e8a21c'],
+  ['#ffa27a', '#dc4f22'],
+  ['#8fe3b0', '#2a9a62'],
+  ['#9dbcff', '#3f66d8'],
+  ['#8fe8f5', '#1f97b8'],
+  ['#e3b0ff', '#8f45c8'],
+] as const;
+export const Badge = ({ i, on = 1, s = 1 }: { i: number; on?: number; s?: number }) => (
+  <G s={s}>
+    <Grain>
+      <P d="M0-26L22-13V13L0 26-22 13V-13Z" f={on > 0.5 ? GOLD : ['#6d5fae', '#43367f']} />
+      <P d="M0-20L17-10V10L0 20-17 10V-10Z" f={on > 0.5 ? TINTS[i]! : ['#332a68', '#241c50']} />
+    </Grain>
+    {signs[i]!(on > 0.5 ? '#1b1230' : '#7a6cc0')}
+  </G>
+);
+
+/** Écran de sélection : le cadre saute d'un insigne à l'autre, le personnage l'attend sur son socle. */
+const Hero = ({ t }: { t: number }) => {
+  const n = Math.floor(cycle(t, 5) * 4);
+  const u = cycle(t, 1.25) * 1.25;
+  const hop = pulse(u, 0, 0.35);
+  const spots = [
+    [82, 122],
+    [82, 184],
+    [398, 122],
+    [398, 184],
+  ] as const;
   return (
     <>
-      <Leather />
-      <Grain soft>
-        <R x={18} y={22} w={444} h={172} r={3} f={['#d79a58', '#a3632f', '#6b3818']} />
-      </Grain>
-      {Array.from({ length: 105 }, (_, i) => (
-        <circle key={i} cx={36 + (i % 21) * 20.4} cy={38 + Math.floor(i / 21) * 34} r={1.5} fill="#43200c" />
-      ))}
-      {objects.map((object, i) => (
-        <G key={i} x={74 + i * 83} y={72 + (i % 2) * 24}>
+      <Hall t={t} />
+      <G x={240} y={222} s={0.94}>
+        <Pedestal glow={hop} />
+        <Hero2 t={t} />
+      </G>
+      {spots.map(([x, y], i) => (
+        <g key={x + y}>
           <Grain>
-            <R x={-3} y={-9} w={6} h={13} r={2} f={SILVER} dir="c" />
-          </Grain>
-          <G
-            r={sway(i)}
-            y={(1 - at(t, 0.2 + i * 0.35, 0.3, 'power2.out')) * -30}
-            o={at(t, 0.2 + i * 0.35, 0.2, 'none')}
-          >
-            <path
-              d="M-26 14H30V66H-26Z"
-              fill="#1c0a04"
-              opacity="0.4"
-              filter="url(#soft)"
-              transform="translate(4 5)"
+            <R
+              x={x - 62}
+              y={y - 25}
+              w={124}
+              h={50}
+              r={8}
+              f={i === n ? ['#5a49b8', '#3a2c86'] : ['#2b2163', '#1c1546']}
             />
-            <L d="M-9 12L0-4 9 12" c="#2b1a10" w={1.8} />
-            {object}
+          </Grain>
+          <G x={x - 34} y={y} s={1 + (i === n ? hop * 0.14 : 0)}>
+            <Badge i={i} on={i === n ? 1 : 0.8} s={0.82} />
           </G>
-        </G>
+          {[0, 1, 2, 3].map((k) => (
+            <R
+              key={k}
+              x={x - 10 + k * 17}
+              y={y - 6}
+              w={13}
+              h={12}
+              r={2}
+              f={k < PROJECTS[i]! ? '#ffd24a' : '#120c33'}
+            />
+          ))}
+          {i === n ? (
+            <rect
+              x={x - 65 - hop * 3}
+              y={y - 28 - hop * 3}
+              width={130 + hop * 6}
+              height={56 + hop * 6}
+              rx={11}
+              fill="none"
+              stroke="#9ff2ff"
+              strokeWidth={3}
+            />
+          ) : null}
+        </g>
       ))}
     </>
   );
 };
 
-/** La jauge s'emballe, puis lâche. */
-const NoGauge = ({ t }: { t: number }) => {
-  const burst = t > 2.1;
-  const k = clamp((t - 2.1) / 1.4);
-  const needle =
-    -120 + at(t, 0.4, 1.7, 'power2.in') * 250 + (t < 2.1 ? Math.sin(t * 60) * clamp(t - 1) * 5 : 0);
-  const shake = burst
-    ? Math.sin(t * 50) * 5 * Math.exp(-(t - 2.1) * 4)
-    : clamp(t - 1.2) * Math.sin(t * 70) * 1.6;
+/** Projets reliés à C, Python, web et bases de données dans src/data/skills.ts du site. */
+const PROJECTS = [1, 3, 3, 4];
+
+/** L'arbre : un insigne au centre, les projets où il a servi au bout des branches. */
+const Tree = ({ t }: { t: number }) => {
+  const nodes = [
+    [96, 96],
+    [240, 196],
+    [384, 96],
+  ] as const;
   return (
     <>
-      <Leather />
-      <Pool x={240} y={208} w={230} c="#04110f" />
-      <G x={240 + shake} y={126}>
-        <Grain>
-          <R x={-14} y={66} w={28} h={18} f={SILVER} dir="c" />
-          <R x={-52} y={78} w={104} h={10} r={4} f={BLACK} />
-          <E rx={76} f={['#ffe08a', '#c67d17', '#5e2f06']} />
-          <E rx={67} f={['#fffaf0', '#f3dcb0', '#c49a5c']} />
-        </Grain>
-        {Array.from({ length: 11 }, (_, i) => (
-          <G key={i} r={-125 + i * 25}>
-            <path d="M0-58V-47" stroke={i > 7 ? '#c62a1c' : '#4a2c14'} strokeWidth={i % 5 ? 2 : 3.6} />
-          </G>
-        ))}
-        {burst ? (
-          <>
-            <L d="M-8-4L-22-22-12-30-30-50M4 6L22 14 18 26 40 38" c="#4a2c14" w={1.8} />
-            {/* Ressort. */}
-            <L
-              d={`M0 0${Array.from({ length: 30 }, (_, i) => `L${Math.sin(i * 1.5) * 8 + i * 1.5} ${-i * (2.6 + wave(t, 0.45) * Math.exp(-(t - 2.1)) * 0.9)}`).join('')}`}
-              c="#aab4ba"
-              w={2.6}
-            />
-          </>
-        ) : null}
-        <G
-          x={k * 150}
-          y={-Math.sin(k * 2.4) * 110 + k * 90}
-          r={needle + k * 700}
-          o={1 - clamp((k - 0.85) / 0.15)}
-        >
-          <Grain>
-            <P d={poly(-4.5, 12, 0, -56, 4.5, 12)} f={RED} />
-          </Grain>
-        </G>
-        <Grain>
-          <E rx={8} f={BLACK} />
-        </Grain>
-        {burst && k < 1
-          ? Array.from({ length: 9 }, (_, i) => {
-              const a = rnd(i) * TAU;
-              return (
-                <G
-                  key={i}
-                  x={Math.cos(a) * 120 * k}
-                  y={Math.sin(a) * 90 * k + k * k * 80}
-                  r={k * 400 * (rnd(i + 4) - 0.5)}
-                  o={1 - k}
-                >
-                  <P d={poly(-5, -4, 6, -2, 1, 7)} f={['#ffe08a', '#c67d17']} />
+      <Hall t={t * 0.8} />
+      {nodes.map(([x, y], i) => {
+        const k = at(t, 0.7 + i * 0.7, 0.55, 'power2.inOut');
+        const d = `M240 96L${x} ${y}`;
+        return (
+          <g key={x}>
+            <L d={d} c="#120c33" w={11} />
+            <L d={d} c="#ffd24a" w={5} k={k} />
+          </g>
+        );
+      })}
+      {nodes.map(([x, y], i) => {
+        const on = at(t, 1.15 + i * 0.7, 0.5, 'back.out(1.8)');
+        return (
+          <G key={x} x={x} y={y}>
+            <Grain>
+              <E rx={46} f={on > 0.1 ? GOLD : ['#6d5fae', '#43367f']} />
+              <E rx={39} f={['#3f3192', '#241a5c']} />
+            </Grain>
+            <G s={0.35 + 0.65 * on} o={0.25 + 0.75 * clamp(on)}>
+              {i === 0 ? (
+                <Grain>
+                  <R x={-2} y={-32} w={4} h={10} f="#8a97a2" />
+                  <E y={-33} rx={4} f="#ffd24a" />
+                  <R x={-27} y={-22} w={54} h={42} r={11} f={['#f4ecd8', '#cbb894']} />
+                  <R x={-20} y={-13} w={40} h={23} r={7} f="#14343a" />
+                  <R x={-12} y={-7} w={7} h={11} r={3} f="#7df0d0" />
+                  <R x={5} y={-7} w={7} h={11} r={3} f="#7df0d0" />
+                </Grain>
+              ) : i === 1 ? (
+                <Books />
+              ) : (
+                <G s={0.42} y={6}>
+                  <Helmet t={t} />
                 </G>
-              );
-            })
-          : null}
+              )}
+            </G>
+          </G>
+        );
+      })}
+      <G x={240} y={96} s={1.75 + pulse(t, 0.45, 0.4) * 0.12}>
+        <Badge i={1} />
       </G>
-      <G x={240} y={126} o={pulse(t, 2.05, 0.35)}>
-        <Light x={0} y={0} r={130} c="#fff" o={0.9} />
+    </>
+  );
+};
+export const Books = () => (
+  <Grain>
+    <R x={-27} y={12} w={54} h={11} r={2} f={['#5a86d8', '#2a4a9a']} />
+    <R x={-23} y={2} w={48} h={10} r={2} f={['#ffcf6b', '#d8901f']} />
+    <P d="M0-22C-10-28-22-27-27-24V-1C-20-4-8-4 0 1 8-4 20-4 27-1V-24C22-27 10-28 0-22Z" f={CREAM} />
+    <R x={-1} y={-22} w={2} h={23} f="#c99a5e" />
+  </Grain>
+);
+
+/** Un cran de jauge par projet réel : la cartouche entre, le cran s'allume. */
+const Gauge = ({ t }: { t: number }) => {
+  const filled = [0.9, 1.9, 2.9].filter((s) => t > s).length;
+  const u = clamp((t - 0.35) / 3);
+  const n = Math.min(2, Math.floor(u * 3));
+  const fall = at(t, 0.35 + n, 0.55, 'power2.in');
+  return (
+    <>
+      <Hall t={t * 0.8} />
+      {u < 1 ? (
+        <G x={240} y={mix(-40, 128, fall)}>
+          <Grain>
+            <R x={-34} y={-42} w={68} h={74} r={5} f={['#dfe6ec', '#a9b4be']} />
+            <R x={-26} y={-34} w={52} h={40} r={3} f={TINTS[[2, 0, 3][n]!]!} />
+            <R x={-20} y={14} w={40} h={5} r={2} f="#6d7883" />
+          </Grain>
+          <G y={-14}>{signs[[2, 0, 3][n]!]!('#1b1230')}</G>
+        </G>
+      ) : null}
+      <G x={240} y={176 + pulse(t, 0.85 + n, 0.25) * 4}>
+        <ellipse cy={56} rx={170} ry={11} fill="#070414" opacity="0.6" filter="url(#soft)" />
+        <Grain>
+          <P d={poly(-140, -26, 140, -26, 154, -10, -154, -10)} f={['#a392ec', '#8371d4']} />
+          <R x={-154} y={-10} w={308} h={64} r={6} f={['#6552bd', '#3d2f8a']} />
+          <R x={-44} y={-23} w={88} h={9} r={3} f="#150e38" />
+        </Grain>
+        {Array.from({ length: 5 }, (_, i) => (
+          <g key={i}>
+            <R x={-126 + i * 52} y={8} w={44} h={28} r={4} f="#150e38" />
+            {i < filled ? (
+              <Grain>
+                <R x={-122 + i * 52} y={12} w={36} h={20} r={3} f={['#fff0a0', '#ffc83c', '#e8921c']} />
+              </Grain>
+            ) : null}
+          </g>
+        ))}
       </G>
     </>
   );
 };
 
 export const skills: Show = {
-  title: { fr: 'Compétences', en: 'Skills' },
-  look: {
-    font: 'Alfa Slab One',
-    size: 41,
-    f: ['#fff3d8', '#ffcf6b', '#ef8a2a'],
-    edge: '#5c1210',
-    y: 50,
-    spacing: 0.5,
-  },
+  title: { fr: 'COMPÉTENCES', en: 'SKILLS' },
+  look: { font: 'jersey-15', size: 74, f: ['#ffffff', '#9ff2ff', '#4fb4f0'], edge: '#120c33', spacing: 1 },
   Hero,
-  shots: [Wall, NoGauge],
+  shots: [Tree, Gauge],
 };

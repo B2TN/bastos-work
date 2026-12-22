@@ -1,13 +1,15 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { BAR_SECONDS, createRoom, playBar, type Room } from './music';
+import { isOff, subscribePower } from './power';
 import { getPrefs, subscribePrefs } from './prefs';
 
 /**
  * Tout le son du site, synthétisé en Web Audio (aucun fichier audio).
- * La musique essaie de partir dès l'arrivée ; si le navigateur l'interdit, elle part au premier geste.
+ * La musique part avec le bouton « Allumer » ; sur une adresse directe, dès que le navigateur l'autorise.
  */
-export type SoundName = 'hover' | 'click' | 'open' | 'start' | 'close' | 'sent' | 'error';
+export type SoundName = 'power' | 'hover' | 'click' | 'open' | 'start' | 'close' | 'sent' | 'error';
 
 interface Note {
   /** Fréquence en Hz. */
@@ -22,6 +24,13 @@ interface Note {
 }
 
 const sounds: Record<SoundName, Note[]> = {
+  // Le tube qui s'allume : un claquement sourd, puis le souffle qui monte.
+  power: [
+    { f: 130, to: 58, length: 0.16, gain: 0.26 },
+    { f: 220, to: 660, at: 0.05, length: 0.7, gain: 0.05 },
+    { f: 523.3, at: 0.62, length: 0.9, gain: 0.07 },
+    { f: 784, at: 0.74, length: 1.1, gain: 0.06 },
+  ],
   hover: [{ f: 1480, to: 1560, length: 0.05, gain: 0.05 }],
   click: [
     { f: 740, to: 988, length: 0.07, gain: 0.14 },
@@ -59,7 +68,6 @@ let context: AudioContext | null = null;
 let master: GainNode | null = null;
 let musicBus: GainNode | null = null;
 let musicTimer: ReturnType<typeof setTimeout> | undefined;
-let bar = 0;
 /** Le visiteur a déjà cliqué, touché ou tapé : le navigateur accepte le son. */
 let touched = false;
 
@@ -79,152 +87,17 @@ function playNote(ctx: AudioContext, out: AudioNode, note: Note, start: number, 
   osc.stop(at + length + 0.05);
 }
 
-/**
- * Musique originale, écrite pour ce site : huit mesures de salon tranquille en sol majeur, piano électrique,
- * basse et balai. Hauteurs en numéros MIDI ; `melody` : [croche de départ, hauteur, durée en croches].
- */
-const BEAT = 60 / 96;
-const BAR_SECONDS = BEAT * 4;
-const score: { bass: number; chord: number[]; melody: [number, number, number][] }[] = [
-  {
-    bass: 43,
-    chord: [59, 62, 66],
-    melody: [
-      [0, 74, 1],
-      [1, 71, 2],
-      [3, 74, 1],
-      [4, 76, 2],
-      [6, 78, 2],
-    ],
-  },
-  {
-    bass: 40,
-    chord: [59, 62, 67],
-    melody: [
-      [0, 79, 4],
-      [4, 76, 1],
-      [5, 74, 1],
-      [6, 71, 2],
-    ],
-  },
-  {
-    bass: 45,
-    chord: [60, 64, 67],
-    melody: [
-      [0, 72, 2],
-      [2, 76, 1],
-      [3, 79, 2],
-      [5, 76, 1],
-      [6, 74, 2],
-    ],
-  },
-  {
-    bass: 38,
-    chord: [60, 64, 66],
-    melody: [
-      [0, 78, 4],
-      [5, 76, 1],
-      [6, 74, 1],
-      [7, 72, 1],
-    ],
-  },
-  {
-    bass: 48,
-    chord: [59, 64, 67],
-    melody: [
-      [0, 76, 1],
-      [1, 79, 2],
-      [3, 83, 2],
-      [5, 81, 1],
-      [6, 79, 2],
-    ],
-  },
-  {
-    bass: 47,
-    chord: [57, 62, 66],
-    melody: [
-      [0, 78, 2],
-      [2, 74, 1],
-      [3, 71, 2],
-      [5, 74, 1],
-      [6, 78, 2],
-    ],
-  },
-  {
-    bass: 45,
-    chord: [60, 64, 67],
-    melody: [
-      [0, 76, 1],
-      [1, 72, 2],
-      [3, 76, 1],
-      [4, 79, 2],
-      [6, 81, 2],
-    ],
-  },
-  { bass: 38, chord: [60, 64, 66], melody: [[0, 78, 6]] },
-];
-const hertz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
-
-/** Piano électrique : une sinusoïde, son octave et un tintement bref. */
-function playKey(ctx: AudioContext, out: AudioNode, midi: number, at: number, length: number, gain: number) {
-  const f = hertz(midi);
-  playNote(ctx, out, { f, length: length + 0.5, gain, type: 'triangle' }, at, 0.012);
-  playNote(ctx, out, { f: f * 2, length: length + 0.2, gain: gain * 0.35 }, at, 0.008);
-  playNote(ctx, out, { f: f * 5, length: 0.09, gain: gain * 0.12 }, at, 0.003);
-}
-
-let brush: AudioBuffer | null = null;
-function playBrush(ctx: AudioContext, out: AudioNode, at: number, gain: number) {
-  if (!brush) {
-    brush = ctx.createBuffer(1, Math.round(ctx.sampleRate * 0.09), ctx.sampleRate);
-    const data = brush.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 3;
-  }
-  const source = ctx.createBufferSource();
-  const filter = ctx.createBiquadFilter();
-  const level = ctx.createGain();
-  source.buffer = brush;
-  filter.type = 'highpass';
-  filter.frequency.value = 3200;
-  level.gain.value = gain;
-  source.connect(filter).connect(level).connect(out);
-  source.start(at);
-}
-
+let bar = 0;
 let nextBar = 0;
-function playBar() {
-  if (!context || !musicBus) return;
+let room: Room | null = null;
+function playNextBar() {
+  if (!context || !room) return;
   // Le départ se cale sur la mesure précédente : la pulsation reste régulière même si le minuteur traîne.
-  const start = Math.max(nextBar, context.currentTime + 0.05);
-  const part = score[bar % score.length]!;
-  const eighth = BEAT / 2;
-  for (const [step, midi, length] of part.melody)
-    playKey(context, musicBus, midi, start + step * eighth, length * eighth, 0.17);
-  for (const [step, length] of [
-    [0, 2.5],
-    [3, 1.5],
-    [6, 1.6],
-  ] as const)
-    for (const midi of part.chord)
-      playKey(context, musicBus, midi, start + step * eighth, length * eighth, 0.055);
-  for (const [step, up] of [
-    [0, 0],
-    [3, 7],
-    [4, 0],
-    [7, 7],
-  ] as const)
-    playNote(
-      context,
-      musicBus,
-      { f: hertz(part.bass + up), length: 0.62, gain: 0.2, type: 'triangle' },
-      start + step * eighth,
-      0.014,
-    );
-  for (let step = 0; step < 8; step++)
-    playBrush(context, musicBus, start + step * eighth, step % 4 === 2 ? 0.09 : 0.035);
+  const start = Math.max(nextBar, context.currentTime + 0.06);
+  playBar(context, room, bar, start);
   bar += 1;
   nextBar = start + BAR_SECONDS;
-  musicTimer = setTimeout(playBar, (nextBar - context.currentTime - 0.25) * 1000);
+  musicTimer = setTimeout(playNextBar, (nextBar - context.currentTime - 0.4) * 1000);
 }
 
 /** La musique s'entend-elle en ce moment ? Le témoin de la barre suit cette valeur. */
@@ -249,9 +122,9 @@ function sync() {
   // Courbe quadratique : le bas du curseur reste réglable finement.
   master.gain.setTargetAtTime((volume / 100) ** 2 * 1.6, now, 0.03);
   // Un contexte suspendu garde ses notes en attente : on n'en programme aucune avant le départ.
-  const playing = music && !document.hidden && context.state === 'running';
-  musicBus.gain.setTargetAtTime(playing ? 1 : 0, now, playing ? 0.05 : 0.15);
-  if (playing && musicTimer === undefined) playBar();
+  const playing = music && !document.hidden && !isOff() && context.state === 'running';
+  musicBus.gain.setTargetAtTime(playing ? 1 : 0, now, playing ? 0.6 : 0.15);
+  if (playing && musicTimer === undefined) playNextBar();
   if (!playing) {
     clearTimeout(musicTimer);
     musicTimer = undefined;
@@ -280,6 +153,7 @@ function start() {
   musicBus = context.createGain();
   musicBus.gain.value = 0;
   musicBus.connect(master);
+  room = createRoom(context, musicBus);
   sync();
 }
 
@@ -311,11 +185,13 @@ export function initSound() {
   }, 1000);
   document.addEventListener('visibilitychange', sync);
   const unsubscribe = subscribePrefs(sync);
+  const unplug = subscribePower(sync);
   return () => {
     clearTimeout(attempt);
     gestures.forEach((gesture) => window.removeEventListener(gesture, unlock, options));
     document.removeEventListener('visibilitychange', sync);
     unsubscribe();
+    unplug();
   };
 }
 

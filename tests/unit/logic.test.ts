@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
-import { bandUrl, channels, filmName, paginate } from '../../src/data/channels.ts';
+import { bandUrl, channels, findChannel, hasPage, paginate, titleUrl } from '../../src/data/channels.ts';
+import { coursework } from '../../src/data/lab.ts';
+import { GAUGE, skills } from '../../src/data/skills.ts';
 import { LANGS, parseSegments, SCREENS, toPath, toSegments, translatePath } from '../../src/i18n/routes.ts';
 import { CONSENT_DAYS, createRecord, needsChoice, parseRecord } from '../../src/lib/consent.ts';
 import { validateContact } from '../../src/lib/contact.ts';
@@ -33,15 +35,33 @@ test('ordre : Ce site, Compétences et À propos toujours en dernier', () => {
   );
 });
 
+test('univers : toute page lancée a le sien, et aucun ne sert deux fois', () => {
+  const worlds = channels.filter(hasPage).map(({ world }) => world);
+  assert.ok(worlds.every(Boolean));
+  assert.equal(new Set(worlds).size, worlds.length);
+});
+
+test('compétences : chaque cran de jauge renvoie à un projet qui existe', () => {
+  for (const { id, projects } of skills) {
+    assert.ok(projects.length > 0 && projects.length <= GAUGE, id);
+    for (const project of projects)
+      assert.ok(
+        'channel' in project
+          ? findChannel(project.channel)
+          : coursework.some((work) => work.id === project.lab),
+        id,
+      );
+  }
+});
+
 test('films : chaque chaîne a sa boucle et son film, légers, avec image d’attente', () => {
-  const limits = { webm: 260, mp4: 230, webp: 45, '-film.webm': 1000, '-film.mp4': 1120, '-film.webp': 100 };
+  const limits = { webm: 120, mp4: 130, webp: 20, '-film.webm': 520, '-film.mp4': 700, '-film.webp': 75 };
   for (const { film } of channels) {
-    for (const lang of LANGS) {
-      for (const [suffix, limit] of Object.entries(limits)) {
-        const name = `public/films/${filmName(film, lang)}${suffix.startsWith('-') ? '' : '.'}${suffix}`;
-        assert.ok(statSync(name).size < limit * 1024, name);
-      }
+    for (const [suffix, limit] of Object.entries(limits)) {
+      const name = `public/films/${film}${suffix.startsWith('-') ? '' : '.'}${suffix}`;
+      assert.ok(statSync(name).size < limit * 1024, name);
     }
+    for (const lang of LANGS) assert.ok(statSync(`public${titleUrl(film, lang)}`).size < 9 * 1024, film);
     assert.ok(statSync(`public${bandUrl(film)}`).size < 45 * 1024, film);
   }
 });
@@ -49,7 +69,7 @@ test('films : chaque chaîne a sa boucle et son film, légers, avec image d’at
 test('films : gamme vidéo, sinon Chrome sous Windows abandonne la lecture en route', () => {
   // Boîte `colr` d'un MP4 : après « nclx » et trois codes de 16 bits, le bit de poids fort vaut 1 en gamme pleine.
   for (const { film } of channels) {
-    const file = readFileSync(`public/films/${filmName(film, 'fr')}.mp4`);
+    const file = readFileSync(`public/films/${film}.mp4`);
     const at = file.indexOf('nclx');
     assert.ok(at > 0, film);
     assert.equal(file[at + 10]! & 0x80, 0, film);

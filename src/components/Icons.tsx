@@ -63,7 +63,7 @@ export const HouseIcon = () => (
 const B =
   'M14 8H35C47 8 53 14 53 22.500 53 27.500 50.500 31 46.500 33 52 35 55.500 39.500 55.500 45.500 55.500 55 48 60 37 60H14ZM25 17V26H38C43 26 43 17 38 17ZM26 39L34 45.500 26 52H38C46 52 46 39 38 39Z';
 /**
- * Marque Bastos Dev : un B dont le ventre du haut est un écran, celui du bas un chevron de terminal.
+ * Marque de bastos.work : un B dont le ventre du haut est un écran, celui du bas un chevron de terminal.
  * Elle est imprimée comme sur un tube mal réglé : le rouge et le bleu débordent de chaque côté.
  * Même tracé que public/favicon.svg et que MARK dans video/src/about.tsx.
  */

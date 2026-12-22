@@ -83,6 +83,12 @@ export function Settings({ lang }: { lang: Lang }) {
             onChange={(cursor) => update({ cursor })}
             hint={finePointer ? undefined : t.cursorTouch}
           />
+          <Switch
+            label={t.power}
+            checked={prefs.power}
+            onChange={(power) => update({ power })}
+            hint={t.powerHint}
+          />
           <Switch label={t.reduced} checked={reduced} onChange={(value) => update({ reduced: value })} />
         </section>
 

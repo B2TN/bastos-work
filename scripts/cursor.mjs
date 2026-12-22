@@ -37,16 +37,22 @@ const hand = (pressed) => `
 
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch();
-const page = await browser.newPage({ deviceScaleFactor: 2 });
-for (const [name, { box, tip, scale }] of Object.entries(SIZES)) {
-  for (const pressed of [false, true]) {
-    const k = scale * (pressed ? 0.92 : 1);
-    await page.setViewportSize({ width: box[0], height: box[1] });
-    await page.setContent(
-      `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${box[0]}" height="${box[1]}" style="display:block">
+/** Deux tailles : écran ordinaire (`-1x`) et écran fin. */
+for (const density of [1, 2]) {
+  const page = await browser.newPage({ deviceScaleFactor: density });
+  for (const [name, { box, tip, scale }] of Object.entries(SIZES)) {
+    for (const pressed of [false, true]) {
+      const k = scale * (pressed ? 0.92 : 1);
+      await page.setViewportSize({ width: box[0], height: box[1] });
+      await page.setContent(
+        `<body style="margin:0"><svg xmlns="http://www.w3.org/2000/svg" width="${box[0]}" height="${box[1]}" style="display:block">
         <g transform="translate(${tip[0]} ${tip[1]}) rotate(-14) scale(${k})">${hand(pressed)}</g></svg></body>`,
-    );
-    await page.screenshot({ path: `${OUT}/${name}${pressed ? '-appui' : ''}.png`, omitBackground: true });
+      );
+      await page.screenshot({
+        path: `${OUT}/${name}${pressed ? '-appui' : ''}${density === 1 ? '-1x' : ''}.png`,
+        omitBackground: true,
+      });
+    }
   }
 }
 await browser.close();

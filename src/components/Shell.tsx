@@ -8,9 +8,11 @@ import { arrowDirection, markHydrated, nearest, originElement } from '@/lib/navi
 import { watchEnvironment } from '@/lib/prefs';
 import { initSound, playSound } from '@/lib/sound';
 import { setLive } from '@/lib/stage';
+import { usePower } from '@/lib/power';
 import { Boot } from './Boot';
 import { BottomBar } from './BottomBar';
 import { ConsentBanner } from './Consent';
+import { Power } from './Power';
 import { Tube } from './Tube';
 
 const center = (element: Element) => {
@@ -22,6 +24,8 @@ const center = (element: Element) => {
 export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; children: ReactNode }) {
   const t = getDictionary(lang);
   const isHome = usePathname() === home(lang);
+  const power = usePower();
+  const dark = isHome && power === 'off';
   const wasHome = useRef(isHome);
   const menu = useRef<HTMLDivElement>(null);
 
@@ -31,13 +35,24 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
     document.documentElement.dataset.ready = '';
     const stopSound = initSound();
     const stopWatching = watchEnvironment();
-    const live = setTimeout(setLive, 1000);
     return () => {
-      clearTimeout(live);
       stopSound();
       stopWatching();
     };
   }, []);
+
+  // Écran éteint : aucune vidéo ne se charge avant l'allumage.
+  useEffect(() => {
+    if (dark) return;
+    const live = setTimeout(setLive, 1000);
+    return () => clearTimeout(live);
+  }, [dark]);
+
+  // Le tube vient de s'ouvrir : le clavier part du menu.
+  useEffect(() => {
+    if (power === 'starting')
+      menu.current?.querySelector<HTMLElement>('#contenu')?.focus({ preventScroll: true });
+  }, [power]);
 
   // Retour au menu : le focus revient sur la chaîne qu'on vient de quitter.
   useEffect(() => {
@@ -46,7 +61,7 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
   }, [isHome]);
 
   useEffect(() => {
-    if (!isHome) return;
+    if (!isHome || dark) return;
     const onKeyDown = (event: KeyboardEvent) => {
       const direction = arrowDirection[event.key];
       if (!direction || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
@@ -63,14 +78,14 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isHome]);
+  }, [isHome, dark]);
 
   return (
     <>
       <a className="skip" href="#contenu">
         {t.skip}
       </a>
-      <div ref={menu} className="menu" inert={!isHome}>
+      <div ref={menu} className="menu" inert={!isHome || dark}>
         <div
           role={isHome ? 'main' : undefined}
           id={isHome ? 'contenu' : undefined}
@@ -88,6 +103,7 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
         <BottomBar lang={lang} />
       </div>
       {children}
+      {isHome ? <Power lang={lang} /> : null}
       <Boot lang={lang} />
       <ConsentBanner lang={lang} />
       <Tube />

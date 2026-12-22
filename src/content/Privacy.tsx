@@ -77,13 +77,17 @@ export function Privacy({ lang }: { lang: Lang }) {
         <h2>Cookies et stockage du navigateur</h2>
         <p>
           Le site ne dépose aucun cookie de mesure d’audience, de publicité ou de réseau social. Il enregistre
-          seulement, dans le stockage local de votre navigateur, des éléments nécessaires au service que vous
+          seulement, dans le stockage de votre navigateur, des éléments nécessaires au service que vous
           demandez :
         </p>
         <ul>
           <li>
             <code>bastos:prefs:v1</code> : thème, son, volume, musique, effet télévision, curseur, animations,
-            et le fait que la page Contact a déjà été ouverte. Conservé jusqu’à ce que vous l’effaciez.
+            écran d’allumage, et le fait que la page Contact a déjà été ouverte. Conservé jusqu’à ce que vous
+            l’effaciez.
+          </li>
+          <li>
+            <code>bastos:allume</code> : l’écran a déjà été allumé. Effacé à la fermeture de l’onglet.
           </li>
           <li>
             <code>bastos:consent:v1</code> : votre choix sur les traceurs, avec sa date et un identifiant
@@ -207,12 +211,15 @@ export function Privacy({ lang }: { lang: Lang }) {
       <h2>Cookies and browser storage</h2>
       <p>
         The site sets no analytics, advertising or social media cookies. It only saves, in your browser’s
-        local storage, what is needed for the service you ask for:
+        storage, what is needed for the service you ask for:
       </p>
       <ul>
         <li>
-          <code>bastos:prefs:v1</code>: theme, sound, volume, music, TV effect, cursor, motion, and whether
-          the Contact page has been opened. Kept until you clear it.
+          <code>bastos:prefs:v1</code>: theme, sound, volume, music, TV effect, cursor, motion, power-on
+          screen, and whether the Contact page has been opened. Kept until you clear it.
+        </li>
+        <li>
+          <code>bastos:allume</code>: the screen has already been turned on. Cleared when the tab closes.
         </li>
         <li>
           <code>bastos:consent:v1</code>: your choice on trackers, with its date and a random identifier. Only

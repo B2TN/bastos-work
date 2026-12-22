@@ -7,7 +7,9 @@ export interface Game {
   /** Page à ouvrir. */
   href: string;
   title: string;
-  /** Fond peint de la chaîne, voir `bandUrl`. */
+  /** Tracé de son nom, voir `titleUrl`. */
+  name: string;
+  /** Fond de la chaîne, voir `bandUrl`. */
   band: string;
 }
 

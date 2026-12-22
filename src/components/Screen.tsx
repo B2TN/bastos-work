@@ -2,15 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  type CSSProperties,
-  type MouseEvent,
-  type ReactNode,
-} from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react';
 import type { MainAction } from '@/data/channels';
 import { getDictionary } from '@/i18n/dictionary';
 import { home, screenPath, type Lang } from '@/i18n/routes';
@@ -49,7 +41,18 @@ function prepareZoom(canvas: HTMLCanvasElement, tile: HTMLElement, root: HTMLEle
   const source =
     video && video.readyState >= 2 ? video : image?.complete && image.naturalWidth ? image : null;
   if (!source) return null;
-  canvas.getContext('2d')?.drawImage(source, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext('2d');
+  context?.drawImage(source, 0, 0, canvas.width, canvas.height);
+  // Le nom est posé sur la vidéo : il part avec elle, à la même place.
+  const name = tile.querySelector<HTMLImageElement>('.film-title');
+  if (name?.complete && name.naturalWidth) {
+    const [box, face] = [
+      name.getBoundingClientRect(),
+      (tile.querySelector('.loop') ?? tile).getBoundingClientRect(),
+    ];
+    const k = canvas.width / face.width;
+    context?.drawImage(name, (box.x - face.x) * k, (box.y - face.y) * k, box.width * k, box.height * k);
+  }
   const from = (tile.querySelector('.tile-face') ?? tile).getBoundingClientRect();
   const to = stageRect(root);
   Object.assign(canvas.style, {
@@ -106,7 +109,6 @@ interface Props {
   launched?: boolean;
   /** Lien secondaire de la barre, par exemple « Paramètres » depuis une page légale. */
   secondary?: { href: string; label: string };
-  accent?: string;
   children: ReactNode;
 }
 
@@ -117,7 +119,6 @@ export function Screen({
   immersive = false,
   launched = false,
   secondary,
-  accent,
   children,
 }: Props) {
   const t = getDictionary(lang);
@@ -228,11 +229,7 @@ export function Screen({
   }, [close]);
 
   return (
-    <div
-      ref={root}
-      className={immersive ? 'screen screen-immersive' : 'screen'}
-      style={accent ? ({ '--accent': accent } as CSSProperties) : undefined}
-    >
+    <div ref={root} className={immersive ? 'screen screen-immersive' : 'screen'}>
       <div ref={shade} className="screen-shade" />
       <canvas ref={canvas} className="screen-zoom" width={640} height={360} aria-hidden="true" />
       <div ref={inner} className="screen-inner">

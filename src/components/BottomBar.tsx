@@ -18,7 +18,7 @@ export function BottomBar({ lang }: { lang: Lang }) {
   const { mailSeen } = usePrefs();
 
   return (
-    <nav className="bar" aria-label="Bastos">
+    <nav className="bar" aria-label="bastos.work">
       <Wave />
       <Link
         href={screenPath('settings', lang)}
@@ -33,7 +33,11 @@ export function BottomBar({ lang }: { lang: Lang }) {
           playSound('open');
         }}
       >
-        <span aria-hidden="true">Bastos</span>
+        <span aria-hidden="true">
+          bastos
+          <br />
+          .work
+        </span>
       </Link>
       <Clock lang={lang} inline />
       <MusicSign lang={lang} />

@@ -1,169 +1,229 @@
-import {
-  at,
-  Backdrop,
-  clamp,
-  cycle,
-  E,
-  G,
-  Grain,
-  hold,
-  L,
-  Light,
-  mix,
-  P,
-  Pool,
-  poly,
-  pulse,
-  R,
-  wave,
-} from './kit';
-import { BLACK, CREAM, Programme, SILVER, TvSet, WOOD } from './props';
+import { at, Backdrop, cycle, E, G, Grain, L, Light, P, Pool, poly, pulse, R, Tag, tube, wave } from './kit';
+import { MARK } from './about';
+import { BLACK, CREAM, LyingPencil, SILVER, WOOD } from './props';
 import type { Show } from './show';
 
-const Hand = ({ s = 1, press = 0 }: { s?: number; press?: number }) => (
-  <g transform={`scale(${s * (1 - press * 0.12)}) rotate(-12)`}>
-    <path
-      d="M-4 40C-16 30-22 16-18 11-14 7-8 12-5 17V0C-5-7 5-7 5 0V20C8 14 14 15 14 21 17 17 23 19 23 25V38C23 48 17 53 9 53H6C0 53-2 46-4 40Z"
-      fill="#fff"
-      stroke="#24476b"
-      strokeWidth={2.4}
-    />
-  </g>
-);
-
-/** Le menu du site, dans le téléviseur. */
-const Menu = ({ t, spot, open = 0 }: { t: number; spot: number; open?: number }) => {
-  const at2 = (i: number) => ({ x: -40.5 + (i % 4) * 27, y: -25 + Math.floor(i / 4) * 21 });
-  const place = at2(spot);
+/** Puce : corps noir, pattes dorées, nom gravé. */
+export const Chip = ({
+  w,
+  h,
+  name,
+  lit = 0,
+  size = 10,
+}: {
+  w: number;
+  h: number;
+  name?: string;
+  lit?: number;
+  size?: number;
+}) => {
+  const pins = Math.floor(w / 9);
   return (
     <>
-      <R x={-60} y={-44} w={120} h={88} f={['#fdfdfb', '#e3e8ea']} />
-      {Array.from({ length: 12 }, (_, i) => {
-        const { x, y } = at2(i);
-        const on = i === spot;
-        return (
-          <G key={i} x={x} y={y} s={on ? 1.1 : 1}>
-            <R
-              x={-12.5}
-              y={-9}
-              w={25}
-              h={18}
-              r={4}
-              f={on ? ['#8fe0fb', '#34beed'] : ['#f4f5f4', '#9aa5ac']}
-            />
-            {i < 9 ? (
-              <>
-                <clipPath id={`m${i}`}>
-                  <rect x={-11} y={-7.5} width={22} height={15} rx={3} />
-                </clipPath>
-                <g clipPath={`url(#m${i})`}>
-                  <g transform="scale(0.19)">
-                    <Programme i={i % 4} t={t} />
-                  </g>
-                </g>
-              </>
-            ) : (
-              <R x={-11} y={-7.5} w={22} h={15} r={3} f={['#c9d0d4', '#dbe1e4']} />
-            )}
-          </G>
-        );
-      })}
-      <P d="M-60 30H-38C-30 30-30 36-20 36H20C30 36 30 30 38 30H60V46H-60Z" f={['#f7f8f8', '#bfc8cd']} />
-      <L d="M-60 30H-38C-30 30-30 36-20 36H20C30 36 30 30 38 30H60" c="#58c8ee" w={1.6} />
-      <E x={-49} y={37} rx={6} f={['#fff', '#cfd7db']} />
-      <E x={49} y={37} rx={6} f={['#fff', '#cfd7db']} />
-      {open > 0 ? (
-        <G x={place.x * (1 - open)} y={place.y * (1 - open)} s={mix(0.19, 1, open)}>
-          <Programme i={spot % 4} t={t} />
-        </G>
+      {Array.from({ length: pins }, (_, i) => (
+        <R key={i} x={-w / 2 + 4 + i * ((w - 8) / pins)} y={-h / 2 - 4} w={3.4} h={h + 8} f="#e8c060" />
+      ))}
+      <Grain>
+        <R x={-w / 2} y={-h / 2} w={w} h={h} r={3} f={['#3a424e', '#20252e', '#14181f']} />
+      </Grain>
+      <circle cx={-w / 2 + 6} cy={-h / 2 + 6} r={1.8} fill="#0a0d12" />
+      {lit > 0.02 ? <R x={-w / 2} y={-h / 2} w={w} h={h} r={3} f="#5fd4ff" o={lit * 0.3} /> : null}
+      {name ? (
+        <Tag size={size} c="#dfe8ee" font="M PLUS Rounded 1c">
+          {name}
+        </Tag>
       ) : null}
     </>
   );
 };
-
-const Room = ({ children }: { children?: React.ReactNode }) => (
+const Condenser = ({ x, y, f = ['#5aa9d8', '#1f5f94'] }: { x: number; y: number; f?: readonly string[] }) => (
   <>
-    <Backdrop f={['#0d3a55', '#12607a', '#1b7f86']}>
-      {Array.from({ length: 17 }, (_, i) => (
-        <g key={i} opacity="0.28">
-          <rect x={-30 + i * 32} y={-20} width={13} height={220} fill="#0a3049" />
-          <rect x={-24.5 + i * 32} y={-20} width={1.6} height={220} fill="#f0b45a" />
-        </g>
-      ))}
-      <Light x={408} y={92} r={170} c="#ffd98a" o={0.75} />
-      <Light x={226} y={130} r={190} c="#a8dcff" o={0.3} />
-    </Backdrop>
-    {children}
-    <Grain soft>
-      <R x={-40} y={222} w={560} h={90} f={['#7b3f2a', '#3c1c1a']} />
+    <ellipse cx={x + 2} cy={y + 3} rx={7} ry={7} fill="#04140e" opacity="0.5" />
+    <Grain>
+      <E x={x} y={y} rx={7} f={f} />
+      <E x={x} y={y} rx={4.6} f={SILVER} />
     </Grain>
   </>
 );
-const Lamp = () => (
-  <G x={410} y={0}>
+export const Fan = ({ t, r = 25 }: { t: number; r?: number }) => (
+  <>
     <Grain>
-      <R x={-2.5} y={106} w={5} h={86} f={['#d8a552', '#7b4a14']} dir="c" />
-      <P d="M-20 196C-16 184 16 184 20 196Z" f={['#f2c46a', '#8a5418']} />
-      <P d="M-20 62H20L34 108H-34Z" f={['#ffe9b0', '#ffc65a', '#e08a2a']} dir="c" />
+      <E rx={r} f={['#2c333d', '#12161c']} />
     </Grain>
-    <L d="M-34 108H34M-20 62H20" c="#b8651a" w={2} />
+    <G r={t * 360}>
+      {[0, 1, 2, 3, 4].map((i) => (
+        <G key={i} r={i * 72}>
+          <path
+            d={`M-3 0C${-r * 0.5} ${-r * 0.4} ${-r * 0.3} ${-r * 0.85} ${r * 0.1} ${-r * 0.86}C${r * 0.24} ${-r * 0.5} ${r * 0.16} ${-r * 0.2} 3 0Z`}
+            fill="#8fa0ad"
+          />
+        </G>
+      ))}
+    </G>
+    <Grain>
+      <E rx={r * 0.28} f={SILVER} />
+    </Grain>
+  </>
+);
+const Screw = ({ x, y, r = 20 }: { x: number; y: number; r?: number }) => (
+  <G x={x} y={y}>
+    <ellipse cx={1.4} cy={2.4} rx={5} ry={5} fill="#04140e" opacity="0.5" />
+    <E rx={4.6} f={SILVER} />
+    <G r={r}>
+      <L d="M-2.600 0H2.600M0-2.600V2.600" c="#3a434c" w={1.3} />
+    </G>
   </G>
 );
-const Cabinet = () => (
+/** Tapis de découpe d'atelier. */
+const Mat = () => (
+  <Backdrop f={['#0f4358', '#125068', '#0b3346']}>
+    {Array.from({ length: 20 }, (_, i) => (
+      <path
+        key={i}
+        d={`M${-20 + i * 27} -30V300`}
+        stroke="#7cc6dc"
+        strokeWidth={i % 4 ? 0.4 : 0.9}
+        opacity={0.28}
+      />
+    ))}
+    {Array.from({ length: 12 }, (_, i) => (
+      <path
+        key={i}
+        d={`M-30 ${-14 + i * 27}H510`}
+        stroke="#7cc6dc"
+        strokeWidth={i % 4 ? 0.4 : 0.9}
+        opacity={0.28}
+      />
+    ))}
+    <Light x={150} y={40} r={300} c="#ffe2a8" o={0.5} />
+  </Backdrop>
+);
+const TRACES = [
+  'M170 124H206L218 136V150',
+  'M170 136H196L214 154H222',
+  'M282 146H312L322 134H344',
+  'M282 160H318L330 172H350',
+  'M240 178V196L228 208H178',
+  'M258 178V204H330L344 194',
+  'M160 160V186H176',
+] as const;
+
+/** La console du site, capot retiré : carte mère, ventilateur, nappe, vis rangées à côté. */
+const Hero = ({ t }: { t: number }) => (
   <>
-    <Pool x={226} y={246} w={420} />
+    <Mat />
+    {/* Capot posé derrière. */}
+    <G x={420} y={118} r={14}>
+      <rect
+        x={-52}
+        y={-58}
+        width={110}
+        height={132}
+        rx={14}
+        fill="#04141c"
+        opacity="0.5"
+        filter="url(#soft)"
+      />
+      <Grain>
+        <R x={-56} y={-66} w={112} h={132} r={14} f={['#fdfdfb', '#e4e8ea', '#b9c1c6']} />
+        <R x={-40} y={40} w={80} h={7} r={3.5} f={['#59636c', '#2b3138']} />
+      </Grain>
+      <G x={-13} y={-30} s={0.86}>
+        <path d={MARK} fill="#aeb8be" />
+      </G>
+    </G>
+    <rect x={104} y={92} width={282} height={148} rx={18} fill="#04141c" opacity="0.6" filter="url(#soft)" />
     <Grain>
-      <R x={36} y={194} w={400} h={11} r={2} f={['#d79a58', '#a3632f']} />
-      <R x={46} y={205} w={380} h={42} f={['#8a4c26', '#4d240f']} />
-      <R x={60} y={212} w={112} h={29} r={2} f={['#6b3518', '#3a1a0a']} />
-      <R x={300} y={212} w={112} h={29} r={2} f={['#6b3518', '#3a1a0a']} />
-      <E x={116} y={226} rx={3.6} f={['#ffe08a', '#a8620f']} />
-      <E x={356} y={226} rx={3.6} f={['#ffe08a', '#a8620f']} />
-      {/* Boîtier du site : une console plate, dessinée pour ce menu. */}
-      <R x={186} y={218} w={100} h={19} r={3} f={['#fbfbf8', '#cfd4d6', '#8d959b']} />
-      <R x={194} y={225} w={54} h={3} r={1.5} f="#2b3138" />
+      <R x={98} y={82} w={284} h={148} r={18} f={['#ffffff', '#dfe4e7', '#aab4ba']} />
     </Grain>
-    <circle cx={272} cy={228} r={2.6} fill="#5fd4ff" />
+    <R x={109} y={93} w={262} h={126} r={10} f={['#2a323a', '#1a2026']} />
+    <Grain>
+      <R x={116} y={99} w={248} h={114} r={5} f={['#1f9a6c', '#157a55', '#0c5a40']} />
+    </Grain>
+    {TRACES.map((d, i) => (
+      <g key={d}>
+        <L d={d} c="#8fe0b4" w={1.5} o={0.55} />
+        <path
+          d={d}
+          fill="none"
+          stroke="#fff6b8"
+          strokeWidth={2.6}
+          strokeLinecap="round"
+          pathLength={1}
+          strokeDasharray="0.14 1.2"
+          strokeDashoffset={0.14 - cycle(t, 2.5, i / 7) * 1.3}
+        />
+      </g>
+    ))}
+    <G x={146} y={130}>
+      <Fan t={t / 2.5} />
+    </G>
+    <G x={250} y={156}>
+      <Chip w={60} h={40} name="bastos" size={13} lit={0.5 + 0.5 * wave(t, 2.5)} />
+    </G>
+    <G x={332} y={122}>
+      <Chip w={42} h={18} />
+    </G>
+    <G x={204} y={112}>
+      <Chip w={34} h={14} />
+    </G>
+    <Condenser x={196} y={196} />
+    <Condenser x={176} y={176} f={['#ffb067', '#c4481c']} />
+    <Condenser x={340} y={186} />
+    <Condenser x={296} y={116} f={['#ffb067', '#c4481c']} />
+    <G x={262} y={202}>
+      <Grain>
+        <R x={-26} y={-5} w={52} h={11} r={2} f={['#f4f5f2', '#b8c0c4']} />
+      </Grain>
+      {Array.from({ length: 9 }, (_, i) => (
+        <rect key={i} x={-22 + i * 5} y={-2} width={2.4} height={5} fill="#3a434c" />
+      ))}
+    </G>
+    {[
+      [124, 107],
+      [356, 107],
+      [124, 205],
+      [356, 205],
+    ].map(([x, y], i) => (
+      <Screw key={i} x={x!} y={y!} r={i * 25} />
+    ))}
+    {/* Nappe reliée au capot, tournevis et vis posés sur le tapis. */}
+    <Grain>
+      <P
+        d={tube(
+          [
+            [288, 202],
+            [330, 232],
+            [392, 224],
+            [414, 184],
+          ],
+          [9, 9, 9, 9],
+        )}
+        f={['#ffb067', '#d2551f']}
+      />
+    </Grain>
+    <G x={56} y={104} r={78}>
+      <rect x={-50} y={2} width={120} height={8} rx={4} fill="#04141c" opacity="0.55" filter="url(#soft)" />
+      <Grain>
+        <R x={8} y={-2.5} w={62} h={5} r={1} f={SILVER} />
+        <R x={-46} y={-8} w={56} h={16} r={7} f={['#f26a3a', '#c6381d', '#8a2512']} />
+      </Grain>
+    </G>
+    <circle cx={352} cy={222} r={3} fill="#5fd4ff" />
+    <circle cx={352} cy={222} r={8} fill="#5fd4ff" opacity={0.25 + 0.2 * wave(t, 2.5)} />
+    {[
+      [40, 206],
+      [58, 214],
+      [48, 226],
+    ].map(([x, y], i) => (
+      <Screw key={i} x={x!} y={y!} r={i * 40} />
+    ))}
   </>
 );
-
-const Hero = ({ t }: { t: number }) => {
-  // La main vise trois chaînes, puis en ouvre une en plein écran.
-  const path = [0, 6, 1, 1, 0];
-  const u = cycle(t, 5) * 5;
-  const n = Math.min(3, Math.floor(u / 0.8));
-  const open = hold(u, 2.35, 2.85, 4.1, 4.6);
-  const bump = pulse(u, 2.3, 0.5) + pulse(u, 4.1, 0.4) * 0.6;
-  const spot = path[n]!;
-  const to = (i: number) => ({ x: -40.5 + (i % 4) * 27, y: -25 + Math.floor(i / 4) * 21 });
-  const k =
-    u > 4.55 ? at(u, 4.55, 0.4, 'power2.inOut') : u < 2.4 ? at(u % 0.8, 0.3, 0.45, 'power2.inOut') : 0;
-  const [a, b] = [to(spot), to(path[n + 1]!)];
-  return (
-    <>
-      <Room />
-      <Lamp />
-      <Cabinet />
-      <G x={214} y={126 - bump * 5} s={1.08 + bump * 0.02} r={bump * 1.6}>
-        <TvSet t={0} antenna={false}>
-          <Menu t={t} spot={spot} open={open} />
-          <G x={mix(a.x, b.x, k) + 2} y={mix(a.y, b.y, k) + 2} o={1 - clamp(open * 2)}>
-            <Hand s={0.5} press={pulse(u, 2.15, 0.3)} />
-          </G>
-        </TvSet>
-      </G>
-      <circle cx={272} cy={228} r={7} fill="#5fd4ff" opacity={0.25 + 0.2 * wave(t, 2.5)} />
-    </>
-  );
-};
 
 /** Planche à dessin : le menu, tracé à la main. */
 const Draft = ({ t }: { t: number }) => {
   const draw = (i: number) => at(t, 0.3 + i * 0.13, 0.4, 'power1.inOut');
-  const tip = clamp((t - 0.3) / 2.3);
-  const cell = Math.min(11, Math.floor(tip * 12));
-  const px = 118 + (cell % 4) * 66 + 24 * ((tip * 12) % 1);
-  const py = 62 + Math.floor(cell / 4) * 42 + 14;
   const colour = (i: number) => at(t, 2.6 + (i % 4) * 0.12 + Math.floor(i / 4) * 0.1, 0.5, 'power2.out');
   return (
     <>
@@ -227,13 +287,8 @@ const Draft = ({ t }: { t: number }) => {
           k={at(t, 1.9, 0.8, 'power1.inOut')}
         />
       </G>
-      <G x={mix(px, 450, at(t, 2.7, 0.6))} y={mix(py, 120, at(t, 2.7, 0.6))} r={32}>
-        <path d="M4 6L14-8H26V-96H14Z" fill="#1c0a04" opacity="0.4" filter="url(#soft)" />
-        <Grain>
-          <P d="M0 0L-5-14H5Z" f={['#f6d9a8', '#d19b5c']} dir="c" />
-          <R x={-5} y={-90} w={10} h={76} f={['#ff8a5c', '#d2431f', '#7d1f0c']} dir="c" />
-          <R x={-5} y={-96} w={10} h={7} f={SILVER} dir="c" />
-        </Grain>
+      <G x={400} y={236} r={-9}>
+        <LyingPencil long={70} />
       </G>
       <G x={60} y={226} r={-4}>
         <Grain>
@@ -352,12 +407,11 @@ const Controls = ({ t }: { t: number }) => {
 export const site: Show = {
   title: { fr: 'Ce site', en: 'This site' },
   look: {
-    font: '"M PLUS Rounded 1c"',
+    font: 'm-plus-rounded-1c',
     weight: 800,
-    size: 52,
-    f: ['#ffffff', '#e4eef2', '#9fc6d8'],
-    edge: '#2b6f94',
-    y: 52,
+    size: 54,
+    f: ['#ffffff', '#d3eef8', '#7cc4e4'],
+    edge: '#0a3346',
   },
   Hero,
   shots: [Draft, Controls],

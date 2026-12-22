@@ -3,14 +3,18 @@ import type { Lang, Localized } from '../i18n/routes.ts';
 
 /**
  * Ajouter un projet = ajouter une entrée dans `projects`, plus son film dans video/src.
- * « Ce site », « Compétences » et « À propos » restent toujours en dernier ; les cases vides se complètent seules.
+ * « Ce site », « Compétences » et « À propos » restent toujours en dernier ; les cases vides se complètent seules.
  */
 /** Nom des fichiers de la chaîne dans public/films (dessinés dans video/src). */
 export type FilmId = 'agent' | 'iptv' | 'studoo' | 'olympus' | 'gunbam' | 'lab' | 'site' | 'skills' | 'about';
 
-/** Leur nom est peint dans l'image : il existe donc un film par langue. */
+/** Univers d'une page lancée : sa palette, sa typographie et son décor (src/components/worlds, src/app/worlds.css). */
+export type World = 'aero' | 'olympus' | 'skills' | 'site' | 'lab' | 'about';
+
+/** Nom de la chaîne en tracés fixes (video/titres.mjs), posé sur la vidéo. Un second fichier quand l'anglais diffère. */
 const TRANSLATED: FilmId[] = ['agent', 'site', 'skills', 'about'];
-export const filmName = (film: FilmId, lang: Lang) => (TRANSLATED.includes(film) ? `${film}-${lang}` : film);
+export const titleUrl = (film: FilmId, lang: Lang) =>
+  `/titres/${film}${lang === 'en' && TRANSLATED.includes(film) ? '-en' : ''}.svg`;
 
 /** Durée d'une scène de film, en secondes. À garder égale à SCENE dans video/src/kit.tsx. */
 export const FILM_SCENE = 4.5;
@@ -25,8 +29,8 @@ export type MainAction =
   | { kind: 'install' };
 
 /**
- * Ce que fait « Démarrer » sur l'écran de lancement.
- * `page` : lance la page de la chaîne, comme un jeu. `soon` : bouton « Bientôt », éteint, et pas de page.
+ * Ce que fait « Démarrer » sur l'écran de lancement.
+ * `page` : lance la page de la chaîne, comme un jeu. `soon` : bouton « Bientôt », éteint, et pas de page.
  * `{ href }` : ouvre directement cette adresse, sans page intermédiaire.
  */
 export type Start = 'page' | 'soon' | { href: string };
@@ -58,14 +62,10 @@ export interface Channel {
   stack: string[];
   platforms?: Localized;
   license?: string;
-  /** Couleur d'accent de la page (doit rester lisible avec du texte blanc). */
-  color: string;
   film: FilmId;
   start: Start;
   /** Une phrase courte par scène du film. */
   pitch: [Localized, Localized, Localized];
-  /** Comment l'obtenir ou l'utiliser, étape par étape. */
-  access?: Localized[];
   install?: Install;
   action: MainAction | null;
   links?: { label: Localized; href: string }[];
@@ -73,8 +73,8 @@ export interface Channel {
   captures?: Capture[];
   /** Rappel pour `npm run placeholders` ; jamais affiché sur le site. */
   missingCaptures?: Localized;
-  /** Contenu particulier rendu sous la description. */
-  extra?: 'about' | 'skills' | 'lab';
+  /** Univers de la page derrière « Démarrer ». Toute chaîne `start: 'page'` en a un. */
+  world?: World;
   notice?: Localized;
 }
 
@@ -93,28 +93,17 @@ const projects: Channel[] = [
     title: { fr: 'IA Agent', en: 'AI Agent' },
     subtitle: { fr: 'Agents IA et automatisation', en: 'AI agents and automation' },
     description: {
-      fr: 'Des agents qui exécutent une tâche du début à la fin : lire une demande, choisir le bon outil, agir, puis rendre compte. La règle de départ est simple : l’agent propose, une personne valide tout ce qui ne se rattrape pas.',
+      fr: 'Des agents qui exécutent une tâche du début à la fin : lire une demande, choisir le bon outil, agir, puis rendre compte. La règle de départ est simple : l’agent propose, une personne valide tout ce qui ne se rattrape pas.',
       en: 'Agents that carry a task from start to finish: read a request, pick the right tool, act, then report back. The starting rule is simple: the agent proposes, and a person approves anything that cannot be undone.',
     },
     status: 'development',
     statusNote: { fr: 'pas encore de dépôt public', en: 'no public repository yet' },
     stack: ['Python', 'TypeScript', 'API de modèles de langage', 'MCP'],
-    color: '#0b7a70',
     film: 'agent',
     pitch: [
       { fr: 'Un agent lit votre demande.', en: 'An agent reads your request.' },
       { fr: 'Il choisit le bon outil, puis agit.', en: 'It picks the right tool, then acts.' },
       { fr: 'Vous validez avant tout envoi.', en: 'You approve before anything is sent.' },
-    ],
-    access: [
-      {
-        fr: 'Rien à télécharger pour l’instant : il n’y a pas encore de dépôt public.',
-        en: 'Nothing to download for now: there is no public repository yet.',
-      },
-      {
-        fr: 'Une tâche répétitive à confier à un agent ? Décrivez-la dans le formulaire de contact.',
-        en: 'Got a repetitive task for an agent? Describe it in the contact form.',
-      },
     ],
     action: { kind: 'contact', label: { fr: 'En parler', en: 'Talk about it' } },
     features: [
@@ -155,8 +144,8 @@ const projects: Channel[] = [
     stack: ['Flutter', 'Dart', 'media_kit (libmpv)', 'Drift'],
     platforms: same('Android TV, Fire TV, Windows'),
     license: 'GPL-3.0',
-    color: '#0a5fb4',
     film: 'iptv',
+    world: 'aero',
     pitch: [
       { fr: 'Votre liste IPTV, sur la télé ou le PC.', en: 'Your IPTV playlist, on the TV or the PC.' },
       { fr: 'Tout se pilote à la télécommande.', en: 'Everything works with the remote.' },
@@ -211,7 +200,7 @@ const projects: Channel[] = [
         },
       ],
       warning: {
-        fr: 'Windows peut afficher « Windows a protégé votre ordinateur » : l’application n’a pas de signature payante. Choisissez « Informations complémentaires », puis « Exécuter quand même ». Aero IPTV ne fournit aucune chaîne ni aucun contenu.',
+        fr: 'Windows peut afficher « Windows a protégé votre ordinateur » : l’application n’a pas de signature payante. Choisissez « Informations complémentaires », puis « Exécuter quand même ». Aero IPTV ne fournit aucune chaîne ni aucun contenu.',
         en: 'Windows may show “Windows protected your PC”, because the app has no paid signature. Choose “More info”, then “Run anyway”. Aero IPTV provides no channels and no content.',
       },
     },
@@ -226,7 +215,7 @@ const projects: Channel[] = [
       {
         title: { fr: 'Fait pour le canapé', en: 'Made for the couch' },
         text: {
-          fr: 'Chaque écran se pilote à la croix directionnelle ; souris et clavier sous Windows.',
+          fr: 'Chaque écran se pilote à la croix directionnelle ; souris et clavier sous Windows.',
           en: 'Every screen works with the D-pad, plus mouse and keyboard on Windows.',
         },
       },
@@ -268,7 +257,7 @@ const projects: Channel[] = [
         width: 1200,
         height: 120,
         alt: {
-          fr: 'Bas du lecteur d’Aero IPTV : barre de progression, pause, volume, version, sous-titres',
+          fr: 'Bas du lecteur d’Aero IPTV : barre de progression, pause, volume, version, sous-titres',
           en: 'Bottom of the Aero IPTV player: progress bar, pause, volume, version, subtitles',
         },
         caption: {
@@ -291,29 +280,14 @@ const projects: Channel[] = [
     stack: ['Python', 'FastAPI', 'JavaScript', 'Vite', 'Postgres', 'Google Drive', 'Azure AI'],
     platforms: { fr: 'Navigateur, ordinateur et téléphone', en: 'Browser, computer and phone' },
     license: 'GPL-3.0',
-    color: '#b02a6b',
     film: 'studoo',
     pitch: [
-      { fr: 'Enregistrez un cours : Studoo l’écrit.', en: 'Record a lesson: Studoo writes it down.' },
+      { fr: 'Enregistrez un cours : Studoo l’écrit.', en: 'Record a lesson: Studoo writes it down.' },
       {
         fr: 'Il en fait des fiches, podcasts, vidéos et exercices.',
         en: 'It makes notes, podcasts, videos and exercises.',
       },
       { fr: 'Et vous révisez pour de vrai.', en: 'And you really get to study.' },
-    ],
-    access: [
-      {
-        fr: 'Ouvrez Studoo dans votre navigateur. C’est gratuit, il n’y a rien à installer.',
-        en: 'Open Studoo in your browser. It is free, with nothing to install.',
-      },
-      {
-        fr: 'Reliez votre Google Drive : c’est là que vos cours sont rangés.',
-        en: 'Connect your Google Drive: that is where your lessons are stored.',
-      },
-      {
-        fr: 'Ajoutez un enregistrement ou la photo d’une feuille, puis choisissez quoi en faire.',
-        en: 'Add a recording or a photo of a sheet, then choose what to make from it.',
-      },
     ],
     action: {
       kind: 'external',
@@ -363,7 +337,7 @@ const projects: Channel[] = [
         width: 1280,
         height: 860,
         alt: {
-          fr: 'Accueil de Studoo : page de cahier quadrillé, post-it et surligneur',
+          fr: 'Accueil de Studoo : page de cahier quadrillé, post-it et surligneur',
           en: 'Studoo home page: squared notebook paper, sticky notes and highlighter',
         },
       },
@@ -383,7 +357,7 @@ const projects: Channel[] = [
         width: 1280,
         height: 562,
         alt: {
-          fr: 'Tableau de bord de Studoo : les outils en post-it de couleur',
+          fr: 'Tableau de bord de Studoo : les outils en post-it de couleur',
           en: 'Studoo dashboard: tools shown as coloured sticky notes',
         },
       },
@@ -395,15 +369,15 @@ const projects: Channel[] = [
     title: 'Olympus Overlay',
     subtitle: { fr: 'Overlay League of Legends léger', en: 'Lightweight League of Legends overlay' },
     description: {
-      fr: 'Un overlay pour Windows qui accompagne la partie, du salon à la fin du match : stats des joueurs, builds et runes de la méta du moment, liste d’objets qui s’adapte et écart d’or en direct. Sans compte ni clé d’API.',
+      fr: 'Un overlay pour Windows qui accompagne la partie, du salon à la fin du match : stats des joueurs, builds et runes de la méta du moment, liste d’objets qui s’adapte et écart d’or en direct. Sans compte ni clé d’API.',
       en: 'A Windows overlay that follows you from the lobby to the end of the game: player stats, current meta builds and runes, an item list that adapts, and a live gold difference. No account and no API key.',
     },
     status: 'live',
     stack: ['Python'],
     platforms: same('Windows'),
     license: 'MIT',
-    color: '#7d5a12',
     film: 'olympus',
+    world: 'olympus',
     pitch: [
       { fr: 'Un compagnon léger pour League of Legends.', en: 'A light companion for League of Legends.' },
       { fr: 'Runes et objets s’adaptent à la partie.', en: 'Runes and items adapt to the game.' },
@@ -437,7 +411,7 @@ const projects: Channel[] = [
         },
       ],
       warning: {
-        fr: 'Windows peut signaler un éditeur inconnu : le fichier n’a pas de signature payante. Choisissez « Informations complémentaires », puis « Exécuter quand même ».',
+        fr: 'Windows peut signaler un éditeur inconnu : le fichier n’a pas de signature payante. Choisissez « Informations complémentaires », puis « Exécuter quand même ».',
         en: 'Windows may warn about an unknown publisher, because the file has no paid signature. Choose “More info”, then “Run anyway”.',
       },
     },
@@ -488,7 +462,7 @@ const projects: Channel[] = [
         width: 1280,
         height: 454,
         alt: {
-          fr: 'Écran de chargement : une fiche de stats sous chaque joueur',
+          fr: 'Écran de chargement : une fiche de stats sous chaque joueur',
           en: 'Loading screen: a stats card under each player',
         },
       },
@@ -498,7 +472,7 @@ const projects: Channel[] = [
         width: 1000,
         height: 330,
         alt: {
-          fr: 'En partie : liste d’objets, minicarte et écart d’or',
+          fr: 'En partie : liste d’objets, minicarte et écart d’or',
           en: 'In game: item list, minimap and gold difference',
         },
       },
@@ -514,29 +488,18 @@ const projects: Channel[] = [
     title: 'Gunbam Evolution',
     subtitle: { fr: 'Jeu Roblox en équipe', en: 'Team game on Roblox' },
     description: {
-      fr: 'Un jeu de tir en équipe sur Roblox, où chacun pilote un Mobile Block avec ses propres capacités. Le jeu est jouable en interne ; les unités, les cartes et l’interface sont en cours de refonte visuelle.',
+      fr: 'Un jeu de tir en équipe sur Roblox, où chacun pilote un Mobile Block avec ses propres capacités. Le jeu est jouable en interne ; les unités, les cartes et l’interface sont en cours de refonte visuelle.',
       en: 'A team shooter on Roblox where each player pilots a Mobile Block with its own abilities. The game is playable internally; units, maps and interface are being redrawn.',
     },
     status: 'development',
     statusNote: { fr: 'refonte en cours', en: 'being reworked' },
     stack: ['Roblox Studio', 'Luau', 'Blender'],
     platforms: same('Roblox'),
-    color: '#b3421a',
     film: 'gunbam',
     pitch: [
       { fr: 'Pilotez votre Mobile Block.', en: 'Pilot your own Mobile Block.' },
       { fr: 'Deux équipes, une arène, sur Roblox.', en: 'Two teams, one arena, on Roblox.' },
       { fr: 'Le jeu fait peau neuve en ce moment.', en: 'The game is getting a new look right now.' },
-    ],
-    access: [
-      {
-        fr: 'Le jeu n’est pas encore ouvert au public : il tourne en interne pendant sa refonte.',
-        en: 'The game is not open to the public yet: it runs internally while it is reworked.',
-      },
-      {
-        fr: 'Le lien Roblox apparaîtra ici à l’ouverture. Aucune date n’est annoncée.',
-        en: 'The Roblox link will appear here once it opens. No date is announced.',
-      },
     ],
     action: identity.gunbamUrl
       ? {
@@ -581,15 +544,14 @@ const projects: Channel[] = [
     },
     status: 'open',
     stack: [],
-    color: '#5b3fa8',
     film: 'lab',
     pitch: [
-      { fr: 'Mes projets de BUT informatique.', en: 'My computer science projects.' },
-      { fr: 'Et des essais, pour apprendre.', en: 'And experiments, to learn.' },
-      { fr: 'Un bon essai peut devenir une chaîne.', en: 'A good one can become a channel.' },
+      { fr: 'L’atelier où j’apprends.', en: 'The workshop where I learn.' },
+      { fr: 'Trois projets de BUT sur l’étagère.', en: 'Three degree projects on the shelf.' },
+      { fr: 'Et des essais, épinglés au tableau.', en: 'And experiments, pinned to the board.' },
     ],
     action: { kind: 'external', href: site.repository, label: { fr: 'Voir le code', en: 'See the code' } },
-    extra: 'lab',
+    world: 'lab',
   },
 ];
 
@@ -607,51 +569,14 @@ const pinned: Channel[] = [
     status: 'live',
     stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'Remotion', 'Cloudflare Pages'],
     platforms: { fr: 'Navigateur, ordinateur et téléphone', en: 'Browser, computer and phone' },
-    color: '#345c94',
     film: 'site',
+    world: 'site',
     pitch: [
       { fr: 'Un menu de console, dans le navigateur.', en: 'A console menu, in the browser.' },
       { fr: 'Entièrement dessiné et codé pour ce site.', en: 'Drawn and coded from scratch for this site.' },
       { fr: 'Au clavier, à la souris ou au doigt.', en: 'By keyboard, mouse or touch.' },
     ],
-    access: [
-      { fr: 'Vous y êtes : rien à installer.', en: 'You are on it: nothing to install.' },
-      {
-        fr: 'Le code est public sur GitHub, films des chaînes compris.',
-        en: 'The code is public on GitHub, channel films included.',
-      },
-    ],
     action: { kind: 'external', href: site.repository, label: { fr: 'Voir le code', en: 'See the code' } },
-    features: [
-      {
-        title: { fr: 'Dessiné en code', en: 'Drawn in code' },
-        text: {
-          fr: 'Miniatures et films des chaînes sont dessinés et animés en React, avec Remotion ; les sons sont calculés en direct.',
-          en: 'Channel thumbnails and films are drawn and animated in React with Remotion; sounds are computed live.',
-        },
-      },
-      {
-        title: { fr: 'Au clavier aussi', en: 'Keyboard friendly' },
-        text: {
-          fr: 'Flèches pour choisir, Entrée pour ouvrir, Échap pour revenir à la chaîne de départ.',
-          en: 'Arrows to choose, Enter to open, Escape to return to the channel you left.',
-        },
-      },
-      {
-        title: { fr: 'Des pages prêtes d’avance', en: 'Pages ready in advance' },
-        text: {
-          fr: 'Tout est généré à la compilation. Seul le formulaire de contact passe par une fonction serveur.',
-          en: 'Everything is generated at build time. Only the contact form uses a server function.',
-        },
-      },
-      {
-        title: { fr: 'Aucun traceur', en: 'No trackers' },
-        text: {
-          fr: 'Pas de mesure d’audience ni de publicité. Les réglages restent dans votre navigateur.',
-          en: 'No analytics and no advertising. Settings stay in your browser.',
-        },
-      },
-    ],
     notice: {
       fr: 'Interface inspirée des menus de console des années 2000. Projet non affilié à Nintendo.',
       en: 'Interface inspired by console menus of the 2000s. This project is not affiliated with Nintendo.',
@@ -661,64 +586,48 @@ const pinned: Channel[] = [
     slug: 'competences',
     start: 'page',
     title: { fr: 'Compétences', en: 'Skills' },
-    subtitle: { fr: 'Cinq terrains, un projet pour chacun', en: 'Five fields, one project for each' },
+    subtitle: {
+      fr: 'Sept compétences, des projets pour chacune',
+      en: 'Seven skills, projects behind each one',
+    },
     description: {
-      fr: 'Pas de jauges ni de pourcentages : chaque compétence renvoie au projet où elle a servi.',
-      en: 'No gauges and no percentages: each skill links to the project where it was used.',
+      fr: 'Choisissez une compétence. Sa jauge ne note rien : un cran allumé, c’est un projet où elle a servi.',
+      en: 'Pick a skill. Its gauge is not a grade: each lit notch is a project where it was used.',
     },
     status: 'open',
     stack: [],
-    color: '#0b6c92',
     film: 'skills',
     pitch: [
-      { fr: 'Cinq terrains de jeu.', en: 'Five fields to play in.' },
-      { fr: 'Un vrai projet pour chacun.', en: 'A real project for each one.' },
-      { fr: 'Sans jauge ni pourcentage.', en: 'No gauges, no percentages.' },
-    ],
-    access: [
-      {
-        fr: 'Ouvrez la chaîne liée à une compétence pour voir où elle a servi.',
-        en: 'Open the channel linked to a skill to see where it was used.',
-      },
-      {
-        fr: 'Un besoin précis ? Passez par le formulaire de contact.',
-        en: 'Something specific in mind? Use the contact form.',
-      },
+      { fr: 'Choisissez une compétence.', en: 'Pick a skill.' },
+      { fr: 'Elle mène à de vrais projets.', en: 'It leads to real projects.' },
+      { fr: 'Un cran de jauge, un projet.', en: 'One notch, one project.' },
     ],
     action: { kind: 'contact', label: { fr: 'Proposer un projet', en: 'Suggest a project' } },
-    extra: 'skills',
+    world: 'skills',
   },
   {
     slug: 'a-propos',
     start: 'page',
     title: { fr: 'À propos', en: 'About' },
-    subtitle: { fr: 'Emmanuel Bastos, Bastos Dev', en: 'Emmanuel Bastos, Bastos Dev' },
+    subtitle: {
+      fr: 'Emmanuel Bastos, étudiant et développeur',
+      en: 'Emmanuel Bastos, student and developer',
+    },
     description: {
-      fr: 'Je m’appelle Emmanuel Bastos et je développe sous le nom de Bastos Dev. Je construis des applications que j’ai envie d’utiliser moi-même : un lecteur pour la télé, un site pour réviser, un overlay de jeu. Le code de mes projets publiés est ouvert.',
-      en: 'My name is Emmanuel Bastos and I develop under the name Bastos Dev. I build apps that I want to use myself: a player for the TV, a study site, a game overlay. The code of my published projects is open.',
+      fr: 'Je m’appelle Emmanuel Bastos et je suis étudiant en BUT informatique. Je construis des applications que j’ai envie d’utiliser moi-même : un lecteur pour la télé, un site pour réviser, un overlay de jeu. Le code de mes projets publiés est ouvert.',
+      en: 'My name is Emmanuel Bastos and I study computer science in France. I build apps that I want to use myself: a player for the TV, a study site, a game overlay. The code of my published projects is open.',
     },
     status: 'open',
     stack: [],
-    color: '#0b6c92',
     film: 'about',
     pitch: [
-      { fr: 'Bonjour, ici Bastos Dev.', en: 'Hello, this is Bastos Dev.' },
+      { fr: 'Bienvenue au village.', en: 'Welcome to the village.' },
       { fr: 'Des applications que j’ai envie d’utiliser.', en: 'Apps I want to use myself.' },
-      { fr: 'Un projet en tête ? Écrivez-moi.', en: 'Got a project in mind? Write to me.' },
-    ],
-    access: [
-      {
-        fr: 'Le formulaire de contact arrive directement dans ma boîte.',
-        en: 'The contact form lands straight in my inbox.',
-      },
-      {
-        fr: 'Le code de mes projets publiés est sur GitHub.',
-        en: 'The code of my published projects is on GitHub.',
-      },
+      { fr: 'Un projet en tête ? Écrivez-moi.', en: 'Got a project in mind? Write to me.' },
     ],
     action: { kind: 'contact', label: { fr: 'Me contacter', en: 'Contact me' } },
     links: [{ label: { fr: 'Profil GitHub', en: 'GitHub profile' }, href: site.github }],
-    extra: 'about',
+    world: 'about',
   },
 ];
 
@@ -747,5 +656,5 @@ export const localize = (value: string | Localized, lang: 'fr' | 'en') =>
 export const filmUrl = (name: string, suffix: string) =>
   `/films/${name}${suffix}?v=${process.env.FILMS_VERSION}`;
 
-/** Fond peint d'une chaîne, pour le bandeau de sa page et l'écran de démarrage (video/bandes.py). */
+/** Fond d'une chaîne, derrière son film et sur l'écran de démarrage (video/src/art.tsx). */
 export const bandUrl = (film: FilmId) => `/bandes/${film}.webp`;

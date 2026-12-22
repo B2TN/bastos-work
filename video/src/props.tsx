@@ -233,12 +233,10 @@ const Picture = ({ i, t }: { i: number; t: number }) => {
 };
 
 export const Cloud = ({ f = ['#fff3dc', '#efcfa8', '#b98f8c'] }: { f?: readonly string[] }) => (
-  <Grain soft>
-    <P
-      d="M-46 12C-60 12-60-6-44-6-42-22-20-26-12-14-4-30 24-28 26-10 40-16 54-4 48 8 47 12 44 12 40 12Z"
-      f={f}
-    />
-  </Grain>
+  <P
+    d="M-46 12C-60 12-60-6-44-6-42-22-20-26-12-14-4-30 24-28 26-10 40-16 54-4 48 8 47 12 44 12 40 12Z"
+    f={f}
+  />
 );
 
 /** Télécommande de salon. `press` : direction enfoncée. */
@@ -388,65 +386,113 @@ export const Mech = ({
   );
 };
 
-/** Casque corinthien de bronze, panache rouge. */
-export const Helmet = ({ t, glow = 1, turn = 0 }: { t: number; glow?: number; turn?: number }) => {
-  // Le panache traîne derrière la tête quand elle tourne.
-  const turnLag = turn === 0 ? 0 : 20;
-  /** La face glisse sur le casque : il paraît tourner, pas seulement pencher. */
-  const face = turn * 11;
-  const bronze = ['#ffe3a1', '#dc9a3d', '#955419', '#4a230b'] as const;
+/** Casque corinthien de bronze, vu de face : strictement symétrique. Le panache seul bouge. */
+export const Helmet = ({ t, glow = 1 }: { t: number; glow?: number }) => {
+  const bronze = ['#ffdf98', '#d8953a', '#97581c', '#5a2d0f'] as const;
+  const cheek = 'M-47-4C-46 26-40 48-27 62-17 57-10 46-7 32L-7 8C-20 14-36 10-47-4Z';
+  const eye = 'M-39-5C-31-17-15-16-7-5L-9 7C-19 12-32 9-39-5Z';
   return (
     <>
       <Grain>
-        {Array.from({ length: 19 }, (_, i) => {
-          const a = ((i - 9) / 9) * 1.18;
-          const sway = wave(t, 2.5, i * 0.05) * 5 - wave(t, 5, -0.09) * turnLag;
-          const long = 74 - Math.abs(i - 9) * 1.4;
+        {Array.from({ length: 17 }, (_, i) => {
+          const a = ((i - 8) / 8) * 1.12;
+          const sway = wave(t, 2.5, Math.abs(i - 8) * 0.05) * 2.6 * Math.sign(i - 8 || 1);
+          const long = 76 - Math.abs(i - 8) * 1.8;
           return (
             <P
               key={i}
               d={tube(
                 [
-                  [Math.sin(a) * 40, -30 - Math.cos(a) * 22],
-                  [Math.sin(a) * 58 + sway * 0.4, -30 - Math.cos(a) * 44],
+                  [Math.sin(a) * 38, -30 - Math.cos(a) * 22],
+                  [Math.sin(a) * 56 + sway * 0.4, -30 - Math.cos(a) * 44],
                   [Math.sin(a) * long + sway, -30 - Math.cos(a) * long],
                 ],
                 [11, 12, 5],
               )}
-              f={i % 2 ? ['#ff6a45', '#c62a1c', '#7a1014'] : ['#e8452e', '#a01a17', '#5b0a10']}
+              f={i % 2 ? ['#f2593a', '#b8231c'] : ['#d63a28', '#8c1518']}
             />
           );
         })}
       </Grain>
+      <P d="M-40-20H40V10C34 34 18 42 0 42S-34 34-40 10Z" f="#0d0608" />
       <Grain>
-        <P
-          d="M-47 0C-52-40-30-62 0-62S52-40 47 0C46 26 40 48 26 62 18 58 10 48 7 34V6H-7V34C-10 48-18 58-26 62-40 48-46 26-47 0Z"
-          f={bronze}
-          dir="c"
-        />
-        <P d="M-49-52C-30-70 30-70 49-52L45-44C28-60-28-60-45-44Z" f={['#fff0bd', '#b97325']} />
-        <G x={face}>
-          <P d="M-38-4C-30-16-14-14-6-4L-8 8C-18 12-32 10-38-4Z" f="#120808" />
-          <P d="M38-4C30-16 14-14 6-4L8 8C18 12 32 10 38-4Z" f="#120808" />
-          <P d="M-7 2L-4 34C-2 38 2 38 4 34L7 2 4-14H-4Z" f={bronze} dir="c" />
-        </G>
+        {/* Calotte. */}
+        <P d="M-48-4C-54-42-32-64 0-64S54-42 48-4C36-18 20-18 8-8H-8C-20-18-36-18-48-4Z" f={bronze} />
+        {/* Joues, l'une en miroir de l'autre. */}
+        <path d={cheek} fill="#b9752a" />
+        <path d={cheek} fill="#b9752a" transform="scale(-1 1)" />
+        {/* Nasal. */}
+        <P d="M-8-12H8L6 30C3 36-3 36-6 30Z" f={['#ffdf98', '#c9842f']} />
       </Grain>
-      <G x={face}>
-        <L d="M-38-8C-30-20-14-18-5-8M38-8C30-20 14-18 5-8" c="#ffe9b0" w={2.2} />
-      </G>
-      <L d="M-43 14C-41 32-36 46-27 57M43 14C41 32 36 46 27 57" c="#ffe0a0" w={1.4} o={0.7} />
-      <L d="M-36-34C-28-48-14-54-2-55" c="#fff6d8" w={3} o={0.75} />
-      {[-20, 20].map((x) => (
-        <G key={x} x={x + face * 1.25} y={0} o={glow}>
-          <E rx={10} ry={5} f="#ff9d2e" o={0.35} />
-          <E rx={5.4} ry={2.8} f={['#fffbe0', '#ffc648']} />
-        </G>
+      {[1, -1].map((side) => (
+        <g key={side} transform={`scale(${side} 1)`}>
+          <path d={eye} fill="#0d0608" />
+          <L d="M-41-7C-32-21-15-20-6-8" c="#ffe9b0" w={2.6} />
+          <L d="M-43 8C-41 30-36 45-28 56" c="#ffd98a" w={1.6} o={0.8} />
+          <G x={-22} y={-2} o={glow}>
+            <E rx={11} ry={6} f="#ff9d2e" o={0.35} />
+            <E rx={6} ry={3} f={['#fffbe0', '#ffc648']} />
+          </G>
+        </g>
       ))}
       <Grain>
-        {[-30, -15, 0, 15, 30].map((x) => (
-          <E key={x} x={x} y={-52 + Math.abs(x) * 0.18} rx={2} f={['#fff3c4', '#7b4212']} />
-        ))}
+        <P d="M-50-44C-30-60 30-60 50-44L46-35C28-50-28-50-46-35Z" f={['#fff0bd', '#c78a2c']} />
       </Grain>
+      {[-30, -15, 0, 15, 30].map((x) => (
+        <circle key={x} cx={x} cy={-50 + Math.abs(x) * 0.2} r={1.9} fill="#8a4d16" />
+      ))}
     </>
   );
 };
+
+/** La main du site, la même que le curseur (scripts/cursor.mjs). Origine au bout de l'index. */
+export const Pointer = ({ press = 0 }: { press?: number }) => (
+  <g transform={`rotate(-14) scale(${0.86 - press * 0.06}) translate(-18.500 -1.500)`}>
+    <g stroke="#1f3442" strokeWidth={3.2} strokeLinejoin="round" strokeLinecap="round">
+      <path d="M15 58h29l2 10a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3Z" fill="#26aede" />
+      <path
+        d="M12 34C7 29 2 33 5 38l9 15c2 4 5 6 9 6h15c7 0 12-5 12-12V34c0-6-7-7-8-2 0-6-8-7-9-1 0-5-8-6-9-1l-4 12Z"
+        fill="#f7f5ef"
+      />
+      <path d="M13 42V8.500C13 0 24 0 24 8.500V36" fill="#f7f5ef" />
+      <path d="M33 32v7M42 33v6" fill="none" strokeWidth={2.4} />
+    </g>
+  </g>
+);
+
+/** Crayon posé à plat, pointe à gauche. Il a une ombre de contact : il ne flotte pas. */
+export const LyingPencil = ({ long = 84 }: { long?: number }) => (
+  <>
+    <rect x={4} y={4} width={long + 14} height={7} rx={3} fill="#1c0a04" opacity="0.5" filter="url(#soft)" />
+    <Grain>
+      <P d="M0 0L15-5.500V5.500Z" f={['#f6d9a8', '#d19b5c']} />
+      <P d="M0 0L5-1.800V1.800Z" f="#20222c" />
+      <R x={14} y={-5.5} w={long - 14} h={11} f={['#ffe07a', '#f0a92a', '#b46a12']} />
+      <R x={long} y={-5.5} w={8} h={11} f={SILVER} />
+      <R x={long + 7} y={-5.5} w={11} h={11} r={4} f={['#f59aa0', '#c94f5f']} />
+    </Grain>
+  </>
+);
+
+/** Lampe de bureau : pied, bras plié, abat-jour. Origine au pied ; la lumière tombe vers la gauche. */
+export const DeskLamp = ({ f = ['#5cc7ae', '#2c9a86', '#17695f'] }: { f?: readonly string[] }) => (
+  <>
+    <Grain>
+      <P d="M-26 0C-26-10 26-10 26 0Z" f={f} />
+      <P
+        d={tube(
+          [
+            [0, -6],
+            [16, -46],
+            [6, -88],
+          ],
+          [6, 5, 5],
+        )}
+        f={SILVER}
+      />
+      <E x={16} y={-46} rx={5} f={BLACK} />
+      <P d="M14-98C4-108-14-104-20-94L-46-72C-36-58-22-54-8-58L10-76C18-82 20-92 14-98Z" f={f} />
+    </Grain>
+    <P d="M-46-72C-36-58-22-54-8-58-18-68-34-76-46-72Z" f={['#fff6c8', '#ffd76a']} />
+  </>
+);

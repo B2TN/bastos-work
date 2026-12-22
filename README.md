@@ -1,6 +1,6 @@
 # bastos.work
 
-Portfolio de Bastos Dev, présenté comme un menu de console. Site statique Next.js, plus une fonction Cloudflare pour le formulaire de contact.
+Portfolio d'Emmanuel Bastos, présenté comme un menu de console. Site statique Next.js, plus une fonction Cloudflare pour le formulaire de contact.
 
 ## Lancer
 
@@ -48,35 +48,42 @@ Tout est dans `src/config/site.ts`. Une valeur `null` ne s'affiche pas sur le si
 
 ## Ajouter une chaîne
 
-1. Dans `src/data/channels.ts`, copier un objet de `projects` et changer `slug`, les textes FR et EN, la couleur, puis :
+1. Dans `src/data/channels.ts`, copier un objet de `projects` et changer `slug` et les textes FR et EN, puis :
    - `pitch` : les trois phrases du film ;
    - `start` : ce que fait le bouton de droite de l'écran de lancement. `'page'` lance la chaîne comme un jeu, puis ouvre sa page ; `{ href: '…' }` ouvre directement un site ; `'soon'` affiche « Bientôt », éteint ;
    - `install` : les fichiers à installer depuis la page et leur mode d'emploi. Chaque adresse `/installer/…` se déclare aussi dans `public/_redirects`, vers la dernière version publiée ;
-   - `access` : ce qu'il faut savoir pour s'en servir ;
+   - `world` : l'univers de la page lancée. Un nouvel univers = un composant dans `src/components/worlds/`, ses styles dans `src/app/worlds.css`, ses polices dans `src/app/world-fonts.ts` ;
    - `action` : `{ kind: 'external', href: '…', label: … }` pour un lien, `{ kind: 'install' }` pour descendre à l'installation, `{ kind: 'contact', label: … }` pour le formulaire, `null` s'il n'y a rien à ouvrir ;
-   - `film` : le nom du film. Ses trois couleurs se déclarent dans `video/bandes.py` ; elles portent du texte blanc. Si le titre peint change selon la langue, ajouter aussi le nom à `TRANSLATED`.
+   - `film` : le nom du film. Les trois couleurs de son fond se déclarent dans `BANDS` (`video/src/art.tsx`) ; elles portent du texte blanc. Si le nom de la chaîne change selon la langue, l'ajouter aussi à `TRANSLATED`.
 2. Dessiner la miniature et le film (voir ci-dessous).
 3. Déposer les captures en WebP dans `public/captures/` et les déclarer dans `captures`, avec une légende courte. Sans capture publiable, laisser la liste vide.
 4. `npm run build`, `npm start`, puis `npm run og` dans un autre terminal pour l'image de partage, et de nouveau `npm run build`.
 
 La case prend la place d'une case vide. « Ce site », « Compétences » et « À propos » restent en dernier. L'adresse, le plan du site et les tests suivent tout seuls. À la 13ᵉ chaîne, une deuxième page apparaît et les flèches s'activent.
 
-Un projet du BUT s'ajoute dans `coursework`, dans `src/data/lab.ts` : il prend sa boîte sur l'étagère de la chaîne Lab.
+Un projet du BUT s'ajoute dans `coursework`, dans `src/data/lab.ts` : il devient un objet de l'étagère de la chaîne Lab. Une compétence se relie à un projet dans `src/data/skills.ts`.
 
-## Miniatures et films
+## Miniatures, films, titres et décors
 
-Ils sont dans `video/`, un projet à part que Cloudflare ne compile pas. Deux étapes : React et Remotion animent les objets (un fichier de `video/src` par chaîne : une boucle de 5 s et trois scènes), puis `peintre.py` repeint chaque image au pinceau. Un titre traduit donne deux fichiers, `-fr` et `-en`.
+Ils sont dans `video/`, un projet à part que Cloudflare ne compile pas. Tout est dessiné en SVG dans du React, un fichier de `video/src` par chaîne : une boucle de 5 s, trois scènes, et les calques des pages (`art.tsx`).
 
 ```powershell
 cd video; npm install
-python -m venv out/py; out/py/Scripts/pip install -r requirements.txt
-npm run studio                    # aperçu en direct, avant peinture
-node render.mjs --planche studoo  # planches d'images peintes dans video/out
-node render.mjs studoo            # rend public/films/studoo.* ; sans nom, tout est rendu (compter une demi-heure)
-out/py/Scripts/python bandes.py   # fonds peints des pages, public/bandes
+npm run studio                   # aperçu en direct
+npm run render -- studoo         # rend public/films/studoo.* ; sans nom, tous les films (environ cinq minutes)
+npm run render -- --pages rue    # décors des pages et fonds de chaîne, public/pages et public/bandes
+npm run titres                   # noms des chaînes en tracés fixes, public/titres
 ```
 
 Il faut `ffmpeg` dans le PATH. Remotion est gratuit pour une personne seule ou une petite entreprise.
+
+## Musique
+
+`src/lib/music.ts` contient la partition et les instruments ; le navigateur joue tout en direct. `npm run musique` en écrit une version WAV à écouter, avec ses mesures (durée, niveau, clics).
+
+## Logos proposés
+
+`logos/planche.png` montre cinq pistes. Aucune n'est utilisée par le site. `node logos/planche.mjs` refait la planche et les SVG.
 
 ## Structure
 
@@ -85,9 +92,9 @@ src/config/site.ts      infos personnelles et domaine
 src/data/               chaînes, compétences, lab, traceurs
 src/i18n/               adresses et textes FR / EN
 src/content/            pages légales FR / EN
-src/components/         menu, écrans, effet télévision, écran de démarrage, paramètres, contact
+src/components/         menu, écran d'allumage, écrans, effet télévision, écran de démarrage, paramètres, contact
 src/lib/                son, préférences, consentement, navigation
-src/app/                points d'entrée Next.js et styles
+src/app/                points d'entrée Next.js, styles du menu (globals.css) et des pages lancées (worlds.css)
 functions/api/contact.ts  envoi du formulaire (Cloudflare Pages Function)
 public/_headers         en-têtes de sécurité
 video/                  miniatures et films des chaînes (Remotion), projet à part

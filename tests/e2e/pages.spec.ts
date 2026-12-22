@@ -1,7 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test } from '@playwright/test';
 import { PREFS_KEY } from '../../src/lib/prefs-boot';
-import { paths, watch } from './helpers';
+import { expect, paths, test, watch } from './helpers';
 
 for (const lang of ['fr', 'en'] as const) {
   for (const theme of ['light', 'dark'] as const) {

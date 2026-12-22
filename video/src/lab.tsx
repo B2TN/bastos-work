@@ -1,396 +1,323 @@
-import {
-  at,
-  Backdrop,
-  clamp,
-  cycle,
-  E,
-  G,
-  Grain,
-  L,
-  Light,
-  mix,
-  P,
-  Pool,
-  pulse,
-  R,
-  rnd,
-  Steam,
-  tube,
-  wave,
-  type Dir,
-} from './kit';
-import { BLACK, Programme, SILVER, Static, TvSet, WOOD } from './props';
+import type { ReactNode } from 'react';
+import { at, Backdrop, clamp, cycle, E, G, Grain, L, Light, P, Pool, R, Tag, wave } from './kit';
+import { BLACK, CREAM, DeskLamp, LyingPencil, SILVER, WOOD } from './props';
 import type { Show } from './show';
 
-const GREEN = ['#d8ff8a', '#79c93a', '#2c7a2f', '#0f3d24'] as const;
-const PINK = ['#ffb0c8', '#e2447d', '#84164f'] as const;
-const AMBER = ['#ffe08a', '#f2982a', '#a14c0c'] as const;
-
-const Room = () => (
-  <Backdrop f={['#2a1f52', '#43316f', '#2a2148']}>
-    <Light x={240} y={150} r={230} c="#d7ff9a" o={0.42} />
+/** Mur de planches, lampe chaude. */
+const Wall = ({ x = 330, y = 120 }: { x?: number; y?: number }) => (
+  <Backdrop f={['#6a3c22', '#7a4728', '#55301b']}>
+    {Array.from({ length: 11 }, (_, i) => (
+      <g key={i}>
+        <rect x={-30 + i * 52} y={-40} width={1.8} height={360} fill="#321707" opacity={0.7} />
+        <rect x={-27.8 + i * 52} y={-40} width={0.8} height={360} fill="#c58a57" opacity={0.35} />
+        <L
+          d={`M${-8 + i * 52} -20C${-14 + i * 52} 60 ${-1 + i * 52} 110 ${-9 + i * 52} 220`}
+          c="#3c1c0b"
+          w={1}
+          o={0.3}
+        />
+      </g>
+    ))}
+    <Light x={x} y={y} r={260} c="#ffcf7a" o={0.85} />
   </Backdrop>
 );
-const Shelf = () => (
+const Bench = ({ y = 212 }: { y?: number }) => (
+  <Grain soft>
+    <R x={-40} y={y} w={560} h={11} f={['#e0a562', '#c07f40']} />
+    <R x={-40} y={y + 11} w={560} h={90} f={['#8a4e27', '#532a12']} />
+  </Grain>
+);
+const Board = ({ x, y, w }: { x: number; y: number; w: number }) => (
   <>
-    <Grain soft>
-      <R x={20} y={94} w={116} h={8} f={WOOD} />
-      <R x={346} y={94} w={116} h={8} f={WOOD} />
+    <rect x={x + 4} y={y + 14} width={w - 4} height={7} fill="#1c0a04" opacity="0.5" filter="url(#soft)" />
+    <Grain>
+      <R x={x} y={y} w={w} h={9} r={1} f={['#d99a58', '#a8662f']} />
+      <P d={`M${x + 12} ${y + 9}h9v15z M${x + w - 12} ${y + 9}h-9v15z`} f={BLACK} />
     </Grain>
-    {(
-      [
-        [40, PINK],
-        [66, AMBER],
-        [92, GREEN],
-        [118, ['#9fd6ff', '#3a7fc4', '#173a75']],
-        [368, AMBER],
-        [396, ['#9fd6ff', '#3a7fc4', '#173a75']],
-        [424, PINK],
-        [448, GREEN],
-      ] as const
-    ).map(([x, f], i) => (
-      <G key={x} x={x} y={94} s={0.9 + (i % 3) * 0.1}>
+  </>
+);
+
+/** Boîte de rangement, son étiquette de papier. */
+export const Box = ({
+  f,
+  label,
+  w = 58,
+  h = 40,
+}: {
+  f: readonly string[];
+  label: string;
+  w?: number;
+  h?: number;
+}) => (
+  <>
+    <Grain>
+      <R x={-w / 2} y={-h} w={w} h={h} r={2} f={f} />
+      <R x={-w / 2 - 3} y={-h - 5} w={w + 6} h={12} r={2} f={f} />
+      <R x={-w * 0.32} y={-h * 0.68} w={w * 0.64} h={h * 0.46} r={1.5} f={CREAM} />
+    </Grain>
+    <Tag y={-h * 0.45} size={h * 0.34} c="#3a2418">
+      {label}
+    </Tag>
+  </>
+);
+
+/** Ordinateur maison : boîtier de bois, écran vert, clavier. Origine au milieu du bas. */
+export const Terminal = ({ t, lines = 4 }: { t: number; lines?: number }) => {
+  const typed = cycle(t, 5) * 6;
+  return (
+    <>
+      <Grain>
+        <R x={-66} y={-106} w={132} h={98} r={8} f={WOOD} />
+        <R x={-58} y={-98} w={94} h={76} r={9} f={BLACK} />
+        <E x={51} y={-84} rx={7} f={SILVER} />
+        <E x={51} y={-64} rx={7} f={SILVER} />
+        <R x={-60} y={-9} w={20} h={9} r={2} f={BLACK} />
+        <R x={40} y={-9} w={20} h={9} r={2} f={BLACK} />
+      </Grain>
+      {[-46, -40, -34].map((y) => (
+        <R key={y} x={43} y={y} w={16} h={2.4} r={1.2} f="#3a1c0c" />
+      ))}
+      <R x={-52} y={-92} w={82} h={64} r={6} f={['#0f3b2c', '#0a2a20']} />
+      {Array.from({ length: lines }, (_, i) => (
+        <g key={i}>
+          <L d={`M-45 ${-82 + i * 13}l4 3-4 3`} c="#7dffb0" w={1.8} o={typed > i ? 1 : 0.15} />
+          <L
+            d={`M-35 ${-79 + i * 13}h${[40, 26, 50, 32][i]}`}
+            c={i === 2 ? '#ffd76a' : '#7dffb0'}
+            w={3}
+            k={clamp(typed - i)}
+          />
+        </g>
+      ))}
+      <R x={-35 + 6} y={-40} w={5} h={8} f="#7dffb0" o={cycle(t, 1.25) < 0.5 ? 0.9 : 0} />
+      <path d="M-50-90C-30-94 0-94 10-90-8-84-20-70-26-46-40-56-48-72-50-90Z" fill="#fff" opacity="0.08" />
+    </>
+  );
+};
+
+/** Meuble à fiches : trois tiroirs, comme trois tables. */
+export const Drawers = ({ open = 0 }: { open?: number }) => (
+  <>
+    <Grain>
+      <R x={-44} y={-96} w={88} h={96} r={4} f={['#4f8fbf', '#2a5f92', '#183d66']} />
+      {[0, 1, 2].map((i) => (
+        <R key={i} x={-38} y={-90 + i * 30} w={76} h={26} r={2} f={['#6fb0d8', '#3a78ab']} />
+      ))}
+    </Grain>
+    {[0, 2].map((i) => (
+      <g key={i}>
+        <R x={-17} y={-84 + i * 30} w={34} h={9} r={1} f="#fff3d8" />
+        <R x={-8} y={-71 + i * 30} w={16} h={3} r={1.5} f="#12304f" />
+      </g>
+    ))}
+    <G y={open * 7} s={1 + open * 0.08} cy={-47}>
+      {open > 0.05 ? (
         <Grain>
-          <R x={-4} y={-36} w={8} h={8} f={WOOD} />
-          <R x={-9} y={-29} w={18} h={29} r={3} f={['#e7efe8', '#9fb0b8']} o={0.5} />
-          <R x={-9} y={-18} w={18} h={18} r={3} f={f} />
-          <R x={-7} y={-16} w={14} h={9} f="#fff3d8" o={0.85} />
+          {[-22, -8, 6, 20].map((x, i) => (
+            <R
+              key={x}
+              x={x - 9}
+              y={-62 - open * (15 + (i % 2) * 5)}
+              w={18}
+              h={24}
+              r={1}
+              f={i === 1 ? ['#ffb0a0', '#e9633c'] : CREAM}
+            />
+          ))}
         </Grain>
-      </G>
+      ) : null}
+      <Grain>
+        <R x={-40} y={-60} w={80} h={27} r={2} f={['#7fbfe4', '#3f82b8']} />
+      </Grain>
+      <R x={-17} y={-54} w={34} h={9} r={1} f="#fff3d8" />
+      <R x={-8} y={-41} w={16} h={3} r={1.5} f="#12304f" />
+    </G>
+  </>
+);
+
+/** Une page web encadrée : bandeau, tableau, barres. */
+export const Frame = ({ k = 1 }: { k?: number }) => (
+  <>
+    <Grain>
+      <R x={-52} y={-90} w={104} h={90} r={3} f={['#e8b36c', '#b06c30']} />
+      <R x={-45} y={-83} w={90} h={76} r={1} f={['#fdfbf4', '#efe5cf']} />
+      <R x={-45} y={-83} w={90} h={13} f={['#e9633c', '#c2411f']} />
+    </Grain>
+    {[0, 1, 2].map((i) => (
+      <circle key={i} cx={-39 + i * 7} cy={-76.5} r={2} fill="#fff3d8" />
+    ))}
+    {[0, 1, 2, 3].map((i) => (
+      <R
+        key={i}
+        x={-38 + i * 11}
+        y={-16 - [14, 26, 20, 38][i]! * k}
+        w={8}
+        h={[14, 26, 20, 38][i]! * k}
+        f={['#3f82b8', '#2c9a86', '#f0a92a', '#e9633c'][i]!}
+      />
+    ))}
+    {[0, 1, 2, 3].map((i) => (
+      <L key={i} d={`M14 ${-58 + i * 12}h${[24, 18, 24, 14][i]}`} c="#b9a27c" w={3} />
     ))}
   </>
 );
-const Bench = () => (
-  <Grain soft>
-    <R x={-40} y={206} w={560} h={11} f={['#b98a63', '#7d5234']} />
-    <R x={-40} y={217} w={560} h={90} f={['#4a2c3c', '#231531']} />
+
+/** Feuille punaisée au liège. */
+const Pinned = ({
+  x,
+  y,
+  r,
+  f = CREAM,
+  pin = '#d2431f',
+  children,
+}: {
+  x: number;
+  y: number;
+  r: number;
+  f?: readonly string[];
+  pin?: string;
+  children?: ReactNode;
+}) => (
+  <G x={x} y={y} r={r}>
+    <rect x={-17} y={2} width={38} height={46} fill="#1c0a04" opacity="0.4" filter="url(#soft)" />
+    <Grain>
+      <R x={-19} y={-3} w={38} h={46} r={1} f={f} />
+    </Grain>
+    {children}
+    <E y={0} rx={3.4} f={['#ffd0b8', pin]} />
+  </G>
+);
+const Cork = ({ x, y, w, h }: { x: number; y: number; w: number; h: number }) => (
+  <Grain>
+    <R x={x} y={y} w={w} h={h} r={3} f={['#8a4e27', '#5b2f14']} />
+    <R x={x + 6} y={y + 6} w={w - 12} h={h - 12} r={1} f={['#dba868', '#c08a4c']} />
   </Grain>
 );
-
-/** Verre soufflé : `d` est la silhouette, `level` la hauteur du liquide. */
-const Glass = ({
-  d,
-  f,
-  level,
-  t,
-  id,
-  bubbles = 7,
-  span = 40,
-  bottom = 0,
-  dir = 'v',
-  slosh = 6,
-}: {
-  d: string;
-  slosh?: number;
-  f: readonly string[];
-  level: number;
-  t: number;
-  id: string;
-  bubbles?: number;
-  span?: number;
-  bottom?: number;
-  dir?: Dir;
-}) => (
+const Scribble = ({ n = 3, c = '#6a5238' }: { n?: number; c?: string }) => (
   <>
-    <clipPath id={id}>
-      <path d={d} />
-    </clipPath>
-    <P d={d} f={['#f4fff6', '#a8c4cf', '#6d86a8']} dir="h" o={0.32} />
-    <Grain>
-      <g clipPath={`url(#${id})`}>
-        <P
-          d={`M-90 ${level}Q-45 ${level + wave(t, 1.25) * slosh} 0 ${level}T90 ${level}V120H-90Z`}
-          f={f}
-          dir={dir}
-        />
-        <P
-          d={`M-90 ${level}Q-45 ${level + wave(t, 1.25) * slosh} 0 ${level}T90 ${level}V${level + 4}H-90Z`}
-          f={f[0]!}
-          o={0.7}
-        />
-      </g>
-    </Grain>
-    <g clipPath={`url(#${id})`}>
-      {Array.from({ length: bubbles }, (_, i) => {
-        const k = cycle(t, 1.25, rnd(i + 2));
-        return (
-          <circle
-            key={i}
-            cx={(rnd(i * 3) - 0.5) * span + wave(k, 0.6, rnd(i)) * 2}
-            cy={mix(bottom, level + 2, k)}
-            r={1.4 + rnd(i + 8) * 2.6}
-            fill="#fff"
-            opacity={0.55}
-          />
-        );
-      })}
-    </g>
-    <path d={d} fill="none" stroke="#eafff4" strokeWidth={1.3} opacity={0.55} />
+    {Array.from({ length: n }, (_, i) => (
+      <L key={i} d={`M-12 ${13 + i * 8}h${[24, 17, 21, 12][i % 4]}`} c={c} w={2.2} />
+    ))}
   </>
 );
-const ERLEN = 'M-13-78H13V-42L48 28C52 38 46 44 38 44H-38C-46 44-52 38-48 28L-13-42Z';
-const BALL = 'M-8-60H8V-34A34 34 0 1 1-8-34Z';
 
-const Hero = ({ t }: { t: number }) => {
-  const drop = cycle(t, 1.25);
-  const u = cycle(t, 2.5) * 2.5;
-  const swell = pulse(u, 0.2, 2);
-  const foam = pulse(u, 0.95, 1.15);
-  const fall = clamp((u - 1.5) / 0.6) ** 2;
-  const shake = wave(t, 0.3125) * swell * 0.55 + wave(t, 2.5) * 0.5;
+/** L'atelier : prototype sur l'établi, étagère étiquetée, tableau de liège, lampe. */
+const Hero = ({ t }: { t: number }) => (
+  <>
+    <Wall x={356} y={130} />
+    <Cork x={338} y={74} w={122} h={76} />
+    <Pinned x={368} y={90} r={-5}>
+      <Scribble n={4} />
+    </Pinned>
+    <Pinned x={424} y={88} r={4 + wave(t, 5) * 1.6} f={['#ffe07a', '#f0b63a']} pin="#2a5f92">
+      <Scribble />
+    </Pinned>
+    <Board x={24} y={138} w={150} />
+    <G x={62} y={138} s={0.86}>
+      <Box f={['#e9633c', '#b93a1a']} label="C" />
+    </G>
+    <G x={134} y={138} s={0.86}>
+      <Box f={['#4f8fbf', '#2a5f92']} label="SQL" />
+    </G>
+    <Light d="M330 122L200 222H452L366 128Z" x={350} y={124} r={150} c="#ffe08a" o={0.6} />
+    <Pool x={226} y={216} w={190} c="#2a1005" />
+    <Bench />
+    <G x={222} y={217} s={1.12}>
+      <Terminal t={t} />
+    </G>
+    <Pool x={402} y={220} w={80} c="#2a1005" />
+    <G x={404} y={219} s={1.02}>
+      <DeskLamp />
+    </G>
+    <G x={58} y={234} r={-4}>
+      <LyingPencil />
+    </G>
+    <G x={318} y={218}>
+      <Grain>
+        <R x={-12} y={-24} w={24} h={26} r={3} f={['#fff3d8', '#e3c492']} dir="c" />
+        <P d="M12-19C24-20 24-4 12-6V-10C18-9 18-15 12-15Z" f={['#f3dcb0', '#c99a5e']} />
+      </Grain>
+    </G>
+  </>
+);
+
+/** Trois projets de cours, rangés sur la même étagère. */
+const Trials = ({ t }: { t: number }) => {
+  const lit = (i: number) => at(t, 0.35 + i * 0.95, 0.5, 'power2.out');
   return (
     <>
-      <Room />
-      <Shelf />
-      <Bench />
-      {/* Ballon rose sur sa flamme. */}
-      <Pool x={112} y={208} w={90} />
-      <Grain>
-        <R x={98} y={190} w={28} h={18} r={2} f={SILVER} dir="c" />
-        <R x={106} y={176} w={12} h={18} f={SILVER} dir="c" />
-        <P
-          d={tube(
-            [
-              [70, 206],
-              [80, 170],
-            ],
-            [4, 3],
-          )}
-          f={BLACK}
-        />
-        <P
-          d={tube(
-            [
-              [154, 206],
-              [144, 170],
-            ],
-            [4, 3],
-          )}
-          f={BLACK}
-        />
-        <R x={74} y={166} w={76} h={4} r={2} f={BLACK} />
-      </Grain>
-      <G x={112} y={176} cy={0} sy={1.3 + wave(t, 0.625) * 0.4} sx={1.2 - wave(t, 0.625) * 0.2}>
-        <P d="M-7 0C-9-8-2-9 0-18 2-9 9-8 7 0Z" f={['#fff6c0', '#ffb13c', '#f0592a']} />
-        <P d="M-3.500 0C-4-4-1-5 0-9 1-5 4-4 3.500 0Z" f="#aee6ff" />
-      </G>
-      <G x={112} y={130}>
-        <Glass d={BALL} f={PINK} level={-2} t={t} id="ball" span={44} bottom={32} />
-        <L d="M-26-12C-22-22-16-27-10-29" c="#fff" w={3} o={0.75} />
-      </G>
-      {/* Grande fiole au centre. */}
-      <Pool x={240} y={210} w={150} />
-      {/* La réaction s'emballe : la fiole danse, puis la mousse jaillit. */}
-      <G x={240} y={162} s={1.02} r={shake * 9} cy={44}>
-        {foam > 0.02 ? (
+      <Wall x={240} y={30} />
+      {[0, 1, 2].map((i) => (
+        <Light key={i} x={92 + i * 148} y={120} r={92} c="#ffe08a" o={0.6 * lit(i)} />
+      ))}
+      <Board x={14} y={186} w={452} />
+      {['C', 'SQL', 'WEB'].map((name, i) => (
+        <G key={name} x={92 + i * 148} y={196}>
           <Grain>
-            {Array.from({ length: 13 }, (_, i) => {
-              const a = (i / 12 - 0.5) * 2.5;
-              const far = foam * (24 + rnd(i) * 36);
-              return (
-                <E
-                  key={i}
-                  x={Math.sin(a) * far}
-                  y={-76 - Math.cos(a) * far * 0.8 + fall * 40}
-                  rx={foam * (7 + rnd(i + 4) * 8)}
-                  f={['#f1ffd0', '#a5e65a', '#3f9a38']}
-                />
-              );
-            })}
-            <P
-              d={`M-11-78H11L${8 + foam * 7}-${84 + foam * 22}H-${8 + foam * 7}Z`}
-              f={['#e6ffb0', '#8fd84a']}
-            />
+            <R x={-26} y={5} w={52} h={20} r={2} f={CREAM} />
           </Grain>
-        ) : null}
-        <Glass
-          d={ERLEN}
-          f={GREEN}
-          level={-10 - swell * 34}
-          slosh={6 + swell * 12}
-          t={t}
-          id="erlen"
-          bubbles={15}
-          span={70}
-          bottom={42}
-        />
-        <L d="M-34 26C-28 8-18-14-12-28" c="#fff" w={4} o={0.7} />
-        <Grain>
-          <R x={-17} y={-83} w={34} h={7} r={3} f={['#eefcf4', '#9ab4bd']} />
-        </Grain>
-        {[8, 18, 28].map((y) => (
-          <L key={y} d={`M${20 + (y - 8) * 0.4} ${y}h9`} c="#eafff4" w={1.4} o={0.8} />
-        ))}
+          <Tag y={15} size={13} c="#3a2418">
+            {name}
+          </Tag>
+        </G>
+      ))}
+      <G x={92} y={186} s={0.96}>
+        <Terminal t={t * 1.2} />
       </G>
-      {[0, 1, 2, 3].map((i) => {
-        const k = cycle(t, 2.5, i / 4);
-        return (
-          <circle
-            key={i}
-            cx={240 + wave(k, 0.8, i * 0.3) * 13}
-            cy={82 - k * 44}
-            r={3 + i * 0.9 + k * 3}
-            fill="#c9ff8a"
-            fillOpacity={0.35 * (1 - k)}
-            stroke="#eaffc9"
-            strokeWidth={1.1}
-            strokeOpacity={1 - k}
-          />
-        );
-      })}
-      {/* Pipette au-dessus du bécher. */}
-      <Pool x={366} y={208} w={90} />
-      <G x={366} y={178}>
-        <Glass
-          d="M-28-34H28V20C28 26 24 29 18 29H-18C-24 29-28 26-28 20Z"
-          f={AMBER}
-          level={-6}
-          t={t}
-          id="beaker"
-          bubbles={5}
-          span={40}
-          bottom={26}
-        />
-        <L d="M-21-24V14" c="#fff" w={3} o={0.6} />
-        <circle cy={mix(-56, -8, drop ** 2)} r={3} fill="#ffb13c" opacity={drop < 0.96 ? 1 : 0} />
+      <G x={240} y={186} s={1.06}>
+        <Drawers open={at(t, 1.5, 0.8, 'back.out(1.6)')} />
       </G>
-      <G x={366} y={80 + pulse(t % 1.25, 0, 0.6) * 9} r={wave(t, 2.5) * 7}>
-        <Grain>
-          <P d="M-7-22C-12-40 12-40 7-22Z" f={PINK} />
-          <R x={-8} y={-23} w={16} h={5} r={2} f={BLACK} />
-          <P d="M-4-18H4V22L1.500 38H-1.500L-4 22Z" f={['#fbe3b8', '#e9a040']} o={0.85} />
-        </Grain>
+      <G x={388} y={186} s={1.1}>
+        <Frame k={at(t, 2.4, 0.9, 'power3.out')} />
       </G>
     </>
   );
 };
 
-/** Trois essais sous cloche : une main, un haut-parleur, une petite télé. */
-const Trials = ({ t }: { t: number }) => (
-  <>
-    <Room />
-    <Bench />
-    {[0, 1, 2].map((i) => {
-      const x = 96 + i * 144;
-      const lift = at(t, 0.3 + i * 0.35, 0.7);
-      return (
-        <g key={i}>
-          <Pool x={x} y={208} w={124} />
-          <Grain>
-            <R x={x - 54} y={192} w={108} h={14} r={5} f={WOOD} />
-          </Grain>
-          <G x={x} y={mix(190, 140, lift)} o={clamp(lift * 2)} s={mix(0.5, 1, lift)}>
-            {i === 0 ? (
-              <G r={wave(t, 1.5) * 9} y={wave(t, 1.5) * 4} s={1.35} x={-8}>
-                <Grain>
-                  <P
-                    d="M-4 26C-13 20-20 8-17 3-14-1-8 3-6 7V-26C-6-34 5-34 5-26V-4C7-9 14-8 14-2 17-6 23-4 23 1 26-2 31 0 31 6V16C31 28 24 34 14 34H7C2 34-1 30-4 26Z"
-                    f={['#fffaf0', '#e6d8cc', '#a89cab']}
-                  />
-                  <R x={-4} y={33} w={30} h={12} r={3} f={['#4fa3cf', '#1b4f7d']} />
-                </Grain>
-                <L d="M5 0V10M14 1V11M23 3V12" c="#8a7a90" w={1.6} />
-              </G>
-            ) : i === 1 ? (
-              <>
-                <Grain>
-                  <R x={-27} y={-44} w={54} h={92} r={5} f={['#7a4a2c', '#3c1f14']} />
-                  <E y={-22} rx={12} f={BLACK} />
-                  <E y={-22} rx={5} f={SILVER} />
-                  <E y={18} rx={21 + Math.max(0, wave(t, 0.5)) * 1.8} f={BLACK} />
-                  <E y={18} rx={9 + Math.max(0, wave(t, 0.5)) * 1.8} f={SILVER} />
-                </Grain>
-                {[0, 1].map((n) => {
-                  const k = cycle(t, 1, n / 2);
-                  return (
-                    <g key={n} opacity={1 - k}>
-                      <L
-                        d={`M${32 + k * 12} ${2 - k * 8}Q${40 + k * 16} 18 ${32 + k * 12} ${34 + k * 8}`}
-                        c="#ffe08a"
-                        w={2.4}
-                      />
-                      <L
-                        d={`M${-32 - k * 12} ${2 - k * 8}Q${-40 - k * 16} 18 ${-32 - k * 12} ${34 + k * 8}`}
-                        c="#ffe08a"
-                        w={2.4}
-                      />
-                    </g>
-                  );
-                })}
-              </>
-            ) : (
-              <G s={0.52} y={10}>
-                <TvSet t={t}>
-                  {t % 1.5 < 0.14 ? <Static t={t} /> : <Programme i={Math.floor(t / 1.5) % 4} t={t} />}
-                </TvSet>
-              </G>
-            )}
-          </G>
-          <path d={`M${x - 50} 192V112A50 50 0 0 1 ${x + 50} 112V192Z`} fill="#dff5f0" opacity="0.13" />
-          <path
-            d={`M${x - 50} 192V112A50 50 0 0 1 ${x + 50} 112V192`}
-            fill="none"
-            stroke="#eafff8"
-            strokeWidth={1.6}
-            opacity={0.6}
-          />
-          <L d={`M${x - 41} 150V112C${x - 40} 92 ${x - 28} 78 ${x - 14} 73`} c="#fff" w={3.2} o={0.6} />
-          <E x={x} y={57} rx={6} f={['#f4fff8', '#8fb0b8']} o={0.9} />
-        </g>
-      );
-    })}
-  </>
-);
-
-/** Une goutte dans la boîte, et une télé pousse. */
+/** Les essais : une idée de plus au tableau. */
 const Grow = ({ t }: { t: number }) => {
-  const fall = clamp((t - 0.7) / 0.4);
-  const grow = at(t, 1.3, 1.3, 'elastic.out(1,0.55)');
+  const pinned = at(t, 0.9, 0.55, 'power3.in');
+  const thread = at(t, 1.5, 1.2, 'power1.inOut');
   return (
     <>
-      <Room />
-      <Bench />
-      <Pool x={240} y={210} w={260} />
-      <Light x={240} y={150} r={150 * clamp(grow)} c="#e6ffb0" o={0.6} />
-      <Grain>
-        <E x={240} y={202} rx={92} ry={13} f={['#e6f5ee', '#9fb8c2']} dir="v" o={0.8} />
-        <E x={240} y={199} rx={84} ry={9.5} f={GREEN} dir="v" />
-      </Grain>
-      <G x={240} y={196} s={clamp(grow, 0, 1.3) * 1.18} o={grow > 0 ? 1 : 0}>
-        <G y={-70}>
-          <TvSet t={t} on={at(t, 2.3, 0.4, 'power2.out')}>
-            <Programme i={3} t={t} />
-          </TvSet>
-        </G>
+      <Wall x={240} y={90} />
+      <Cork x={60} y={22} w={360} h={212} />
+      <L d="M116 62L226 52 342 74" c="#c8321f" w={1.8} k={1} />
+      <L d="M342 74L262 146" c="#c8321f" w={1.8} k={thread} />
+      <G s={1.35} x={116} y={62}>
+        <Pinned x={0} y={0} r={-6}>
+          <Scribble n={4} />
+        </Pinned>
       </G>
-      <Steam x={150} y={196} t={t} n={2} c="#d8ff9a" />
-      <Steam x={330} y={196} t={t} n={2} c="#d8ff9a" />
-      <G x={240} y={mix(48, -60, at(t, 1.2, 0.5, 'power2.in'))}>
-        <Grain>
-          <P d="M-9-26C-15-50 15-50 9-26Z" f={PINK} />
-          <R x={-10} y={-28} w={20} h={6} r={2} f={BLACK} />
-          <P d="M-5-22H5V26L2 44H-2L-5 26Z" f={['#eaffc0', '#79c93a']} o={0.9} />
-        </Grain>
+      <G s={1.35} x={226} y={52}>
+        <Pinned x={0} y={0} r={3} f={['#bfe6f5', '#7cc0dd']} pin="#d2431f">
+          <G y={23} s={0.3}>
+            <circle r={24} fill="none" stroke="#1b4f7d" strokeWidth={6} />
+            <L d="M-10-14L16 0-10 14Z" c="#1b4f7d" w={6} />
+          </G>
+        </Pinned>
       </G>
-      {fall > 0 && fall < 1 ? (
-        <P
-          d="M0-8C4-2 5 1 5 3A5 5 0 0 1-5 3C-5 1-4-2 0-8Z"
-          f={GREEN}
-          t={`translate(240 ${mix(96, 194, fall ** 2)})`}
-        />
-      ) : null}
-      {pulse(t, 1.08, 0.5) > 0 ? (
-        <ellipse
-          cx={240}
-          cy={199}
-          rx={20 + 60 * clamp((t - 1.08) / 0.5)}
-          ry={3 + 6 * clamp((t - 1.08) / 0.5)}
-          fill="none"
-          stroke="#f4ffd0"
-          strokeWidth={1.6}
-          opacity={pulse(t, 1.08, 0.5)}
-        />
-      ) : null}
+      <G s={1.35} x={342} y={74}>
+        <Pinned x={0} y={0} r={7} f={['#ffe07a', '#f0b63a']} pin="#2a5f92">
+          <Scribble />
+        </Pinned>
+      </G>
+      <G s={1.35} x={118} y={152}>
+        <Pinned x={0} y={0} r={4} f={['#ffb0a0', '#e98068']} pin="#2a5f92">
+          <Scribble c="#7a2014" />
+        </Pinned>
+      </G>
+      <G
+        s={1.5 + (1 - pinned) * 1.1}
+        x={262}
+        y={146 + (1 - pinned) * 40}
+        o={at(t, 0.35, 0.3, 'none')}
+        r={(1 - pinned) * -9}
+      >
+        <Pinned x={0} y={0} r={-3} f={['#c9f0b0', '#86c969']} pin="#d2431f">
+          <L d="M-9 26L-3 33 10 17" c="#1f5a2a" w={4} k={at(t, 2.7, 0.5, 'power2.out')} />
+        </Pinned>
+      </G>
     </>
   );
 };
@@ -398,12 +325,11 @@ const Grow = ({ t }: { t: number }) => {
 export const lab: Show = {
   title: 'LAB',
   look: {
-    font: 'Bowlby One',
-    size: 54,
-    f: ['#f4ffd0', '#b6ec4a', '#4fa02c'],
-    edge: '#1c1240',
-    spacing: 4,
-    y: 58,
+    font: 'permanent-marker',
+    size: 58,
+    f: ['#fff6d8', '#ffd76a', '#f0a02a'],
+    edge: '#3a1a08',
+    spacing: 2,
   },
   Hero,
   shots: [Trials, Grow],

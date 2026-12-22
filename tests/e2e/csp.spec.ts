@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers';
 
 test('un script intégré étranger est bloqué', async ({ page }) => {
   await page.goto('/');

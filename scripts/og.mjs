@@ -12,6 +12,7 @@ const slugs = [...data.matchAll(/^ {4}slug: '([^']+)'/gm)].map(([, slug]) => slu
 await mkdir('public/og', { recursive: true });
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+await page.addInitScript(() => sessionStorage.setItem('bastos:allume', '1'));
 const shoot = async (path, name, css) => {
   await page.goto(base + path);
   await page.addStyleTag({ content: css }).catch(() => {});
@@ -20,7 +21,7 @@ const shoot = async (path, name, css) => {
 };
 const hide = '.actions, .bar { display: none !important }';
 await shoot('/', 'accueil', `${hide} .arrow { visibility: hidden } .menu { padding: 0 !important }`);
-// Animations réduites : l'écran de lancement montre l'image fixe du film, son nom peint compris.
+// Animations réduites : l'écran de lancement montre l'image fixe du film, son nom compris.
 await page.emulateMedia({ reducedMotion: 'reduce' });
 for (const slug of slugs) {
   await shoot(

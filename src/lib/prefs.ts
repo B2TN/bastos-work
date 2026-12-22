@@ -15,6 +15,8 @@ export interface Prefs {
   mailSeen: boolean;
   /** Dosage de l'effet télévision. */
   crt: CrtLevel;
+  /** Écran éteint à l'arrivée sur le menu, avec son bouton « Allumer ». */
+  power: boolean;
 }
 export const CRT_LEVELS = ['off', 'low', 'medium', 'high'] as const;
 export type CrtLevel = (typeof CRT_LEVELS)[number];
@@ -22,12 +24,13 @@ export type CrtLevel = (typeof CRT_LEVELS)[number];
 export const defaultPrefs: Prefs = {
   theme: 'light',
   sound: true,
-  volume: 100,
+  volume: 50,
   music: true,
   cursor: true,
   reduced: null,
   mailSeen: false,
-  crt: 'medium',
+  crt: 'low',
+  power: true,
 };
 
 /**

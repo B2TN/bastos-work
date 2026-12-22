@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { site } from '@/config/site';
 import { getDictionary } from '@/i18n/dictionary';
 import type { Lang } from '@/i18n/routes';
 import { endLaunch, useGame, type Game } from '@/lib/boot';
@@ -58,10 +59,11 @@ function Card({ game, lang }: { game: Game; lang: Lang }) {
         {getDictionary(lang).booting} {game.title}
       </p>
       <div className="boot-tube" aria-hidden="true" style={{ backgroundImage: `url(${game.band})` }}>
-        <p className="boot-title">{game.title}</p>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="boot-title" src={game.name} alt="" />
         <p className="boot-maker">
           <Mark size={44} />
-          Bastos Dev
+          {site.studio}
         </p>
         <div className="boot-gauge" />
       </div>

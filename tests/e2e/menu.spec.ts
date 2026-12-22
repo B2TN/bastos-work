@@ -1,6 +1,5 @@
-import { expect, test } from '@playwright/test';
-import { channels, hasPage } from '../../src/data/channels';
-import { opened, ready, tile, watch } from './helpers';
+import { channels, hasPage, titleUrl } from '../../src/data/channels';
+import { expect, opened, ready, test, tile, watch } from './helpers';
 
 test('la grille compte 12 cases et tient sans défiler', async ({ page }) => {
   await page.goto('/');
@@ -90,16 +89,13 @@ for (const channel of channels) {
       await expect(button).not.toBeFocused();
     } else {
       await page.getByRole('link', { name: 'Démarrer' }).click();
-      // Écran de démarrage : le titre en grand, puis la page.
-      await expect(page.locator('.boot-title')).toHaveText(
-        typeof channel.title === 'string' ? channel.title : channel.title.fr,
-      );
+      // Écran de démarrage : le titre en grand, puis la page et son univers.
+      await expect(page.locator('.boot-title')).toHaveAttribute('src', titleUrl(channel.film, 'fr'));
       await expect(page).toHaveURL(`/chaine/${channel.slug}/details`);
       await expect(page.locator('.boot')).toHaveCount(0);
-      await expect(page.locator('.banner h1')).toBeVisible();
-      await expect(page.locator('.banner h1')).toBeFocused();
-      await expect(page.locator('.access li')).toHaveCount(channel.access?.length ?? 0);
-      await expect(page.locator('.install-files a')).toHaveCount(channel.install?.files.length ?? 0);
+      await expect(page.locator(`.w-${channel.world} h1`)).toBeInViewport({ ratio: 1 });
+      await expect(page.locator('.world h1')).toBeFocused();
+      await expect(page.locator('.w-files a')).toHaveCount(channel.install?.files.length ?? 0);
       await page.screenshot({ path: `test-results/captures/detail-${channel.slug}.png` });
       await page.getByRole('link', { name: /^Home/ }).click();
     }
@@ -231,9 +227,15 @@ test('curseur main : la main est le curseur du système, partout, jamais la flè
       const all = [document.documentElement, ...document.querySelectorAll('body *:not(source)')];
       return all
         .map((element) => getComputedStyle(element).cursor)
-        .filter((cursor) => !cursor.includes('/curseur/main') || !cursor.endsWith('none'));
+        .filter((cursor) => !cursor.includes('/curseur/main') || !cursor.endsWith('pointer'));
     });
-  for (const path of ['/', '/contact', '/chaine/ia-agent', '/chaine/aero-iptv/details']) {
+  for (const path of [
+    '/',
+    '/chaine/a-propos/details',
+    '/contact',
+    '/chaine/ia-agent',
+    '/chaine/aero-iptv/details',
+  ]) {
     await page.goto(path, { waitUntil: 'commit' });
     // Dès le premier affichage, avant même que l'application réponde.
     await expect(page.locator('html[data-cursor="hand"]')).toBeAttached();

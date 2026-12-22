@@ -6,8 +6,7 @@
  */
 export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://bastos.work').replace(/\/$/, ''),
-  brand: 'Bastos',
-  studio: 'Bastos Dev',
+  studio: 'bastos.work',
   owner: 'Emmanuel Bastos',
   github: 'https://github.com/b2tn',
   repository: 'https://github.com/b2tn/bastos-work',

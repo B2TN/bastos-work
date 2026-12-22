@@ -4,7 +4,7 @@
 
 ## Ce que c'est
 
-Le portfolio d'Emmanuel Bastos, étudiant en BUT informatique, qui publie sous le nom de Bastos Dev. Site statique, en français et en anglais.
+Le portfolio d'Emmanuel Bastos, étudiant en BUT informatique. Site statique, en français et en anglais.
 
 ## Pour qui
 

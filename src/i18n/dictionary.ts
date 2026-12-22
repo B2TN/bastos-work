@@ -2,20 +2,21 @@ import type { Lang } from './routes';
 
 const fr = {
   meta: {
-    title: 'Bastos Dev, le portfolio d’Emmanuel Bastos',
+    title: 'bastos.work, le portfolio d’Emmanuel Bastos',
     description:
-      'Le portfolio de Bastos Dev, présenté comme un menu de console : applications TV, sites web, outils Windows, jeux et agents IA.',
+      'Le portfolio d’Emmanuel Bastos, présenté comme un menu de console : applications TV, sites web, outils Windows, jeux et agents IA.',
   },
-  menuTitle: 'Emmanuel Bastos, Bastos Dev : menu des chaînes',
+  menuTitle: 'bastos.work, Emmanuel Bastos : menu des chaînes',
   menuHelp: 'Flèches pour se déplacer, Entrée pour ouvrir, Échap pour revenir.',
   skip: 'Aller au contenu',
   noscript: 'Le menu fonctionne mieux avec JavaScript. Toutes les pages restent lisibles sans.',
   previousPage: 'Page de chaînes précédente',
   nextPage: 'Page de chaînes suivante',
-  openSettings: 'Paramètres de Bastos',
+  openSettings: 'Paramètres de bastos.work',
   openContact: 'Contact',
   newMail: '1 invitation à écrire non lue',
   menu: 'Menu',
+  powerOn: 'Allumer',
   actions: 'Actions de la page',
   start: 'Démarrer',
   soon: 'Bientôt',
@@ -23,13 +24,8 @@ const fr = {
   homeHint: 'retour au menu des chaînes',
   booting: 'Lancement de',
   install: 'Installer',
-  installTitle: 'L’installer maintenant',
   installSource:
     'Toujours la dernière version, prise à la source : le fichier publié avec le code du projet.',
-  shelf: 'Projets du BUT informatique',
-  shelfEmpty:
-    'L’étagère est encore vide. Chaque projet y aura sa boîte : le sujet, ce que j’y ai fait et les outils.',
-  experiments: 'Les essais d’à côté',
   newTab: 'nouvel onglet',
   facts: {
     status: 'Statut',
@@ -38,10 +34,6 @@ const fr = {
     license: 'Licence',
     links: 'Liens',
   },
-  captures: 'Captures',
-  features: 'Ce que ça fait',
-  access: 'Comment l’avoir et l’utiliser',
-  further: 'Pour aller plus loin',
   film: 'Le film de la chaîne, en trois phrases',
   details: 'en détail',
   settings: {
@@ -63,6 +55,8 @@ const fr = {
     crtLevels: { off: 'Éteint', low: 'Léger', medium: 'Moyen', high: 'Fort' },
     cursor: 'Curseur main',
     cursorTouch: 'Le curseur main demande une souris.',
+    power: 'Écran éteint à l’arrivée',
+    powerHint: 'Le menu attend un appui sur « Allumer ».',
     reduced: 'Animations réduites',
     on: 'Activé',
     off: 'Désactivé',
@@ -74,7 +68,7 @@ const fr = {
       'Ce site n’utilise aucun traceur tiers. Vos préférences restent dans votre navigateur et ne sont envoyées à personne.',
     necessary: 'Strictement nécessaire',
     necessaryText:
-      'Thème, son, effet télévision, curseur, animations. Toujours actif, exempté de consentement.',
+      'Thème, son, effet télévision, curseur, animations, écran d’allumage. Toujours actif, exempté de consentement.',
     none: 'Aucun outil de mesure ou de publicité n’est installé : il n’y a rien à accepter.',
     bannerTitle: 'Votre choix sur les traceurs',
     bannerText: 'Rien n’est chargé avant votre réponse. Vous pourrez changer d’avis dans les paramètres.',
@@ -132,20 +126,21 @@ export type Dictionary = typeof fr;
 
 const en: Dictionary = {
   meta: {
-    title: 'Bastos Dev, Emmanuel Bastos’s portfolio',
+    title: 'bastos.work, Emmanuel Bastos’s portfolio',
     description:
-      'The Bastos Dev portfolio, laid out like a console menu: TV apps, websites, Windows tools, games and AI agents.',
+      'Emmanuel Bastos’s portfolio, laid out like a console menu: TV apps, websites, Windows tools, games and AI agents.',
   },
-  menuTitle: 'Emmanuel Bastos, Bastos Dev: channel menu',
+  menuTitle: 'bastos.work, Emmanuel Bastos: channel menu',
   menuHelp: 'Arrow keys to move, Enter to open, Escape to go back.',
   skip: 'Skip to content',
   noscript: 'The menu works better with JavaScript. Every page can still be read without it.',
   previousPage: 'Previous channel page',
   nextPage: 'Next channel page',
-  openSettings: 'Bastos settings',
+  openSettings: 'bastos.work settings',
   openContact: 'Contact',
   newMail: '1 unread invitation to write',
   menu: 'Menu',
+  powerOn: 'Turn on',
   actions: 'Page actions',
   start: 'Start',
   soon: 'Coming soon',
@@ -153,13 +148,8 @@ const en: Dictionary = {
   homeHint: 'back to the channel menu',
   booting: 'Starting',
   install: 'Install',
-  installTitle: 'Install it now',
   installSource:
     'Always the latest version, straight from the source: the file published with the project’s code.',
-  shelf: 'Computer science degree projects',
-  shelfEmpty:
-    'The shelf is still empty. Each project will get its own box: the brief, what I did and the tools.',
-  experiments: 'Experiments on the side',
   newTab: 'new tab',
   facts: {
     status: 'Status',
@@ -168,10 +158,6 @@ const en: Dictionary = {
     license: 'License',
     links: 'Links',
   },
-  captures: 'Screenshots',
-  features: 'What it does',
-  access: 'How to get it and use it',
-  further: 'Going further',
   film: 'The channel film, in three sentences',
   details: 'in detail',
   settings: {
@@ -193,6 +179,8 @@ const en: Dictionary = {
     crtLevels: { off: 'Off', low: 'Light', medium: 'Medium', high: 'Strong' },
     cursor: 'Hand cursor',
     cursorTouch: 'The hand cursor needs a mouse.',
+    power: 'Screen off on arrival',
+    powerHint: 'The menu waits until you press “Turn on”.',
     reduced: 'Reduced motion',
     on: 'On',
     off: 'Off',
@@ -203,7 +191,8 @@ const en: Dictionary = {
     intro:
       'This site uses no third-party trackers. Your preferences stay in your browser and are sent to nobody.',
     necessary: 'Strictly necessary',
-    necessaryText: 'Theme, sound, TV effect, cursor, motion. Always on, exempt from consent.',
+    necessaryText:
+      'Theme, sound, TV effect, cursor, motion, power-on screen. Always on, exempt from consent.',
     none: 'No analytics or advertising tool is installed, so there is nothing to accept.',
     bannerTitle: 'Your choice on trackers',
     bannerText: 'Nothing loads before you answer. You can change your mind in the settings.',

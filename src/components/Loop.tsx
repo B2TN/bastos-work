@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import type { Lang } from '@/i18n/routes';
-import { filmName, filmUrl, type FilmId } from '@/data/channels';
+import { filmUrl, titleUrl, type FilmId } from '@/data/channels';
 import { usePlaying, type Layer } from '@/lib/stage';
 
 /**
@@ -25,7 +25,7 @@ export function Loop({
   const playing = usePlaying(box, layer);
   const [wanted, setWanted] = useState(false);
   const [shown, setShown] = useState(false);
-  const { name, onError, sources } = useSources(filmName(film, lang), () => setShown(false));
+  const { name, onError, sources } = useSources(film, () => setShown(false));
   if (playing && !wanted) setWanted(true);
 
   useEffect(() => {
@@ -66,6 +66,9 @@ export function Loop({
           {sources}
         </video>
       ) : null}
+      {/* Le nom de la chaîne : un tracé fixe, hors de la vidéo. Le lien porte déjà ce nom. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="film-title" src={titleUrl(film, lang)} alt="" loading={eager ? 'eager' : 'lazy'} />
     </span>
   );
 }

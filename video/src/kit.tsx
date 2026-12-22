@@ -178,11 +178,42 @@ export function G({
   );
 }
 
-/** Groupe d'un même objet. La matière vient ensuite de `peintre.py`, touche par touche. */
-export const Grain = ({ children }: { soft?: boolean; children: ReactNode }) => <g>{children}</g>;
+/**
+ * Matière d'un objet : grain sombre ramassé sur ses bords à l'ombre, quelques éclats de papier au clair.
+ * Le bruit est attaché à l'objet : il se déplace avec lui, rien ne grouille et rien ne se déforme.
+ * `soft` : grands fonds, presque lisses.
+ */
+export const Grain = ({ children, soft }: { soft?: boolean; children: ReactNode }) => (
+  <g filter={`url(#${soft ? 'grain-soft' : 'grain'})`}>{children}</g>
+);
+const GrainFilter = ({ id, edge, shade }: { id: string; edge: number; shade: number }) => (
+  <filter id={id} x="-6%" y="-6%" width="112%" height="112%" colorInterpolationFilters="sRGB">
+    <feGaussianBlur in="SourceAlpha" stdDeviation={edge} result="blur" />
+    <feOffset in="blur" dx={-edge} dy={-edge * 1.3} result="lit" />
+    <feComposite in="SourceAlpha" in2="lit" operator="out" result="rim" />
+    <feTurbulence type="fractalNoise" baseFrequency="1.05" numOctaves={2} seed={4} result="noise" />
+    <feColorMatrix in="noise" values="0 0 0 0 0.09 0 0 0 0 0.03 0 0 0 0 0.12 6.5 0 0 0 -2.9" result="dots" />
+    <feComposite in="dots" in2="rim" operator="in" result="dark" />
+    <feComponentTransfer in="dark" result="dark2">
+      <feFuncA type="linear" slope={shade} />
+    </feComponentTransfer>
+    <feColorMatrix in="noise" values="0 0 0 0 1 0 0 0 0 0.95 0 0 0 0 0.82 0 5 0 0 -3.05" result="chips" />
+    <feComposite in="chips" in2="SourceAlpha" operator="in" result="light" />
+    <feComponentTransfer in="light" result="light2">
+      <feFuncA type="linear" slope={0.2} />
+    </feComponentTransfer>
+    <feMerge>
+      <feMergeNode in="SourceGraphic" />
+      <feMergeNode in="light2" />
+      <feMergeNode in="dark2" />
+    </feMerge>
+  </filter>
+);
 
-const Defs = () => (
+export const Defs = () => (
   <defs>
+    <GrainFilter id="grain" edge={4} shade={0.42} />
+    <GrainFilter id="grain-soft" edge={12} shade={0.42} />
     <filter id="soft" x="-30%" y="-30%" width="160%" height="160%">
       <feGaussianBlur stdDeviation="3" />
     </filter>
@@ -377,85 +408,67 @@ export const Shade = () => (
   </defs>
 );
 
-/* ---------- Titres peints ---------- */
-
+/** Lettres de la chaîne. Elles ne sont pas dans la vidéo : `titres.mjs` en fait un SVG fixe, posé par le site. */
 export interface Lettering {
+  /** Paquet @fontsource et graisse. */
   font: string;
   weight?: number;
   size: number;
   f: readonly string[];
-  /** Tranche et ombre des lettres. */
+  /** Tranche des lettres. */
   edge: string;
   spacing?: number;
-  y?: number;
-  tilt?: number;
 }
-/**
- * Nom de la chaîne en lettres épaisses, façon écran-titre. `t` depuis l'entrée ; sans `t`, le titre est posé.
- * Un reflet le traverse toutes les cinq secondes.
- */
-export function Title({
-  text,
-  look,
-  t,
-  clock,
-  x = W / 2,
-  y = look.y ?? 52,
-  s = 1,
+
+/** Texte fixe d'un objet : étiquette, touche, puce. */
+export const Tag = ({
+  x = 0,
+  y = 0,
+  size,
+  c,
+  font = 'Permanent Marker',
+  r = 0,
+  children,
 }: {
-  text: string;
-  look: Lettering;
-  t?: number;
-  clock: number;
   x?: number;
   y?: number;
-  s?: number;
-}) {
-  const id = useKey();
-  const enter = t === undefined ? 1 : at(t, 0.15, 0.75, 'back.out(1.9)');
-  const style = {
-    fontFamily: look.font,
-    fontWeight: look.weight ?? 400,
-    fontSize: look.size,
-    letterSpacing: look.spacing ?? 0,
-  };
-  const label = (props: object) => (
-    <text textAnchor="middle" style={style} {...props}>
-      {text}
-    </text>
-  );
-  const sweep = mix(-300, 300, clamp((cycle(clock, 5) * 5 - 1.6) / 0.9));
-  return (
-    <G
-      x={x}
-      y={y - (1 - enter) * 90}
-      s={s * mix(1.5, 1, enter)}
-      r={look.tilt ?? 0}
-      o={clamp((t ?? 1) / 0.25)}
-    >
-      <g filter="url(#soft)" opacity="0.55">
-        {label({ y: 7, fill: '#0b0614' })}
-      </g>
-      {[5, 4, 3, 2, 1].map((n) => (
-        <g key={n}>
-          {label({ y: n, fill: look.edge, stroke: look.edge, strokeWidth: 2.4, strokeLinejoin: 'round' })}
-        </g>
-      ))}
-      {label({ fill: '#fff8ea', stroke: '#fff8ea', strokeWidth: 2.4, strokeLinejoin: 'round' })}
-      <defs>
-        <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
-          {look.f.map((c, i) => (
-            <stop key={i} offset={i / (look.f.length - 1)} stopColor={c} />
-          ))}
-        </linearGradient>
-        <clipPath id={`${id}c`}>{label({})}</clipPath>
-      </defs>
-      <Grain>{label({ fill: `url(#${id})` })}</Grain>
-      <g clipPath={`url(#${id}c)`}>
-        <path d={`M${sweep - 12} 30L${sweep + 14}-70h16L${sweep + 6} 30Z`} fill="#fff" opacity="0.6" />
-      </g>
-    </G>
-  );
+  size: number;
+  c: string;
+  font?: string;
+  r?: number;
+  children: string;
+}) => (
+  <text
+    x={x}
+    y={y + size * 0.36}
+    fontSize={size}
+    fill={c}
+    textAnchor="middle"
+    fontFamily={`"${font}"`}
+    transform={r ? `rotate(${r} ${x} ${y})` : undefined}
+  >
+    {children}
+  </text>
+);
+
+/** Bras articulé : `from` l'épaule, `to` la main. Le coude se place seul, la main reste toujours attachée. */
+export function elbow(
+  from: readonly [number, number],
+  to: readonly [number, number],
+  a: number,
+  b: number,
+  bend: 1 | -1,
+): [readonly [number, number], readonly [number, number]] {
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]];
+  const full = Math.hypot(dx, dy) || 1;
+  const d = clamp(full, Math.abs(a - b) + 0.5, a + b - 0.5);
+  const base = Math.atan2(dy, dx);
+  const inner = Math.acos(clamp((a * a + d * d - b * b) / (2 * a * d), -1, 1));
+  const angle = base + bend * inner;
+  return [
+    [from[0] + Math.cos(angle) * a, from[1] + Math.sin(angle) * a],
+    [from[0] + (dx / full) * d, from[1] + (dy / full) * d],
+  ];
 }
 
 export const Svg = ({ children }: { children: ReactNode }) => (

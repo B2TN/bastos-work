@@ -1,87 +1,71 @@
 import { Composition, Folder } from 'remotion';
 import './fonts';
-import { about } from './about';
-import { agent } from './agent';
-import { gunbam } from './gunbam';
-import { iptv } from './iptv';
-import { lab } from './lab';
-import { olympus } from './olympus';
-import { site } from './site';
-import { skills } from './skills';
-import { studoo } from './studoo';
-import { LOOP, SCENE, Shot, Svg, Title, useTime } from './kit';
-import type { Lang, Show } from './show';
+import { art, bands } from './art';
+import { LOOP, SCENE, Shot, Svg, useTime } from './kit';
+import { shows } from './shows';
 
-/** Clés = `film` de src/data/channels.ts : elles donnent le nom des fichiers dans public/films. */
-const shows: Record<string, Show> = { agent, iptv, studoo, olympus, gunbam, lab, site, skills, about };
-
-const name = ({ title }: Show, lang: Lang) => (typeof title === 'string' ? title : title[lang]);
-
-function Thumb({ id, lang }: { id: string; lang: Lang }) {
+function Thumb({ id }: { id: string }) {
   const t = useTime();
-  const show = shows[id]!;
+  const { Hero } = shows[id]!;
   return (
     <Svg>
-      <show.Hero t={t} />
-      <Title text={name(show, lang)} look={show.look} clock={t} />
+      <Hero t={t} />
     </Svg>
   );
 }
 
-function Film({ id, lang }: { id: string; lang: Lang }) {
+function Film({ id }: { id: string }) {
   const t = useTime();
-  const show = shows[id]!;
-  const [Second, Third] = show.shots;
+  const { Hero, shots } = shows[id]!;
   return (
     <Svg>
-      <Shot t={t}>
-        <show.Hero t={t} />
-      </Shot>
-      {t < SCENE ? (
-        <Title
-          text={name(show, lang)}
-          look={show.look}
-          t={t}
-          clock={t}
-          s={1.22}
-          y={(show.look.y ?? 52) + 10}
-        />
-      ) : null}
-      <Shot t={t - SCENE}>
-        <Second t={t - SCENE} />
-      </Shot>
-      <Shot t={t - SCENE * 2}>
-        <Third t={t - SCENE * 2} />
-      </Shot>
+      {[Hero, ...shots].map((Scene, i) => (
+        <Shot key={i} t={t - SCENE * i}>
+          <Scene t={t - SCENE * i} />
+        </Shot>
+      ))}
     </Svg>
   );
 }
 
-/** 15 images par seconde : le rythme d'une animation peinte à la main. Même valeur dans peintre.py. */
+/** 15 images par seconde : le rythme d'une animation faite à la main. */
 const FPS = 15;
-/** Une version par langue seulement quand le nom change : `skills-fr-boucle`, sinon `iptv-boucle`. */
-export const Root = () =>
-  Object.entries(shows).map(([id, show]) => (
-    <Folder key={id} name={id}>
-      {(typeof show.title === 'string' ? ([''] as const) : (['-fr', '-en'] as const)).map((suffix) => {
-        const defaultProps = { id, lang: (suffix.slice(1) || 'fr') as Lang };
-        const size = { width: 1280, height: 720, fps: FPS, defaultProps };
-        return [
+const size = { width: 1280, height: 720, fps: FPS };
+/** Le nom de la chaîne n'est pas dans la vidéo (voir titres.mjs) : un seul film sert aux deux langues. */
+export const Root = () => (
+  <>
+    {Object.keys(shows).map((id) => (
+      <Folder key={id} name={id}>
+        <Composition
+          id={`${id}-boucle`}
+          component={Thumb}
+          durationInFrames={LOOP * FPS}
+          {...size}
+          defaultProps={{ id }}
+        />
+        <Composition
+          id={`${id}-film`}
+          component={Film}
+          durationInFrames={Math.round(SCENE * 3 * FPS)}
+          {...size}
+          defaultProps={{ id }}
+        />
+      </Folder>
+    ))}
+    {Object.entries({ page: art, bande: bands }).map(([kind, sheets]) => (
+      <Folder key={kind} name={kind}>
+        {Object.entries(sheets).map(([id, { w, h, Draw }]) => (
           <Composition
-            key="b"
-            id={`${id}${suffix}-boucle`}
-            component={Thumb}
-            durationInFrames={LOOP * FPS}
-            {...size}
-          />,
-          <Composition
-            key="f"
-            id={`${id}${suffix}-film`}
-            component={Film}
-            durationInFrames={Math.round(SCENE * 3 * FPS)}
-            {...size}
-          />,
-        ];
-      })}
-    </Folder>
-  ));
+            key={id}
+            id={`${kind}-${id}`}
+            component={Draw}
+            durationInFrames={1}
+            fps={FPS}
+            width={w}
+            height={h}
+          />
+        ))}
+      </Folder>
+    ))}
+  </>
+);

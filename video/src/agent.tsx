@@ -1,8 +1,11 @@
+import type { ReactNode } from 'react';
 import {
   at,
   Backdrop,
+  clamp,
   cycle,
   E,
+  elbow,
   G,
   Grain,
   hold,
@@ -11,411 +14,312 @@ import {
   mix,
   P,
   Pool,
-  poly,
   pulse,
   R,
-  Steam,
   tube,
   wave,
 } from './kit';
+import { CREAM, Pointer, SILVER } from './props';
 import type { Show } from './show';
 
-const RED = ['#f26a3a', '#d2431f', '#9b2712', '#6d170b'] as const;
+const RED = ['#ee6a3c', '#d2431f', '#a62c14'] as const;
 const STEEL = ['#dfe6e2', '#9fb0b0', '#5d7277', '#33454c'] as const;
-const DARK = ['#3b4a52', '#1f2b33', '#10181e'] as const;
-const CREAM = ['#fff3d8', '#f3dcb0', '#d9b37c'] as const;
+const DARK = ['#2b3c44', '#16242b'] as const;
+type Spot = readonly [number, number];
 
-/** Enveloppe de papier crème, cachet rouge. */
+/** Enveloppe cachetée. */
 export const Letter = ({ s = 1 }: { s?: number }) => (
-  <g transform={`scale(${s})`}>
+  <G s={s}>
     <Grain>
-      <R x={-22} y={-14} w={44} h={28} r={1.5} f={CREAM} />
-      <P d="M-22-13L0 5 22-13V-14H-22Z" f={['#fffaf0', '#ecd0a0']} />
-      <P d="M-22 14L-5 0 0 4 5 0 22 14Z" f={['#e8cb98', '#f7e4be']} o={0.7} />
-      <E x={0} y={4} rx={4.6} f={['#ef5a35', '#b72d13', '#7f1809']} />
+      <R x={-24} y={-16} w={48} h={32} r={2} f={CREAM} />
+      <P d="M-24-15L0 5 24-15C20-17-20-17-24-15Z" f={['#fffaf0', '#f3dcb0']} />
     </Grain>
-  </g>
+    <L d="M-23-14L0 5 23-14" c="#b98a52" w={1.1} />
+    <E y={4} rx={4.6} f={['#f0674a', '#b3271a']} />
+  </G>
 );
 
-/** Pince articulée au bout d'un bras de câble. */
+/** Bras du robot : deux segments, un coude, une pince. */
 const Arm = ({
   from,
   to,
   bend,
-  grip,
+  grip = 1,
+  reach = 50,
 }: {
-  from: [number, number];
-  to: [number, number];
-  bend: number;
-  grip: number;
+  from: Spot;
+  to: Spot;
+  bend: 1 | -1;
+  /** 1 : pince fermée. */
+  grip?: number;
+  reach?: number;
 }) => {
-  const mid: [number, number] = [(from[0] + to[0]) / 2 + bend, (from[1] + to[1]) / 2 + Math.abs(bend) * 0.5];
+  const [mid, hand] = elbow(from, to, reach, reach * 0.94, bend);
+  const open = mix(7, 3.6, grip);
   return (
     <>
       <Grain>
-        <P d={tube([from, mid, to], [11, 9.5, 8.5])} f={STEEL} />
-        {Array.from({ length: 9 }, (_, i) => {
-          const u = (i + 0.5) / 9;
-          const x =
-            (1 - u) ** 2 * from[0] + 2 * u * (1 - u) * (mid[0] * 2 - (from[0] + to[0]) / 2) + u * u * to[0];
-          const y =
-            (1 - u) ** 2 * from[1] + 2 * u * (1 - u) * (mid[1] * 2 - (from[1] + to[1]) / 2) + u * u * to[1];
-          return <E key={i} x={x} y={y} rx={5.6} ry={1.5} f="#2c3d45" o={0.55} />;
-        })}
+        <P d={tube([from, mid], [13, 11])} f={STEEL} />
+        <P d={tube([mid, hand], [11, 9])} f={STEEL} />
+        <E x={from[0]} y={from[1]} rx={10} f={RED} />
+        <E x={mid[0]} y={mid[1]} rx={7.4} f={RED} />
       </Grain>
-      <G x={to[0]} y={to[1]}>
+      <G x={hand[0]} y={hand[1]}>
         <Grain>
-          <E rx={8} f={RED} />
-          <P
-            d={tube(
-              [
-                [-3, 4],
-                [-10 + grip * 3, 11],
-                [-6 + grip * 3, 19],
-              ],
-              [5, 5, 3],
-            )}
-            f={DARK}
-          />
-          <P
-            d={tube(
-              [
-                [3, 4],
-                [10 - grip * 3, 11],
-                [6 - grip * 3, 19],
-              ],
-              [5, 5, 3],
-            )}
-            f={DARK}
-          />
+          <P d={`M${-open - 1} 2C${-open - 5} 8 ${-open - 4} 15 ${-open + 2} 18L${-open + 1} 5Z`} f={DARK} />
+          <P d={`M${open + 1} 2C${open + 5} 8 ${open + 4} 15 ${open - 2} 18L${open - 1} 5Z`} f={DARK} />
+          <E rx={8.4} f={SILVER} />
         </Grain>
       </G>
     </>
   );
 };
 
-/** Machine à trier le courrier : une armoire émaillée, des casiers, un cadran. Aucun visage : c'est un outil. */
-const Sorter = ({ t, lit }: { t: number; lit: number }) => (
-  <>
-    <Grain>
-      <R x={-78} y={-62} w={156} h={132} r={7} f={RED} />
-      <R x={-78} y={-62} w={156} h={9} r={4} f={['#ffb48e', '#e2542f']} />
-      <R x={-68} y={-46} w={92} h={106} r={3} f={DARK} />
-      {[0, 1, 2, 3, 4, 5].map((i) => {
-        const x = -64 + (i % 2) * 44;
-        const y = -42 + Math.floor(i / 2) * 34;
-        return (
-          <g key={i}>
-            <R x={x} y={y} w={40} h={30} r={2} f={['#0d1519', '#1a262c']} />
-            {i === lit ? <R x={x} y={y} w={40} h={30} r={2} f={['#ffd367', '#b8620c']} o={0.75} /> : null}
-            {[0, 1, 2].slice(0, 1 + ((i * 2) % 3)).map((n) => (
-              <R key={n} x={x + 5 + n * 3} y={y + 22 - n * 5} w={27} h={5} r={1} f={CREAM} />
-            ))}
-          </g>
-        );
-      })}
-      <E x={50} y={-22} rx={19} f={STEEL} />
-      <E x={50} y={-22} rx={15} f={['#fff3d8', '#f0d6a2', '#b98c4c']} />
-      {[0, 1, 2].map((i) => (
-        <R
-          key={i}
-          x={34}
-          y={10 + i * 15}
-          w={32}
-          h={9}
-          r={2}
-          f={(['#ffd367', '#7fd0b4', '#ff8a5c'] as const)[i]!}
-        />
+/** Robot de bureau. Origine au niveau du plateau, au milieu du corps. `look` de -1 (gauche) à 1 (droite). */
+export const Bot = ({ t, look = 0, busy = 0 }: { t: number; look?: number; busy?: number }) => {
+  const blink = pulse(cycle(t, 5) * 5, 3.9, 0.22);
+  return (
+    <>
+      <Grain>
+        <R x={-9} y={-90} w={18} h={18} f={STEEL} dir="c" />
+        <R x={-45} y={-76} w={90} h={84} r={17} f={RED} />
+        <R x={-28} y={-56} w={56} h={38} r={7} f={DARK} />
+      </Grain>
+      <R x={-20} y={-47} w={40} h={5} r={2.5} f="#0a1418" />
+      <R x={-20} y={-47} w={40 * clamp(busy)} h={5} r={2.5} f="#ffc14d" />
+      {[-13, 0, 13].map((x, i) => (
+        <circle key={x} cx={x} cy={-31} r={3.4} fill={busy * 3 > i + 0.4 ? '#6fe3c4' : '#3a5058'} />
       ))}
-    </Grain>
-    <G x={50} y={-22} r={-60 + lit * 24 + wave(t, 0.625) * 7}>
-      <L d="M0 3V-12" c="#6d170b" w={2.4} />
-    </G>
-  </>
-);
+      <G x={look * 4} y={wave(t, 2.5) * 1.2} r={look * 5} cy={-88}>
+        <L d="M0-134V-148" c="#5d7277" w={3.4} />
+        <E y={-151} rx={5} f={['#ffe08a', '#f0a02a']} />
+        <Grain>
+          <R x={-46} y={-122} w={8} h={24} r={3} f={STEEL} />
+          <R x={38} y={-122} w={8} h={24} r={3} f={STEEL} />
+          <R x={-40} y={-136} w={80} h={52} r={16} f={CREAM} />
+          <R x={-32} y={-128} w={64} h={36} r={10} f={DARK} />
+        </Grain>
+        {[-13, 13].map((x) => (
+          <R
+            key={x}
+            x={x - 5 + look * 6}
+            y={-117 + blink * 6}
+            w={10}
+            h={Math.max(1.6, 14 - blink * 12.4)}
+            r={4}
+            f="#8ff0d6"
+          />
+        ))}
+      </G>
+    </>
+  );
+};
 
-/** Chariot qui court sur son rail, avec sa pince au bout d'un câble. */
-const Trolley = ({ x, drop, grip }: { x: number; drop: number; grip: number }) => (
-  <>
+const Tray = ({ x, f, children }: { x: number; f: readonly string[]; children?: ReactNode }) => (
+  <G x={x} y={212}>
+    {children}
     <Grain>
-      <R x={x - 18} y={64} w={36} h={15} r={3} f={['#ffc45a', '#c67d17', '#7b4414']} />
-      <E x={x - 10} y={66} rx={5} f={STEEL} />
-      <E x={x + 10} y={66} rx={5} f={STEEL} />
-      <R x={x - 2.5} y={78} w={5} h={Math.max(4, drop - 78)} f={STEEL} dir="c" />
+      <P d="M-40-24H40L36 2H-36Z" f={f} />
     </Grain>
-    <Arm from={[x, drop - 6]} to={[x, drop]} bend={0} grip={grip} />
-  </>
-);
-const Rail = () => (
-  <Grain>
-    <R x={-30} y={70} w={540} h={6} r={2} f={STEEL} />
-  </Grain>
-);
-
-/** Une vraie main, manche retroussée, qui tient le tampon. L'origine est sous la semelle du tampon. */
-const StampHand = () => (
-  <Grain>
-    <P
-      d={tube(
-        [
-          [112, -118],
-          [66, -74],
-          [26, -46],
-        ],
-        [54, 46, 34],
-      )}
-      f={['#3f7fb8', '#235486', '#12305a']}
-    />
-    <P
-      d={tube(
-        [
-          [46, -62],
-          [24, -46],
-          [6, -38],
-        ],
-        [30, 28, 30],
-      )}
-      f={['#c98a5e', '#9c5f3a', '#6b3a22']}
-    />
-    <P d="M-5-34C-4-16-7-10-15 0H15C7-10 4-16 5-34Z" f={['#e2542f', '#8a240f']} dir="c" />
-    {[0, 1, 2, 3].map((i) => (
-      <P
-        key={i}
-        d={tube(
-          [
-            [14, -50 + i * 8],
-            [-6, -51 + i * 8.5],
-            [-13, -44 + i * 8],
-          ],
-          [11, 10, 8],
-        )}
-        f={['#d79a6c', '#a5683f']}
-      />
-    ))}
-    <R x={-26} y={-2} w={52} h={10} r={2} f={['#c98a4c', '#7b441d']} />
-    <R x={-24} y={7} w={48} h={5} r={1} f={DARK} />
-  </Grain>
-);
-
-const Tray = ({ x, f }: { x: number; f: readonly string[] }) => (
-  <G x={x} y={196}>
-    <Grain>
-      <P d={poly(-36, -16, 36, -16, 31, 12, -31, 12)} f={['#2a1a12', '#140b08']} />
-      <P d={poly(-38, -6, 38, -6, 33, 14, -33, 14)} f={f} />
-    </Grain>
+    <R x={-14} y={-16} w={28} h={9} r={2} f="#fff3d8" />
   </G>
 );
-
 const Desk = () => (
   <Grain soft>
-    <R x={-30} y={206} w={540} h={12} f={['#d58a45', '#a85c26']} />
-    <R x={-30} y={217} w={540} h={80} f={['#6e3417', '#3d1a0d']} />
-    <R x={-30} y={206} w={540} h={1.6} f="#f3bd7c" />
+    <R x={-40} y={206} w={560} h={12} f={['#d08a4a', '#b06a32']} />
+    <R x={-40} y={218} w={560} h={90} f={['#7a3c1c', '#4e220f']} />
   </Grain>
 );
 const Room = () => (
-  <Backdrop f={['#1d6a6b', '#12474f', '#0a2a35']}>
-    <Light x={404} y={40} r={210} />
-    <Grain>
-      <R x={402.5} y={-20} w={3} h={40} f="#0c1b20" />
-      <P d="M380 42C382 24 392 18 404 18S426 24 428 42Z" f={RED} dir="c" />
-      <E x={404} y={42} rx={14} ry={4} f={['#fffbe0', '#ffd76a']} />
-    </Grain>
+  <Backdrop f={['#0f5a5c', '#137068', '#0d4b50']}>
+    <Light x={240} y={40} r={270} c="#ffe2a0" o={0.55} />
   </Backdrop>
 );
 
-/** La machine attrape une lettre et l'apporte ; une main la tamponne, et elle seule. Une lettre toutes les 2,5 s. */
+/** Il prend une lettre, la lit, la range. Deux lettres par boucle. */
 const Hero = ({ t }: { t: number }) => {
   const u = cycle(t, 2.5) * 2.5;
-  const n = Math.floor(cycle(t, 5) * 2);
-  const go = at(u, 0.5, 0.65, 'power2.inOut') - at(u, 1.55, 0.7, 'power2.inOut');
-  const x = mix(74, 330, go);
-  const dip = pulse(u, 0.05, 0.6) + pulse(u, 0.95, 0.5);
-  const drop = 116 + dip * 62;
-  const held = u > 0.34 && u < 1.2;
-  const slam = at(u, 1.45, 0.14, 'power3.in') - at(u, 1.68, 0.5, 'power2.out');
-  const away = at(u, 1.95, 0.5, 'power2.in');
-  const shake = pulse(u, 1.58, 0.16) * 4;
+  const base: Spot = [240, 212];
+  const inTray: Spot = [96, 160];
+  const front: Spot = [240, 150];
+  const outTray: Spot = [384, 160];
+  // La main gauche va au bac, revient au milieu ; la droite prend le relais jusqu'à l'autre bac.
+  const a = hold(u, 0, 0.45, 0.6, 1.1) - hold(u, 1.45, 1.6, 2.2, 2.5) * 0;
+  const left: Spot = [mix(206, inTray[0], a), mix(168, inTray[1], a) - Math.sin(a * Math.PI) * 26];
+  const b = hold(u, 1.4, 1.9, 2.05, 2.5);
+  const right: Spot = [mix(274, outTray[0], b), mix(168, outTray[1], b) - Math.sin(b * Math.PI) * 26];
+  const carriedLeft = u >= 0.5 && u < 1.25;
+  const carriedRight = u >= 1.25 && u < 1.97;
+  const drop = clamp((u - 1.97) / 0.35);
+  const at1 = clamp((u - 1.1) / 0.15);
+  const letter: Spot = carriedLeft
+    ? [mix(left[0], front[0], at1), mix(left[1] + 22, front[1] + 20, at1)]
+    : carriedRight
+      ? [
+          mix(front[0], right[0], clamp((u - 1.4) / 0.2)),
+          mix(front[1] + 20, right[1] + 22, clamp((u - 1.4) / 0.2)),
+        ]
+      : u >= 1.97
+        ? [outTray[0], outTray[1] + 22 + drop * drop * 34]
+        : [inTray[0], inTray[1] + 22 + (1 - at(u, 0, 0.4, 'power2.out')) * 30];
+  const look = u < 1.25 ? -a : b;
   return (
     <>
       <Room />
-      <Pool x={204} y={210} w={210} />
-      <G x={204} y={142} r={wave(t, 0.625) * 0.8}>
-        <Sorter t={t} lit={(Math.floor(u / 0.42) + n * 3) % 6} />
+      <Pool x={240} y={214} w={190} />
+      <G x={base[0]} y={base[1]} s={0.96}>
+        <Bot t={t} look={look} busy={clamp((u - 0.9) / 0.6) * (u < 2.3 ? 1 : 0)} />
       </G>
-      <Rail />
-      <G y={shake}>
-        <Desk />
-        {/* Tapis où arrive la lettre à valider. */}
-        <Grain>
-          <R x={284} y={196} w={230} h={13} r={6} f={DARK} />
-          {Array.from({ length: 9 }, (_, i) => (
-            <R
-              key={i}
-              x={290 + ((((i * 26 + away * 78) % 234) + 234) % 234)}
-              y={198}
-              w={9}
-              h={4}
-              r={1}
-              f={STEEL}
-            />
-          ))}
-        </Grain>
-        <Tray x={74} f={['#e3a93c', '#a26412']} />
-        <G x={74} y={176} r={-5}>
-          <Letter s={1.3} />
-        </G>
-        {held ? (
-          <G x={x} y={drop + 28} r={mix(-5, 6, go)}>
-            <Letter s={1.3} />
-          </G>
-        ) : null}
-        {u >= 1.2 ? (
-          <G x={330 + away * 200} y={180}>
-            <Letter s={1.3} />
-            {u > 1.58 ? (
-              <G r={-10}>
-                <circle r={15} fill="none" stroke="#167a54" strokeWidth={4} />
-                <L d="M-7 0L-2 6 8-7" c="#167a54" w={4.6} />
-              </G>
-            ) : null}
-          </G>
-        ) : null}
-        <Tray2 />
+      <G x={letter[0]} y={letter[1]}>
+        <Letter />
       </G>
-      <Trolley x={x} drop={drop} grip={held ? 1 : 0} />
-      <G x={mix(362, 330, slam)} y={mix(118, 160, slam)} r={mix(16, 0, slam)}>
-        <StampHand />
+      <G x={82} y={184} r={-7}>
+        <Letter />
       </G>
+      <G x={398} y={186} r={6}>
+        <Letter />
+      </G>
+      <Arm
+        from={[197, 154]}
+        to={left}
+        bend={a > 0.5 ? 1 : 1}
+        grip={u > 0.45 && u < 1.3 ? 1 : 0.2}
+        reach={58}
+      />
+      <Arm from={[283, 154]} to={right} bend={-1} grip={u > 1.3 && u < 1.95 ? 1 : 0.2} reach={58} />
+      <Desk />
+      <Tray x={90} f={['#ffc861', '#e49a2c', '#b86e14']} />
+      <Tray x={390} f={['#5cc7ae', '#2c9a86', '#17695f']} />
     </>
   );
 };
-/** Bord avant des bacs, par-dessus les lettres. */
-const Tray2 = () => (
+
+const Magnifier = () => (
+  <Grain>
+    <R x={-4} y={12} w={8} h={34} r={4} f={['#c98a4c', '#7b441d']} dir="c" />
+    <E rx={18} f={SILVER} />
+    <E rx={13.5} f={['#d9f6fb', '#8fd0e0']} />
+  </Grain>
+);
+const Wrench = () => (
+  <Grain>
+    <P d="M-5-4C-16-10-14-26-5-30V-17H5V-30C14-26 16-10 5-4V40C5 47-5 47-5 40Z" f={SILVER} />
+  </Grain>
+);
+const Dates = () => (
   <>
-    {([[74, ['#f0b94c', '#a26412']]] as const).map(([x, f]) => (
-      <G key={x} x={x} y={196}>
-        <Grain>
-          <P d={poly(-38, -4, 38, -4, 33, 16, -33, 16)} f={f} />
-        </Grain>
-        <L d="M-36-3H36" c="#fff0c8" w={1} o={0.6} />
-      </G>
+    <Grain>
+      <R x={-19} y={-10} w={38} h={42} r={3} f={CREAM} />
+      <R x={-19} y={-10} w={38} h={12} r={3} f={RED} />
+    </Grain>
+    {Array.from({ length: 9 }, (_, i) => (
+      <R
+        key={i}
+        x={-13.5 + (i % 3) * 10}
+        y={7 + Math.floor(i / 3) * 8}
+        w={6}
+        h={5}
+        r={1}
+        f={i === 4 ? '#d2431f' : '#c9a877'}
+      />
     ))}
   </>
 );
 
-/** La pince choisit un outil au mur. */
+/** Il choisit la loupe au mur et relit la demande avec. */
 const Tools = ({ t }: { t: number }) => {
-  const reach = hold(t, 0.7, 1.7, 2.3, 3.2);
-  const taken = t > 1.8;
-  const tip: [number, number] = [mix(250, 318, reach), mix(176, 92, reach)];
-  const hooks = [
-    [236, 58],
-    [318, 58],
-    [400, 58],
-  ] as const;
-  const wrench = (
-    <Grain>
-      <P d="M-5 8V44C-5 50 5 50 5 44V8C13 4 14-6 8-12V-2L0 3-8-2V-12C-14-6-13 4-5 8Z" f={STEEL} dir="c" />
-    </Grain>
-  );
+  const take = at(t, 0.35, 0.7, 'power2.inOut');
+  const back = at(t, 1.25, 0.8, 'power2.inOut');
+  const scan = clamp((t - 2.05) / 1.9);
+  const hung: Spot = [292, 84];
+  const held: Spot = [
+    238 + (scan % 0.334) * 3 * 46 * (scan > 0 && scan < 1 ? 1 : 0),
+    142 + Math.floor(scan * 3) * 9,
+  ];
+  const hand: Spot = [
+    mix(mix(196, hung[0], take), held[0], back),
+    mix(mix(176, hung[1] + 26, take), held[1] + 26, back),
+  ];
   return (
     <>
       <Room />
       <Grain soft>
-        <R x={186} y={26} w={264} h={132} r={3} f={['#c98a4c', '#8f5526', '#663714']} />
+        <R x={232} y={36} w={222} h={104} r={4} f={['#c98a4c', '#a86a32']} />
       </Grain>
       {Array.from({ length: 60 }, (_, i) => (
-        <circle key={i} cx={200 + (i % 12) * 21.5} cy={40 + Math.floor(i / 12) * 26} r={1.3} fill="#4a260e" />
+        <circle key={i} cx={246 + (i % 12) * 17.6} cy={48 + Math.floor(i / 12) * 20} r={1.5} fill="#6b3a18" />
       ))}
-      {hooks.map(([x, y]) => (
-        <L key={x} d={`M${x} ${y}v8`} c="#22150d" w={3} />
+      {[292, 352, 412].map((x) => (
+        <L key={x} d={`M${x} 60V66`} c="#3c1c0c" w={3} />
       ))}
-      <G x={236} y={68} r={wave(t, 2.2) * 2}>
+      <G x={352} y={96}>
+        <Wrench />
+      </G>
+      <G x={412} y={78}>
+        <Dates />
+      </G>
+      <Pool x={120} y={214} w={190} />
+      <G x={120} y={212}>
+        <Bot t={t} look={mix(take, 0.75, back)} busy={scan} />
+      </G>
+      <G x={262} y={164}>
         <Grain>
-          <R x={-4} y={18} w={8} h={34} r={3} f={['#7a3a17', '#3f1a08']} dir="c" />
-          <E y={6} rx={17} f={STEEL} />
-          <E y={6} rx={12.5} f={['#e9fbf5', '#8cc9bd', '#3b7f7a']} />
+          <R x={-38} y={-40} w={76} h={84} r={3} f={['#fff6e0', '#eed8ac']} />
         </Grain>
+        {[0, 1, 2, 3, 4].map((i) => (
+          <L
+            key={i}
+            d={`M-28 ${-28 + i * 13}h${[34, 54, 48, 54, 30][i]}`}
+            c={scan * 5 > i ? '#d2431f' : '#b49a70'}
+            w={3}
+          />
+        ))}
       </G>
-      <G x={400} y={68} r={wave(t, 2.2, 0.3) * 2}>
-        <Grain>
-          <R x={-20} y={0} w={40} h={44} r={2} f={CREAM} />
-          <R x={-20} y={0} w={40} h={11} r={2} f={RED} />
-          {Array.from({ length: 12 }, (_, i) => (
-            <R
-              key={i}
-              x={-16 + (i % 4) * 8.6}
-              y={16 + Math.floor(i / 4) * 9}
-              w={5.4}
-              h={5.4}
-              r={1}
-              f={i === 6 ? '#d2431f' : '#b99566'}
-            />
-          ))}
-        </Grain>
+      <G x={back > 0 || take > 0.98 ? hand[0] : hung[0]} y={back > 0 || take > 0.98 ? hand[1] - 26 : hung[1]}>
+        <Magnifier />
       </G>
-      {taken ? null : (
-        <G x={318} y={78}>
-          {wrench}
-        </G>
-      )}
-      <Pool x={130} y={212} w={190} />
-      <G x={98} y={140}>
-        <Sorter t={t} lit={Math.floor(t / 0.75) % 6} />
-      </G>
+      <Arm from={[165, 152]} to={hand} bend={-1} grip={take > 0.95 ? 1 : 0.1} reach={78} />
       <Desk />
-      {taken ? (
-        <G x={tip[0]} y={tip[1] + 16} r={at(t, 2.6, 0.7) * -40}>
-          {wrench}
-        </G>
-      ) : null}
-      <Arm from={[172, 170]} to={tip} bend={18} grip={taken ? 1 : 0} />
     </>
   );
 };
 
-/** Rien ne part sans le coup de tampon. */
+/** Rien ne part sans vous : une main appuie, la lettre est validée. */
 const Approve = ({ t }: { t: number }) => {
-  const down = at(t, 1.1, 0.35, 'power3.in') - at(t, 1.65, 0.6, 'power2.out');
-  const leave = at(t, 2.9, 1, 'power2.in');
-  const stamped = t > 1.45;
-  const shake = pulse(t, 1.45, 0.25) * 3;
+  const come = at(t, 0.5, 0.8, 'power2.out');
+  const press = pulse(t, 1.5, 0.45);
+  const ok = at(t, 1.72, 0.45, 'back.out(2)');
+  const leave = at(t, 3, 0.8, 'power2.in');
   return (
     <>
       <Room />
-      <G y={shake}>
-        <Desk />
-        <Pool x={240} y={206} w={240} />
-        <G x={240 + leave * 330} y={146 - leave * 120} r={-3 + leave * 14} s={1 - leave * 0.3}>
+      <Pool x={150} y={214} w={220} />
+      <G x={150} y={156}>
+        <Letter s={3.1} />
+        <G x={52} y={26} s={ok}>
           <Grain>
-            <R x={-84} y={-52} w={168} h={104} r={3} f={CREAM} />
-            <R x={-70} y={-38} w={60} h={6} r={2} f="#8a5a34" />
-            {[0, 1, 2, 3].map((i) => (
-              <R key={i} x={-70} y={-22 + i * 13} w={[86, 78, 90, 52][i]!} h={3.4} r={1.6} f="#c9a470" />
-            ))}
-            <R x={44} y={-40} w={26} h={30} r={1} f={['#4fb399', '#1b5a4d']} />
+            <E rx={25} f={['#6fd98c', '#27a457', '#127039']} />
           </Grain>
-          {stamped ? (
-            <G x={44} y={22} r={-9}>
-              <g opacity="0.88">
-                <circle r={22} fill="none" stroke="#1f7d5b" strokeWidth={3} />
-                <L d="M-10 0L-3 8 11-9" c="#1f7d5b" w={5} />
-              </g>
-            </G>
-          ) : null}
+          <L d="M-11 0L-3 9 12-9" c="#fff" w={6} />
         </G>
-        <G x={284} y={mix(38, 122, down)} r={mix(10, 0, down)}>
-          <G y={14} s={1.3}>
-            <StampHand />
+      </G>
+      <Desk />
+      <Pool x={350} y={222} w={150} />
+      <G x={350} y={208}>
+        <Grain>
+          <P d="M-62 10C-62-14 62-14 62 10V18H-62Z" f={['#39474e', '#1b272d']} />
+          <G y={press * 9}>
+            <P
+              d="M-42 2C-42-42 42-42 42 2Z"
+              f={ok > 0.5 ? ['#a8f5bb', '#3fc56c', '#178a42'] : ['#7ee095', '#2aa757', '#127039']}
+            />
           </G>
-        </G>
-        <G x={76} y={186}>
-          <Grain>
-            <R x={-22} y={0} w={44} h={24} r={3} f={['#4fb399', '#2b7d69', '#174f44']} dir="c" />
-          </Grain>
-          <Steam x={0} y={-2} t={t} />
-        </G>
+          <P d="M-46 4C-46-6 46-6 46 4 46 10-46 10-46 4Z" f={['#54656d', '#28353b']} />
+        </Grain>
+      </G>
+      {ok > 0.1 ? <Light x={350} y={184} r={90} c="#9dffb8" o={0.45 * (1 - leave)} /> : null}
+      <G x={mix(470, 352, come) + leave * 120} y={mix(60, 160, come) + press * 11 - leave * 90} s={1.5}>
+        <Pointer press={press} />
       </G>
     </>
   );
@@ -423,14 +327,7 @@ const Approve = ({ t }: { t: number }) => {
 
 export const agent: Show = {
   title: { fr: 'IA AGENT', en: 'AI AGENT' },
-  look: {
-    font: 'Righteous',
-    size: 52,
-    f: ['#ffe08a', '#ffb52e', '#e8751a'],
-    edge: '#5c1a0c',
-    spacing: 2,
-    y: 54,
-  },
+  look: { font: 'righteous', size: 46, f: ['#fff3c8', '#ffc14d', '#f08a24'], edge: '#0a3a3c', spacing: 1 },
   Hero,
   shots: [Tools, Approve],
 };

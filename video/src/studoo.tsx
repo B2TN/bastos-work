@@ -1,5 +1,5 @@
 import { at, Backdrop, clamp, E, G, Grain, L, Light, mix, P, pulse, R, smooth, TAU, tube, wave } from './kit';
-import { BLACK, CREAM, SILVER } from './props';
+import { BLACK, CREAM, LyingPencil, SILVER } from './props';
 import type { Show } from './show';
 
 const INK = '#2a3a78';
@@ -191,11 +191,6 @@ const PLOT = Array.from({ length: 41 }, (_, i) => {
   const u = i / 40;
   return [18 + u * 90, 30 - Math.sin(u * Math.PI * 2.5 + 0.4) * 30 * (0.55 + u * 0.5) - u * 26] as const;
 });
-const alongPlot = (k: number) => {
-  const u = clamp(k) * 40;
-  const n = Math.min(39, Math.floor(u));
-  return [mix(PLOT[n]![0], PLOT[n + 1]![0], u - n), mix(PLOT[n]![1], PLOT[n + 1]![1], u - n)] as const;
-};
 const Sheet = ({ children }: { children?: React.ReactNode }) => (
   <>
     <P d="M0-58C30-63 80-62 116-58V62C80 58 30 57 0 62Z" f={['#e6cfa0', '#fff6e0', '#fbe9c4']} dir="h" />
@@ -215,30 +210,28 @@ const Hero = ({ t: time }: { t: number }) => {
   const t = time % 2.5;
   const draw = at(t, 0.25, 1.05, 'power1.inOut');
   const flip = at(t, 1.6, 0.8, 'power2.inOut');
-  const away = at(t, 1.35, 0.35, 'power2.out') - at(t, 2.2, 0.3, 'power2.in');
-  const [px, py] = alongPlot(draw * (t > 2.05 ? 0 : 1));
   const air = Math.sin(flip * Math.PI);
   return (
     <>
       <Desk />
-      <G x={50} y={116 + wave(time, 0.625) * 3} r={wave(time, 1.25) * 9}>
+      <G x={52} y={104} r={-8}>
         <Headphones />
       </G>
       <G x={440} y={96}>
         <Mug t={time * 2} />
       </G>
-      <G x={56 + air * 8} y={212 - air * 14} r={-11 - air * 24}>
+      <G x={52} y={206} r={-11}>
         <Sticky f={['#ff9f8e', '#e0604f']}>
           <L d={words(-14, -8, 3, 1)} c="#5c1712" w={2} />
           <L d={words(-14, 2, 2, 3)} c="#5c1712" w={2} />
         </Sticky>
       </G>
-      <G x={440 - air * 6} y={196 - air * 12} r={9 + air * 22}>
+      <G x={436} y={206} r={9}>
         <Sticky f={['#a7dbb0', '#4c9c78']}>
           <L d="M-10 0L-3 8 11-9" c="#123f2c" w={3.4} />
         </Sticky>
       </G>
-      <G x={240} y={158} r={-7 + wave(time, 2.5) * 0.8} s={1.2}>
+      <G x={240} y={158} r={-5} s={1.14}>
         <Drop d="M-120-60H120V66H-120Z" />
         <R x={-121} y={-61} w={242} h={127} r={4} f={['#36508f', '#1c2c5a']} />
         <g transform="scale(-1 1)">
@@ -262,7 +255,9 @@ const Hero = ({ t: time }: { t: number }) => {
             <P d="M0-58C30-63 80-62 116-58V62C80 58 30 57 0 62Z" f="#6b4a22" o={air * 0.28} />
           </G>
         ) : null}
-        <Pencil x={mix(px, 104, away)} y={mix(py, -34, away)} r={38 + away * 26 + wave(t, 0.5) * 4} />
+      </G>
+      <G x={300} y={250} r={-8}>
+        <LyingPencil />
       </G>
     </>
   );
@@ -384,14 +379,7 @@ const Learn = ({ t }: { t: number }) => {
 
 export const studoo: Show = {
   title: 'Studoo',
-  look: {
-    font: 'Permanent Marker',
-    size: 56,
-    f: ['#fff27a', '#ffd23c', '#f59a2a'],
-    edge: '#5b2a10',
-    y: 56,
-    tilt: -3,
-  },
+  look: { font: 'bowlby-one', size: 48, f: ['#fff9d0', '#ffd23c', '#f59a2a'], edge: '#4a1f0a', spacing: 1 },
   Hero,
   shots: [Make, Learn],
 };

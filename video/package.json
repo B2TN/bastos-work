@@ -5,19 +5,23 @@
   "description": "Miniatures et films des chaînes, dessinés avec Remotion. Séparé du site : rien d'ici n'est installé par Cloudflare.",
   "scripts": {
     "studio": "remotion studio src/index.ts",
-    "render": "node render.mjs"
+    "render": "node render.mjs",
+    "titres": "node titres.mjs"
   },
   "devDependencies": {
     "@types/react": "^19.3.4",
     "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@fontsource/alfa-slab-one": "^5.3.1",
     "@fontsource/audiowide": "^5.3.1",
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/berkshire-swash": "^5.3.1",
+    "@fontsource/bitter": "^5.3.1",
     "@fontsource/black-ops-one": "^5.3.1",
     "@fontsource/bowlby-one": "^5.3.1",
     "@fontsource/cinzel": "^5.3.1",
-    "@fontsource/lobster": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
+    "@fontsource/jersey-15": "^5.3.1",
     "@fontsource/m-plus-rounded-1c": "^5.3.1",
     "@fontsource/permanent-marker": "^5.3.1",
     "@fontsource/righteous": "^5.3.1",
@@ -25,6 +29,7 @@
     "@remotion/cli": "^4.0.551",
     "@remotion/renderer": "^4.0.551",
     "gsap": "^3.15.1",
+    "opentype.js": "^2.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "remotion": "^4.0.551"

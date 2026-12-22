@@ -1,7 +1,6 @@
-import { expect, test } from '@playwright/test';
 import { channels, hasPage } from '../../src/data/channels';
 import { PREFS_KEY } from '../../src/lib/prefs-boot';
-import { opened, paths } from './helpers';
+import { expect, opened, paths, test } from './helpers';
 
 test('aucun texte provisoire n’est visible', async ({ request }) => {
   for (const path of [...paths('fr'), ...paths('en')]) {
@@ -35,18 +34,16 @@ test('l’heure est écrite avant le chargement de l’application, sous le trai
   }
 });
 
-test('détails : bandeau à 42 % au plus, bouton visible sans défiler, fin de page dégagée', async ({
-  page,
-}) => {
+test('pages lancées : titre et bouton visibles sans défiler, fin de page dégagée', async ({ page }) => {
   for (const { slug, action } of channels.filter(hasPage)) {
     await page.goto(`/chaine/${slug}/details`);
     const box = await page.evaluate(() => {
       const at = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-      const banner = at('.banner').height / innerHeight;
+      const title = at('.world h1');
       document.querySelector('.screen-scroll')!.scrollTo(0, 1e6);
-      return { banner, end: at('.channel-body').bottom - 40, bar: at('.actions').top };
+      return { title: title.bottom, end: at('.world').bottom, bar: at('.actions').top };
     });
-    expect.soft(box.banner, slug).toBeLessThan(0.43);
+    expect.soft(box.title, slug).toBeLessThan(box.bar);
     expect.soft(box.end, slug).toBeLessThanOrEqual(box.bar + 1);
     if (action) await expect(page.locator('.actions .pill-start')).toBeInViewport({ ratio: 1 });
   }
@@ -124,9 +121,10 @@ test('clavier : Échap depuis le volume revient au menu, au bon endroit', async 
   await expect(page.locator('[data-origin="settings"]')).toBeFocused();
 });
 
-test('réglages de départ : musique active, volume 100', async ({ page }) => {
+test('réglages de départ : musique active, volume 50, télévision légère', async ({ page }) => {
   await page.goto('/parametres');
-  await expect(page.getByRole('slider')).toHaveValue('100');
+  await expect(page.getByRole('slider')).toHaveValue('50');
+  await expect(page.locator('html')).toHaveAttribute('data-crt', 'low');
   await expect(page.getByRole('switch', { name: 'Musique d’ambiance' })).toHaveAttribute(
     'aria-checked',
     'true',
@@ -146,7 +144,7 @@ test('anciens réglages : le réglage de départ d’avant est remplacé, un vra
   };
   await visit({ theme: 'dark', music: false, volume: 35, mailSeen: true });
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await expect(page.getByRole('slider')).toHaveValue('100');
+  await expect(page.getByRole('slider')).toHaveValue('50');
   await visit({ theme: 'light', music: false, volume: 60 });
   await expect(page.getByRole('slider')).toHaveValue('60');
   await expect(page.getByRole('switch', { name: 'Musique d’ambiance' })).toHaveAttribute(

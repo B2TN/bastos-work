@@ -19,7 +19,8 @@
     "test": "npm run test:unit && npm run test:e2e",
     "placeholders": "node scripts/placeholders.mjs",
     "og": "node scripts/og.mjs",
-    "cursor": "node scripts/cursor.mjs"
+    "cursor": "node scripts/cursor.mjs",
+    "musique": "node scripts/musique.mjs"
   },
   "dependencies": {
     "next": "^16.5.3",

@@ -3,7 +3,7 @@ import { bootScript } from '@/lib/prefs-boot';
 import { font } from './render';
 import './globals.css';
 
-export const metadata: Metadata = { title: 'Page introuvable | Bastos Dev', robots: { index: false } };
+export const metadata: Metadata = { title: 'Page introuvable | bastos.work', robots: { index: false } };
 
 export default function GlobalNotFound() {
   return (

@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './helpers';
 
 const demo = Boolean(process.env.TEST_OUT);
 const tracker = 'html[data-demo-tracker]';

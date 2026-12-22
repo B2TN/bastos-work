@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { opened, ready } from './helpers';
+import { expect, opened, ready, test } from './helpers';
 
 test('paramètres : thème et son sont gardés d’une visite à l’autre', async ({ page }) => {
   await page.goto('/');
@@ -90,7 +89,7 @@ test('contact : une panne du serveur garde le message saisi', async ({ page }) =
 test('effet télévision : réglable, éteint sur demande, gardé d’une visite à l’autre', async ({ page }) => {
   await page.goto('/parametres');
   const html = page.locator('html');
-  await expect(html).toHaveAttribute('data-crt', 'medium');
+  await expect(html).toHaveAttribute('data-crt', 'low');
   await expect(page.locator('.tube')).toBeVisible();
   await expect(page.locator('.tube')).toHaveCSS('pointer-events', 'none');
   await page.getByText('Éteint', { exact: true }).click();
@@ -159,8 +158,8 @@ test('musique : vraiment audible au premier clic, et le témoin le montre', asyn
       (window as unknown as { ear: AnalyserNode }).ear.getFloatTimeDomainData(samples);
       return 10 * Math.log10(samples.reduce((sum, value) => sum + value * value, 1e-9) / samples.length);
     });
-  // -28 dB : nettement au-dessus du souffle, là où l'ancienne nappe se perdait.
-  await expect.poll(level).toBeGreaterThan(-28);
+  // Musique douce à mi-volume : discrète, mais loin au-dessus du silence.
+  await expect.poll(level).toBeGreaterThan(-45);
   await sign.click();
   await expect(sign).toHaveAttribute('data-state', 'off');
   await expect.poll(level).toBeLessThan(-60);

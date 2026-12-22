@@ -21,137 +21,140 @@ import {
 import { Cloud, Helmet, SILVER } from './props';
 import type { Show } from './show';
 
-const STONE = ['#efe4d2', '#c3b2a6', '#85737c', '#4a3f52'] as const;
+/** Marbre noir. */
+const STONE = ['#5a5a72', '#2c2c40', '#17172a', '#0c0c18'] as const;
 const GOLD = ['#fff0b0', '#f2b53c', '#a8620f', '#5e2f06'] as const;
 
-const Column = ({ x, s = 1 }: { x: number; s?: number }) => (
-  <G x={x} y={212} s={s}>
+/** Colonne de marbre noir veiné d'or, chapiteau et base dorés. Origine au milieu de la base. */
+export const Column = ({ h = 176 }: { h?: number }) => (
+  <>
     <Grain>
-      <R x={-17} y={-150} w={34} h={150} f={STONE} dir="c" />
-      {[-10, -4, 3, 9].map((n) => (
-        <R key={n} x={n} y={-148} w={2} h={146} f="#51435a" o={0.45} />
+      <R x={-18} y={-h + 18} w={36} h={h - 28} f={STONE} dir="c" />
+      {[-11, -4, 3, 10].map((n) => (
+        <R key={n} x={n} y={-h + 20} w={1.8} h={h - 32} f="#05050c" o={0.6} />
       ))}
-      <R x={-23} y={-158} w={46} h={10} r={2} f={STONE} />
-      <R x={-28} y={-168} w={56} h={11} r={2} f={STONE} />
-      <R x={-24} y={-8} w={48} h={10} r={2} f={STONE} />
     </Grain>
-  </G>
+    <L
+      d={`M-14 ${-h * 0.72}L-5 ${-h * 0.6} -9 ${-h * 0.48} 4 ${-h * 0.34} 0 ${-h * 0.22}M-5 ${-h * 0.6}L8 ${-h * 0.54}`}
+      c="#d9a441"
+      w={1.1}
+      o={0.75}
+    />
+    <Grain>
+      <R x={-25} y={-h + 8} w={50} h={11} r={3} f={GOLD} />
+      <R x={-31} y={-h} w={62} h={9} r={1} f={GOLD} />
+      <E x={-25} y={-h + 13} rx={6} f={GOLD} />
+      <E x={25} y={-h + 13} rx={6} f={GOLD} />
+      <R x={-23} y={-14} w={46} h={7} r={3} f={GOLD} />
+      <R x={-28} y={-8} w={56} h={9} r={1} f={STONE} />
+    </Grain>
+  </>
 );
-const bolt = 'M0 0L-10 28 0 27-13 60 6 56-8 96 26 44 9 46 24 18 10 20 18 0Z';
+export const BOLT = 'M0 0L-10 28 0 27-13 60 6 56-8 96 26 44 9 46 24 18 10 20 18 0Z';
 
-/** Orage sur le mont Olympe : un éclair toutes les 2,5 s. */
+/** Nuit d'orage au-dessus de l'arène : un éclair toutes les 2,5 s. */
 const Storm = ({ t, period = 5 }: { t: number; period?: number }) => {
   const u = cycle(t, period / 2) * (period / 2);
   const flash = pulse(u, 0.7, 0.12) + pulse(u, 0.86, 0.4) * 0.8;
   const side = cycle(t, period) < 0.5;
   return (
     <>
-      <Backdrop f={['#1f1547', '#4a2a73', '#a24a6c', '#f0a25c']}>
-        <Light x={240} y={226} r={240} c="#ffd28a" o={0.6} />
+      <Backdrop f={['#0a0a1c', '#15163a', '#2a2458']}>
+        <Light x={240} y={210} r={230} c="#e0a040" o={0.42} />
       </Backdrop>
       <Grain soft>
-        <P d="M-40 232L70 150 130 188 200 128 280 190 350 146 520 232V310H-40Z" f={['#5c3a6e', '#2c1d49']} />
+        <P d="M-40 226L70 142 130 182 200 120 280 184 350 138 520 226V310H-40Z" f={['#1c1b42', '#0d0d22']} />
       </Grain>
-      <rect x={-40} y={-40} width={560} height={350} fill="#e7dcff" opacity={flash * 0.28} />
+      <rect x={-40} y={-40} width={560} height={350} fill="#aab6ff" opacity={flash * 0.13} />
       {flash > 0.05 ? (
-        <G x={side ? 96 : 386} y={54} s={1.15} o={clamp(flash)} sx={side ? 1.15 : -1.15}>
-          <path d={bolt} fill="#d9c8ff" opacity="0.5" filter="url(#soft)" />
-          <P d={bolt} f={['#ffffff', '#fff0b0']} />
+        <G x={side ? 112 : 368} y={48} s={1.2} o={clamp(flash)} sx={side ? 1.2 : -1.2}>
+          <path d={BOLT} fill="#8fa8ff" opacity="0.6" filter="url(#soft)" />
+          <path d={BOLT} fill="#fffbe6" />
         </G>
       ) : null}
       {(
         [
-          [40, 56, 1.35],
-          [160, 34, 1],
-          [330, 40, 1.2],
-          [452, 66, 1.3],
+          [40, 44, 1.35],
+          [160, 26, 1],
+          [330, 30, 1.2],
+          [452, 52, 1.3],
         ] as const
       ).map(([x, y, s], i) => (
-        <G key={x} x={x + wave(t, period, i * 0.27) * 8} y={y} s={s}>
-          <Cloud f={['#c9a5c2', '#71508b', '#392a5e']} />
+        <G key={x} x={x + wave(t, period, i * 0.27) * 6} y={y} s={s}>
+          <Cloud f={['#4a4a78', '#2a2a50', '#17172f']} />
         </G>
       ))}
     </>
   );
 };
+/** Sol de marbre noir poli, filet d'or. */
 const Floor = () => (
-  <Grain soft>
-    <R x={-40} y={208} w={560} h={12} f={['#d9c6b8', '#937f88']} />
-    <R x={-40} y={220} w={560} h={90} f={['#6a5870', '#2f2546']} />
-  </Grain>
-);
-
-/** Lance de bronze, pointe en haut. */
-const Spear = () => (
-  <Grain>
-    <R x={-3} y={-66} w={6} h={230} f={['#a8653a', '#6b3418', '#3a190b']} dir="c" />
-    <P d="M0-112L11-80 5-62H-5L-11-80Z" f={SILVER} dir="c" />
-    <R x={-5.5} y={-66} w={11} h={9} r={2} f={GOLD} />
-  </Grain>
-);
-/** Pans du manteau, gonflés par le vent. */
-const Cloak = ({ t }: { t: number }) => {
-  const gust = wave(t, 2.5) * 12;
-  return (
-    <Grain>
-      <P
-        d={`M-30 44C-74 56-98 84-${126 + gust} 128H${112 - gust * 0.6}C94 84 70 56 30 44Z`}
-        f={['#d2362a', '#8c1720', '#4a0b1a']}
-      />
-      {[-0.62, -0.28, 0.2, 0.6].map((k) => (
-        <L key={k} d={`M${k * 42} 54Q${k * 100} 84 ${k * (150 + gust)} 126`} c="#3d0815" w={3.4} o={0.7} />
-      ))}
+  <>
+    <Grain soft>
+      <R x={-40} y={208} w={560} h={102} f={['#26263a', '#0e0e1a']} />
     </Grain>
-  );
-};
+    <R x={-40} y={207} w={560} h={4} f={GOLD} />
+    {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
+      <path
+        key={i}
+        d={`M${240 + i * 76} 212L${240 + i * 190} 310`}
+        stroke="#d9a441"
+        strokeWidth={1}
+        opacity={0.35}
+      />
+    ))}
+    <L d="M60 226L104 234 130 230 170 246M330 222L356 236 402 238" c="#6a6a8c" w={1.1} o={0.5} />
+  </>
+);
 
-/** Le gardien regarde d'un côté puis de l'autre ; à mi-course, ses lances se croisent et la foudre tombe. */
+/** Le casque, seul au centre de l'arène, éclairé par la foudre. */
 const Hero = ({ t }: { t: number }) => {
-  const turn = wave(t, 5);
-  const clash = pulse(cycle(t, 2.5) * 2.5, 0.42, 0.62);
+  const u = cycle(t, 2.5) * 2.5;
+  const flash = pulse(u, 0.7, 0.75);
   return (
     <>
       <Storm t={t} />
-      <Column x={36} />
-      <Column x={446} />
-      <Column x={392} s={0.72} />
+      <Light x={240} y={150} r={150} c="#ffcf6a" o={0.45} />
+      {[
+        [108, 0.78],
+        [372, 0.78],
+        [34, 1],
+        [446, 1],
+      ].map(([x, s]) => (
+        <G key={x} x={x} y={212} s={s}>
+          <Column />
+        </G>
+      ))}
       <Floor />
-      {Array.from({ length: 9 }, (_, i) => {
-        const k = cycle(t, 2.5, i / 9);
+      <Pool x={240} y={226} w={190} c="#05050c" o={0.8} />
+      <G x={240} y={210}>
+        <Grain>
+          <R x={-64} y={4} w={128} h={18} r={2} f={STONE} dir="c" />
+          <R x={-72} y={20} w={144} h={14} r={2} f={STONE} dir="c" />
+          <R x={-66} y={0} w={132} h={6} r={2} f={GOLD} />
+        </Grain>
+      </G>
+      <G x={240} y={164} s={0.84}>
+        <Helmet t={t} glow={0.55 + flash * 0.45} />
+      </G>
+      {Array.from({ length: 12 }, (_, i) => {
+        const k = cycle(t, 5, rnd(i));
         return (
-          <G
+          <circle
             key={i}
-            x={mix(-30, 510, k)}
-            y={90 + rnd(i) * 110 + wave(k, 0.5, rnd(i)) * 14}
-            r={k * 720 + i * 40}
-            s={0.62}
-          >
-            <P d="M0 0C-7-7-7-18 0-26 7-18 7-7 0 0Z" f={GOLD} />
-          </G>
+            cx={60 + rnd(i + 4) * 360 + wave(k, 0.5, rnd(i)) * 8}
+            cy={214 - k * 150}
+            r={1.2 + rnd(i + 8) * 1.3}
+            fill="#ffc648"
+            opacity={Math.sin(k * Math.PI) * 0.9}
+          />
         );
       })}
-      <G x={236 + turn * 20} y={164 - clash * 5} r={turn * 4}>
-        <Cloak t={t} />
-        <G x={-86} y={34} r={mix(-13, 25, clash)}>
-          <Spear />
-        </G>
-        <G x={86} y={34} r={mix(13, -25, clash)}>
-          <Spear />
-        </G>
-        <G x={turn * 9} r={turn * 9} cy={50} s={1.06}>
-          <Helmet t={t} glow={0.6 + clash * 0.4} turn={turn} />
-        </G>
-      </G>
-      {clash > 0.86 ? (
-        <G x={236 + turn * 20} y={70} s={clash * 1.1} r={t * 90}>
-          <P d="M0-26L5-6 24-14 8 2 22 16 4 8 0 28-5 8-23 15-8 1-22-14-5-6Z" f={['#fffbe0', '#ffd25c']} />
-        </G>
-      ) : null}
     </>
   );
 };
 
-const Sword = () => (
+export const Sword = () => (
   <Grain>
     <P d="M0-40L6-30V14H-6V-30Z" f={SILVER} dir="c" />
     <R x={-15} y={13} w={30} h={6} r={2} f={GOLD} />
@@ -172,7 +175,7 @@ const Potion = ({ t }: { t: number }) => (
     <L d="M-14 0C-12-6-8-9-4-10" c="#fff" w={2.4} o={0.8} />
   </>
 );
-const Shield = () => (
+export const Shield = () => (
   <Grain>
     <E rx={32} f={GOLD} />
     <E rx={25} f={['#5a7fd0', '#27408c', '#131e52']} />
@@ -200,20 +203,16 @@ const Adapt = ({ t }: { t: number }) => {
                 <R x={-30} y={150} w={60} h={60} f={STONE} dir="c" />
                 <R x={-38} y={142} w={76} h={11} r={2} f={STONE} />
                 <R x={-38} y={202} w={76} h={11} r={2} f={STONE} />
-                <P d="M-9 188L0 166 9 188M-6 181H6" f="#51435a" o={0.6} />
+                <P d="M-9 188L0 166 9 188M-6 181H6" f="#d9a441" o={0.9} />
               </Grain>
               <G o={i === 1 ? next : at(t, 0.3 + i * 0.25, 0.4)}>
                 <Light x={0} y={92} r={62} c="#ffe08a" o={0.6} />
               </G>
-              <G
-                y={100 + drop * 190 + wave(t, 2.25, i / 3) * 4}
-                r={drop * 120}
-                s={at(t, 0.15 + i * 0.2, 0.6) * 1.05}
-              >
+              <G y={[102, 108, 110][i]! + drop * 190} r={drop * 120} s={at(t, 0.15 + i * 0.2, 0.6) * 1.05}>
                 {items[i]}
               </G>
               {i === 1 ? (
-                <G y={98 - (1 - next) * 120 + wave(t, 2.25, 0.3) * 4} o={clamp(next * 3)} s={1.1}>
+                <G y={103 - (1 - next) * 120} o={clamp(next * 3)} s={1.1}>
                   <Grain>
                     <P
                       d="M-24-28C-8-22-4-22 0-30 4-22 8-22 24-28 28 6 16 26 0 36-16 26-28 6-24-28Z"
@@ -235,7 +234,7 @@ const Adapt = ({ t }: { t: number }) => {
   );
 };
 
-const Coin = () => (
+export const Coin = () => (
   <Grain>
     <E rx={10} ry={4.4} f={GOLD} />
     <E y={-1} rx={6.6} ry={2.6} f={['#ffe9a0', '#d8922a']} />
@@ -295,13 +294,12 @@ const Gold = ({ t }: { t: number }) => {
 export const olympus: Show = {
   title: 'OLYMPUS',
   look: {
-    font: 'Cinzel',
+    font: 'cinzel',
     weight: 900,
     size: 44,
     f: ['#fff6cf', '#f7c752', '#b8711a'],
-    edge: '#3f1a3a',
+    edge: '#0a0a18',
     spacing: 2,
-    y: 42,
   },
   Hero,
   shots: [Adapt, Gold],

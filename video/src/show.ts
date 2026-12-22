@@ -3,10 +3,10 @@ import type { Lettering } from './kit';
 
 export type Lang = 'fr' | 'en';
 export interface Show {
-  /** Nom peint. Un seul texte quand il est le même dans les deux langues. */
+  /** Nom de la chaîne. Un seul texte quand il est le même dans les deux langues. */
   title: string | Record<Lang, string>;
   look: Lettering;
-  /** Décor principal : miniature (boucle de 5 s) et première scène du film, sous le titre. */
+  /** Décor principal : miniature (boucle de 5 s) et première scène du film. Le haut reste calme, sous le titre. */
   Hero: (props: { t: number }) => ReactNode;
   /** Deux autres scènes de 4,5 s ; le site affiche une phrase sous chacune. */
   shots: [(props: { t: number }) => ReactNode, (props: { t: number }) => ReactNode];

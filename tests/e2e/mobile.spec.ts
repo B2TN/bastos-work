@@ -1,5 +1,4 @@
-import { expect, test } from '@playwright/test';
-import { opened, paths, tile } from './helpers';
+import { expect, opened, paths, test, tile } from './helpers';
 
 test('aucune page ne déborde en largeur', async ({ page }) => {
   for (const width of [320, 412]) {

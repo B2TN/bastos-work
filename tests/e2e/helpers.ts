@@ -1,6 +1,16 @@
-import { expect, type Page } from '@playwright/test';
+import { test as base, type Page } from '@playwright/test';
 import { channels, hasPage } from '../../src/data/channels';
+import { POWER_KEY } from '../../src/lib/prefs-boot';
 import { SCREENS, toPath, type Lang, type Route } from '../../src/i18n/routes';
+
+/** Visite d'une télévision déjà allumée. L'écran « Allumer » a ses propres tests, dans allumage.spec.ts. */
+export const test = base.extend({
+  page: async ({ page }, provide) => {
+    await page.addInitScript((key) => sessionStorage.setItem(key, '1'), POWER_KEY);
+    await provide(page);
+  },
+});
+export const { expect } = test;
 
 export const routes: Route[] = [
   { kind: 'home' },

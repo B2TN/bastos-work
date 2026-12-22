@@ -1,0 +1,1323 @@
+/*
+ * Pages lancées depuis « Démarrer ». Chaque univers a sa palette, sa typographie (world-fonts.ts), ses matières.
+ * Rien n'est partagé entre eux, sauf la structure des blocs communs (worlds/parts.tsx) et la barre du bas.
+ */
+@layer components {
+  .world {
+    /* Marge des sections pleine largeur : le texte reste sur 1080 px. */
+    --side: max(20px, calc((100cqw - 1080px) / 2));
+    min-height: 100%;
+    font-family: var(--w-text), var(--font-rounded), sans-serif;
+    font-size: 1.125rem;
+    line-height: 1.6;
+    overflow: clip;
+  }
+  .world :is(h1, h2, h3, h4) {
+    font-family: var(--w-title), var(--w-text), sans-serif;
+    font-weight: 700;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .world h1:focus {
+    outline: none;
+  }
+  .world p {
+    max-width: 66ch;
+    text-wrap: pretty;
+  }
+  .world img {
+    max-width: 100%;
+    height: auto;
+  }
+  .w-small {
+    font-size: 1rem;
+  }
+  .w-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .w-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 28px;
+  }
+  .w-files {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-block: 18px 12px;
+  }
+  .w-files li {
+    flex: 1 1 250px;
+  }
+  .w-files a {
+    display: grid;
+    gap: 2px;
+    height: 100%;
+    padding: 14px 20px 15px;
+    line-height: 1.35;
+    transition: transform 160ms var(--ease-out);
+  }
+  .w-files a:active {
+    transform: scale(0.98);
+  }
+  .w-files strong {
+    font-size: 1.25rem;
+  }
+  .w-guides {
+    display: grid;
+    gap: 20px 40px;
+    margin-block: 22px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  }
+  .w-guides h3 {
+    margin-bottom: 8px;
+    font-size: 1.25rem;
+  }
+  .w-guides ol {
+    display: grid;
+    gap: 8px;
+    padding-left: 1.4em;
+    list-style: decimal;
+  }
+  .w-captures ul {
+    display: grid;
+    gap: 26px;
+    margin-top: 20px;
+  }
+  .w-captures img {
+    display: block;
+    width: 100%;
+  }
+  .w-captures figcaption {
+    padding-top: 12px;
+    font-size: 1rem;
+  }
+  @media (min-width: 720px) {
+    .w-captures ul {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+    .w-captures li[data-wide],
+    .w-captures li:first-child {
+      grid-column: 1 / -1;
+    }
+  }
+  .w-facts {
+    display: grid;
+    gap: 16px 32px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  }
+  .w-facts dt {
+    font-size: 1rem;
+  }
+  .w-facts dd {
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .w-end {
+    display: grid;
+    gap: 10px;
+  }
+
+  /* ---------- Aero IPTV : ciel, herbe, eau et verre ---------- */
+  .w-aero {
+    background: linear-gradient(#e9f8ff, #c4ebfb 40%, #9ddcf6);
+    color: #06325c;
+  }
+  .aero-hero {
+    position: relative;
+    display: grid;
+    align-items: center;
+    gap: 10px 40px;
+    padding: clamp(26px, 5vh, 54px) var(--side) clamp(96px, 15vh, 150px);
+    isolation: isolate;
+  }
+  .aero-sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: linear-gradient(#0f6cc9, #3fa9ea 42%, #aee5fb 74%, #eafcec);
+  }
+  .aero-sky i {
+    position: absolute;
+  }
+  .aero-hill {
+    bottom: 34px;
+    left: -10%;
+    width: 78%;
+    height: 34%;
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: linear-gradient(#8fd84a, #3f9c34 70%);
+  }
+  .aero-hill + .aero-hill {
+    left: 38%;
+    width: 80%;
+    height: 42%;
+    background: linear-gradient(#b8ee5e, #58b838 60%, #2b7f2f);
+  }
+  .aero-water {
+    inset: auto 0 0;
+    height: 62px;
+    background:
+      radial-gradient(60% 30px at 70% 4px, rgb(255 255 255 / 0.75), transparent),
+      linear-gradient(#5fd0f2, #1c86cf 55%, #0c559f);
+    box-shadow: 0 -2px 0 rgb(255 255 255 / 0.65);
+  }
+  .aero-cloud {
+    top: 7%;
+    left: 37%;
+    width: 220px;
+    aspect-ratio: 480 / 180;
+    background: url('/pages/nuage.webp') 0 0 / 100% 100%;
+  }
+  .aero-cloud + .aero-cloud {
+    top: 30%;
+    left: -3%;
+    width: 170px;
+  }
+  .aero-grass {
+    inset: auto 0 56px;
+    height: clamp(44px, 9vh, 76px);
+    background: url('/pages/herbe.webp') 0 100% / auto 100% repeat-x;
+  }
+  /* Bulles : verre fin, reflet en haut, lueur en bas. */
+  .aero-bubble {
+    --size: 46px;
+    bottom: -70px;
+    left: 8%;
+    width: var(--size);
+    height: var(--size);
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.95) 0 9%, transparent 10%),
+      radial-gradient(circle at 50% 50%, transparent 58%, rgb(255 255 255 / 0.75) 69%, transparent 71%),
+      radial-gradient(circle at 62% 84%, rgb(170 255 190 / 0.6), transparent 34%);
+  }
+  .aero-bubble:nth-of-type(8) {
+    --size: 28px;
+    left: 21%;
+    animation-delay: -4s;
+  }
+  .aero-bubble:nth-of-type(9) {
+    --size: 64px;
+    left: 47%;
+    animation-delay: -9s;
+  }
+  .aero-bubble:nth-of-type(10) {
+    --size: 22px;
+    left: 55%;
+    animation-delay: -2s;
+  }
+  .aero-bubble:nth-of-type(11) {
+    --size: 38px;
+    left: 91%;
+    animation-delay: -7s;
+  }
+  .aero-bubble:nth-of-type(12) {
+    --size: 18px;
+    left: 71%;
+    animation-delay: -12s;
+  }
+  .aero-bubble:nth-of-type(13) {
+    --size: 54px;
+    left: 82%;
+    animation-delay: -14s;
+  }
+  .aero-bubble:nth-of-type(14) {
+    --size: 26px;
+    left: 34%;
+    animation-delay: -10s;
+  }
+  .aero-bubble:nth-of-type(15) {
+    --size: 34px;
+    left: 3%;
+    animation-delay: -13s;
+  }
+  [data-motion='full'] .aero-bubble {
+    animation: aero-rise 16s linear infinite;
+  }
+  [data-motion='reduced'] .aero-bubble {
+    bottom: 24%;
+  }
+  @keyframes aero-rise {
+    0% {
+      transform: translate(0, 0);
+    }
+    25% {
+      transform: translate(14px, -26vh);
+    }
+    50% {
+      transform: translate(-8px, -52vh);
+    }
+    75% {
+      transform: translate(12px, -78vh);
+    }
+    100% {
+      transform: translate(0, -105vh);
+    }
+  }
+  /* Panneau de verre à la Vista : reflet franc sur la moitié haute. */
+  .aero-words,
+  .aero-guide li,
+  .w-aero .w-install,
+  .w-aero .w-facts {
+    border-radius: 14px;
+    background:
+      linear-gradient(rgb(255 255 255 / 0.75), rgb(255 255 255 / 0.28) 46px, transparent 47px),
+      linear-gradient(rgb(240 251 255 / 0.9), rgb(206 239 252 / 0.9));
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.95),
+      0 0 0 1px rgb(10 84 150 / 0.45),
+      0 8px 14px rgb(4 60 110 / 0.28);
+  }
+  .aero-words {
+    display: grid;
+    gap: 12px;
+    padding: 22px clamp(20px, 3vw, 32px) 26px;
+  }
+  .aero-words h1 {
+    color: #0a559e;
+    font-size: clamp(2.5rem, 5.4vw, 4.1rem);
+    letter-spacing: -0.02em;
+  }
+  .aero-tag {
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .aero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 6px;
+  }
+  .aero-button,
+  .w-aero .w-files a {
+    background:
+      radial-gradient(60% 30% at 50% 106%, rgb(170 255 120 / 0.7), transparent),
+      linear-gradient(#3d942b, #2a7d22 49%, #17701a 50%, #258220);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.75),
+      0 0 0 1px #0f4f14,
+      0 4px 6px rgb(4 60 30 / 0.4);
+    color: #fff;
+    text-shadow: 0 1px 2px rgb(0 40 0 / 0.75);
+  }
+  .aero-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 50px;
+    padding: 6px 28px;
+    border-radius: 999px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    transition: transform 160ms var(--ease-out);
+  }
+  .aero-button:active {
+    transform: scale(0.97);
+  }
+  .aero-button-clear,
+  .w-aero .w-files li + li a {
+    background:
+      radial-gradient(60% 30% at 50% 106%, rgb(120 230 255 / 0.7), transparent),
+      linear-gradient(#2475bd, #1468b4 49%, #0a4f94 50%, #1468b4);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.75),
+      0 0 0 1px #083b70,
+      0 4px 6px rgb(4 50 100 / 0.4);
+    text-shadow: 0 1px 2px rgb(0 20 60 / 0.8);
+  }
+  .w-aero .w-files a {
+    border-radius: 14px;
+  }
+  :is(.aero-button, .w-aero .w-files a):hover {
+    filter: brightness(1.09);
+  }
+  .aero-tv {
+    position: relative;
+    width: min(100%, 520px);
+    margin-inline: auto;
+    filter: drop-shadow(0 16px 10px rgb(6 50 20 / 0.45));
+  }
+  .aero-tv > img {
+    display: block;
+    width: 100%;
+  }
+  /* La vitre du poste, repérée sur public/pages/tv.webp. */
+  .aero-screen {
+    position: absolute;
+    inset: 18.4% 30.4% 20.2% 12.4%;
+    border-radius: 7% / 9%;
+    overflow: hidden;
+  }
+  .aero-screen::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    background: linear-gradient(
+      130deg,
+      rgb(255 255 255 / 0.42),
+      rgb(255 255 255 / 0.08) 32%,
+      transparent 33%
+    );
+    box-shadow: inset 0 0 22px rgb(0 10 20 / 0.7);
+  }
+  .aero-screen img {
+    width: auto;
+    max-width: none;
+    height: 100%;
+  }
+  [data-motion='full'] .aero-screen img {
+    animation: aero-zap 12s infinite;
+  }
+  /* Coupe franche d'une chaîne à l'autre, avec un sursaut de synchro. */
+  @keyframes aero-zap {
+    0%,
+    23% {
+      transform: none;
+    }
+    24% {
+      transform: translate(-25%, -9%);
+    }
+    25%,
+    48% {
+      transform: translate(-25%, 0);
+    }
+    49% {
+      transform: translate(-50%, 8%);
+    }
+    50%,
+    73% {
+      transform: translate(-50%, 0);
+    }
+    74% {
+      transform: translate(-75%, -9%);
+    }
+    75%,
+    98% {
+      transform: translate(-75%, 0);
+    }
+    99% {
+      transform: translate(0, 8%);
+    }
+  }
+  .aero-body {
+    display: grid;
+    gap: clamp(36px, 6vh, 60px);
+    padding: clamp(32px, 5vh, 54px) var(--side) 48px;
+  }
+  .w-aero h2 {
+    color: #0a4f94;
+    font-size: clamp(1.7rem, 3vw, 2.3rem);
+    letter-spacing: -0.01em;
+  }
+  /* Le guide des programmes : une ligne par chaîne, numéro en gros. */
+  .aero-guide ol {
+    display: grid;
+    gap: 12px;
+    margin-top: 18px;
+    counter-reset: chaine;
+  }
+  .aero-guide li {
+    display: grid;
+    grid-template-columns: 74px 1fr;
+    gap: 2px 22px;
+    padding: 14px 22px 16px 14px;
+    counter-increment: chaine;
+  }
+  .aero-guide li::before {
+    content: counter(chaine);
+    grid-row: 1 / 3;
+    display: grid;
+    place-items: center;
+    align-self: center;
+    height: 62px;
+    border-radius: 12px;
+    background: linear-gradient(#2f86d0, #0f5ea8 49%, #084a8b 50%, #1a78c2);
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 0 0 1px #083b70;
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+  .aero-guide p {
+    max-width: none;
+  }
+  .aero-guide h3 {
+    font-size: 1.3rem;
+  }
+  .w-aero .w-captures img {
+    border: 14px solid #12181e;
+    border-radius: 18px;
+    background: #12181e;
+    box-shadow:
+      inset 0 0 0 1px #000,
+      0 0 0 1px #000,
+      0 1px 0 2px #6d7f8c,
+      0 14px 18px rgb(4 50 90 / 0.4);
+  }
+  .w-aero .w-install,
+  .w-aero .w-facts {
+    padding: 22px clamp(18px, 3vw, 34px) 26px;
+  }
+  .w-aero .w-link {
+    color: #08477f;
+  }
+  @media (min-width: 900px) {
+    .aero-hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+    }
+  }
+
+  /* ---------- Olympus : marbre noir, or et foudre ---------- */
+  .w-olympus {
+    --gold: #f0c05a;
+    background:
+      url('/pages/marbre.svg') 0 0 / 900px,
+      radial-gradient(420px 380px at 50% 190px, rgb(150 104 40 / 0.45), transparent),
+      linear-gradient(#0a0a1e, #15152f 520px, #0b0b16);
+    color: #ece5d6;
+  }
+  .oly-hero {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr;
+    justify-items: center;
+    padding: 34px 20px;
+    border-bottom: 4px solid;
+    border-image: linear-gradient(90deg, #5e3a0a, #ffe9a6 30%, #c4872a 52%, #ffe9a6 74%, #5e3a0a) 1;
+    isolation: isolate;
+  }
+  .oly-column {
+    display: none;
+    align-self: end;
+    width: clamp(110px, 13vw, 176px);
+    margin-bottom: -34px;
+  }
+  .oly-words {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    max-width: 680px;
+    text-align: center;
+  }
+  .oly-helmet {
+    width: clamp(150px, 26vh, 230px);
+    filter: drop-shadow(0 0 26px rgb(255 190 80 / 0.4)) drop-shadow(0 12px 8px rgb(0 0 0 / 0.7));
+  }
+  .w-olympus :is(h1, h2, h3) {
+    color: var(--gold);
+  }
+  .oly-words h1 {
+    font-size: clamp(2.3rem, 5.6vw, 4.2rem);
+    letter-spacing: 0.02em;
+    text-shadow: 0 3px 0 #3a2206;
+  }
+  .oly-tag {
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .oly-button,
+  .w-olympus .w-files a {
+    background: linear-gradient(#ffe9a6, #e2a83c 48%, #c4872a 52%, #e9b956);
+    box-shadow:
+      inset 0 0 0 2px #7a4c10,
+      inset 0 0 0 3px rgb(255 246 205 / 0.8),
+      0 6px 10px rgb(0 0 0 / 0.6);
+    color: #1c1204;
+    clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 14px 100%, 0 50%);
+  }
+  .oly-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 54px;
+    margin-top: 6px;
+    padding: 6px 44px;
+    font-family: var(--w-title);
+    font-size: 1.15rem;
+    font-weight: 700;
+    transition: transform 160ms var(--ease-out);
+  }
+  .oly-button:active {
+    transform: scale(0.97);
+  }
+  :is(.oly-button, .w-olympus .w-files a):hover {
+    filter: brightness(1.12);
+  }
+  .oly-storm {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+  .oly-storm svg {
+    position: absolute;
+    top: -10px;
+    left: 20%;
+    width: clamp(90px, 13vw, 170px);
+    fill: #f4f1ff;
+    filter: drop-shadow(0 0 18px #8fa0ff);
+    opacity: 0;
+  }
+  .oly-storm svg + svg {
+    left: auto;
+    right: 19%;
+    transform: scaleX(-1);
+  }
+  [data-motion='reduced'] .oly-storm svg {
+    opacity: 0.3;
+  }
+  /* Un seul éclair à la fois, espacé et sans clignotement rapide. */
+  [data-motion='full'] .oly-storm svg {
+    animation: oly-bolt 9s 1.2s ease-out infinite;
+  }
+  [data-motion='full'] .oly-storm svg + svg {
+    animation-delay: 5.7s;
+  }
+  @keyframes oly-bolt {
+    0% {
+      opacity: 0;
+    }
+    1% {
+      opacity: 0.85;
+    }
+    9%,
+    100% {
+      opacity: 0;
+    }
+  }
+  .oly-body {
+    display: grid;
+    gap: clamp(38px, 6vh, 64px);
+    padding: clamp(32px, 5vh, 54px) var(--side) 48px;
+  }
+  .w-olympus h2 {
+    font-size: clamp(1.6rem, 3vw, 2.3rem);
+  }
+  .oly-cards {
+    display: grid;
+    gap: 22px;
+    margin-top: 22px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+  }
+  /* Carte de champion : cadre d'or, relique dans un halo, plaque de texte. */
+  .oly-cards li {
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    padding: 5px 5px 24px;
+    background:
+      linear-gradient(#191a35, #0c0c1a) padding-box,
+      linear-gradient(160deg, #ffe9a6, #a8691c 34%, #5e3a0a 60%, #ffe9a6) border-box;
+    border: 3px solid transparent;
+    box-shadow: 0 14px 20px rgb(0 0 0 / 0.55);
+  }
+  .oly-cards :is(h3, p) {
+    padding-inline: 20px;
+  }
+  .oly-cards h3 {
+    font-size: 1.32rem;
+  }
+  .oly-relic {
+    display: grid;
+    place-items: center;
+    height: 190px;
+    background:
+      radial-gradient(closest-side, rgb(255 205 110 / 0.62), transparent),
+      repeating-conic-gradient(from 6deg at 50% 50%, rgb(255 220 140 / 0.09) 0 9deg, transparent 9deg 18deg),
+      #201d3e;
+    border-bottom: 3px solid #b77a24;
+  }
+  .oly-relic img {
+    width: auto;
+    height: 158px;
+    filter: drop-shadow(0 8px 6px rgb(0 0 0 / 0.6));
+    transition: transform 320ms var(--ease-out);
+  }
+  @media (hover: hover) {
+    [data-motion='full'] .oly-cards li:hover .oly-relic img {
+      transform: translateY(-6px) rotate(-4deg) scale(1.06);
+    }
+  }
+  .w-olympus .w-captures img {
+    border: 3px solid #b77a24;
+    outline: 1px solid #ffe9a6;
+    outline-offset: 3px;
+  }
+  .w-olympus .w-files a {
+    padding-inline: 34px;
+  }
+  .w-olympus .w-files li {
+    flex-grow: 0;
+    flex-basis: 420px;
+  }
+  .w-olympus .w-facts {
+    padding: 20px 0;
+    border-block: 1px solid #8a5d20;
+  }
+  .w-olympus .w-link {
+    color: #ffd98a;
+  }
+  @media (min-width: 900px) {
+    .oly-hero {
+      grid-template-columns: 1fr minmax(0, 680px) 1fr;
+    }
+    .oly-column {
+      display: block;
+    }
+  }
+
+  .w-olympus p {
+    max-width: 58ch;
+  }
+
+  /* ---------- Compétences : sélection du personnage ---------- */
+  .w-skills {
+    background:
+      radial-gradient(520px 420px at 50% 330px, rgb(130 170 255 / 0.42), transparent),
+      repeating-conic-gradient(
+        from 0deg at 50% 330px,
+        rgb(143 123 224 / 0.16) 0 9deg,
+        transparent 9deg 18deg
+      ),
+      linear-gradient(#1a1650, #33257a 620px, #1a1244);
+    color: #f1eeff;
+  }
+  .rpg {
+    display: grid;
+    gap: 20px;
+    padding: clamp(18px, 3vh, 32px) max(18px, calc((100cqw - 1180px) / 2)) 40px;
+  }
+  .rpg header {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    text-align: center;
+  }
+  .rpg h1 {
+    color: #fff;
+    font-size: clamp(3rem, 6.4vw, 4.6rem);
+    line-height: 0.95;
+    text-shadow: 0 4px 0 #120c33;
+  }
+  .w-skills :is(h1, h2, h3) {
+    font-weight: 400;
+  }
+  .rpg-hero {
+    position: relative;
+    justify-self: center;
+    width: min(66vw, 380px);
+  }
+  .rpg-hero img {
+    display: block;
+    width: 100%;
+  }
+  [data-motion='full'] .rpg-hero img {
+    transform-origin: 50% 92%;
+    animation: rpg-breathe 3.4s ease-in-out infinite;
+  }
+  @keyframes rpg-breathe {
+    50% {
+      transform: scale(1.006, 0.988);
+    }
+  }
+  /* L'insigne choisi apparaît au-dessus du personnage. */
+  .rpg-badge,
+  .rpg-aura {
+    display: block;
+    aspect-ratio: 1;
+    background: url('/pages/insignes.webp') calc(var(--n) * 100% / 6) 0 / 700% 200%;
+  }
+  .rpg-aura {
+    position: absolute;
+    top: 2%;
+    left: 4%;
+    width: 25%;
+    filter: drop-shadow(0 0 14px rgb(160 230 255 / 0.8));
+  }
+  [data-motion='full'] .rpg-aura {
+    animation: rpg-pop 420ms var(--ease-out) both;
+  }
+  @keyframes rpg-pop {
+    from {
+      transform: translateY(26px) scale(0.3);
+      opacity: 0;
+    }
+  }
+  .rpg-tabs {
+    display: grid;
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .rpg-tabs button {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 62px;
+    padding: 5px 14px 5px 8px;
+    border-radius: 6px;
+    background: linear-gradient(#352a80, #221a5a);
+    box-shadow:
+      inset 0 0 0 2px #6d5fc4,
+      0 4px 0 #120c33;
+    color: #e6e1ff;
+    font-family: var(--w-title);
+    font-size: 1.55rem;
+    line-height: 1;
+    text-align: left;
+  }
+  .rpg-tabs .rpg-badge {
+    flex: none;
+    width: 48px;
+  }
+
+  .rpg-tabs button[aria-selected='true'] {
+    background: linear-gradient(#5a49c4, #3f319a);
+    box-shadow:
+      inset 0 0 0 3px #9ff2ff,
+      0 4px 0 #120c33,
+      0 0 22px rgb(110 220 255 / 0.4);
+    color: #fff;
+  }
+  .rpg-tabs button:active {
+    transform: translateY(3px);
+  }
+  .rpg-sheet {
+    display: grid;
+    align-content: start;
+    gap: 12px;
+    padding: 20px 24px 24px;
+    border-radius: 6px;
+    background: linear-gradient(#251d62, #191248);
+    box-shadow:
+      inset 0 0 0 2px #6d5fc4,
+      0 5px 0 #120c33;
+  }
+  .rpg-sheet[hidden] {
+    display: none;
+  }
+  .rpg-sheet h2 {
+    color: #9ff2ff;
+    font-size: 2.6rem;
+    line-height: 1;
+  }
+  .rpg-sheet h3 {
+    margin-top: 4px;
+    color: #ffd24a;
+    font-size: 1.6rem;
+  }
+  .rpg-gauge {
+    display: flex;
+    gap: 6px;
+  }
+  .rpg-gauge i {
+    flex: 0 1 56px;
+    height: 24px;
+    border-radius: 3px;
+    background: #0e0930;
+    box-shadow: inset 0 0 0 2px #51449c;
+  }
+  .rpg-gauge i[data-on] {
+    background: linear-gradient(#fff0a0, #ffc83c 50%, #e8921c);
+    box-shadow:
+      inset 0 0 0 2px #7a4a08,
+      0 0 10px rgb(255 200 60 / 0.45);
+  }
+  .rpg-sheet ul {
+    display: grid;
+    gap: 8px;
+  }
+  .rpg-sheet a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 46px;
+    padding: 6px 14px;
+    border-radius: 4px;
+    background: #3a2d88;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .rpg-sheet a::before {
+    content: '';
+    flex: none;
+    border: 7px solid transparent;
+    border-right: 0;
+    border-left: 10px solid #ffd24a;
+  }
+  .rpg-sheet a:hover {
+    background: #5444b8;
+  }
+  @media (min-width: 960px) {
+    .rpg {
+      grid-template: 'tete tete tete' auto 'liste heros fiche' 1fr / minmax(0, 1fr) 380px minmax(0, 1.15fr);
+      gap: 18px 30px;
+    }
+    .rpg header {
+      grid-area: tete;
+    }
+    .rpg-hero {
+      grid-area: heros;
+      align-self: start;
+    }
+    .rpg-tabs {
+      grid-area: liste;
+      grid-template-columns: 1fr;
+      align-content: start;
+      gap: 9px;
+    }
+    .rpg-tabs button {
+      min-height: 54px;
+    }
+    .rpg-tabs .rpg-badge {
+      width: 42px;
+    }
+    .rpg-sheet {
+      grid-area: fiche;
+      align-self: start;
+      min-height: 400px;
+    }
+  }
+
+  /* ---------- Ce site : la console ouverte sur l'établi du technicien ---------- */
+  .w-site {
+    background:
+      linear-gradient(rgb(124 198 220 / 0.16) 1px, transparent 1px) 0 0 / 100% 32px,
+      linear-gradient(90deg, rgb(124 198 220 / 0.16) 1px, transparent 1px) 0 0 / 32px 100%,
+      #0c394e;
+    color: #e4f4fa;
+  }
+  .kit {
+    display: grid;
+    gap: clamp(28px, 5vh, 48px);
+    padding: clamp(22px, 4vh, 40px) var(--side) 44px;
+  }
+  .kit header {
+    display: grid;
+    align-content: center;
+    gap: 14px;
+  }
+  @media (min-width: 900px) {
+    .kit {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+    }
+    .kit > :not(header, figure) {
+      grid-column: 1 / -1;
+    }
+  }
+  .kit h1 {
+    color: #fff;
+    font-size: clamp(2.3rem, 4.4vw, 3.4rem);
+    letter-spacing: -0.04em;
+  }
+  .kit h2 {
+    margin-bottom: 20px;
+    color: #8fe8c0;
+    font-size: clamp(1.5rem, 2.6vw, 2rem);
+    letter-spacing: -0.03em;
+  }
+  .kit-board {
+    position: relative;
+    border-radius: 6px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 2px #7cc6dc,
+      0 18px 26px rgb(0 18 28 / 0.55);
+  }
+  .kit-board img {
+    display: block;
+    width: 100%;
+  }
+  .kit-board span,
+  .kit-parts dt span {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #ffd34d;
+    box-shadow:
+      0 0 0 3px #0a2c3c,
+      0 3px 6px rgb(0 0 0 / 0.6);
+    color: #0a2330;
+    font-family: var(--w-title);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  .kit-board span {
+    position: absolute;
+    z-index: 2;
+    translate: -50% -50%;
+  }
+  @media (max-width: 600px) {
+    .kit-board span {
+      width: 23px;
+      height: 23px;
+      font-size: 0.85rem;
+    }
+  }
+  .kit-parts {
+    display: grid;
+    gap: 26px 44px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr));
+  }
+  .kit-parts dt {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 6px;
+    color: #fff;
+    font-family: var(--w-title);
+    font-size: 1.12rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .kit-parts dd {
+    padding-left: 48px;
+  }
+  /* Notice papier, glissée sous la carte. */
+  .kit-making {
+    padding: 28px clamp(20px, 4vw, 48px) 26px;
+    background: #f3efe2;
+    box-shadow: 0 14px 20px rgb(0 18 28 / 0.5);
+    color: #17303c;
+    rotate: -0.4deg;
+  }
+  .kit-making h2 {
+    color: #a8330f;
+  }
+  .kit-making ol {
+    display: grid;
+    gap: 22px 36px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr));
+    margin-bottom: 14px;
+  }
+  .kit-making h3 {
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+    border-bottom: 3px solid #a8330f;
+    font-size: 1.15rem;
+  }
+
+  /* ---------- Lab : l'atelier de bois ---------- */
+  .w-lab {
+    background:
+      radial-gradient(640px 520px at 88% 120px, rgb(255 205 120 / 0.42), transparent 72%),
+      repeating-linear-gradient(90deg, #321707 0 2px, transparent 2px 6px, transparent 6px 116px),
+      repeating-linear-gradient(90deg, #7a4728 0 118px, #6f4022 118px 236px, #804c2c 236px 354px);
+    color: #fff3de;
+  }
+  .lab {
+    display: grid;
+    gap: clamp(34px, 6vh, 58px);
+    padding: clamp(20px, 4vh, 38px) var(--side) 54px;
+  }
+  .lab header {
+    position: relative;
+    display: grid;
+    gap: 6px;
+    min-height: clamp(120px, 18cqw, 184px);
+    padding-right: clamp(110px, 20cqw, 220px);
+    align-content: center;
+    text-shadow: 0 2px 3px rgb(40 14 0 / 0.9);
+  }
+  .lab h1 {
+    font-size: clamp(3.4rem, 9vw, 6.2rem);
+    font-weight: 400;
+    line-height: 0.9;
+  }
+  .lab-lamp {
+    position: absolute;
+    right: 0;
+    bottom: -10px;
+    width: clamp(92px, 15cqw, 150px);
+    filter: drop-shadow(0 8px 5px rgb(40 14 0 / 0.6));
+  }
+  .lab h2 {
+    font-size: clamp(1.9rem, 3.4vw, 2.6rem);
+    font-weight: 400;
+  }
+  .lab-shelf {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 14px;
+  }
+  .lab-shelf li {
+    display: grid;
+  }
+  .lab-shelf button {
+    display: grid;
+    grid-template-rows: clamp(96px, 24cqw, 230px) auto 1fr;
+    justify-items: center;
+    padding-inline: 4px;
+    background: linear-gradient(#e2a865, #b9783c 9px, #7a4320 10px 17px, transparent 17px) 0
+      clamp(94px, calc(24cqw - 2px), 228px) / 100% 100% no-repeat;
+    color: #fff3de;
+    font-weight: 700;
+    line-height: 1.3;
+    text-shadow: 0 2px 3px rgb(40 14 0 / 0.9);
+  }
+  .lab-shelf img {
+    align-self: end;
+    width: auto;
+    max-width: 88%;
+    max-height: 100%;
+    object-fit: contain;
+    object-position: bottom;
+    filter: drop-shadow(0 5px 4px rgb(40 14 0 / 0.55));
+    transition: transform 260ms var(--ease-out);
+    transform-origin: 50% 100%;
+  }
+  [data-motion='full'] .lab-shelf button:hover img {
+    transform: rotate(-2deg) scale(1.03);
+  }
+  .lab-shelf button[aria-expanded='true'] img {
+    filter: drop-shadow(0 0 16px rgb(255 224 150 / 0.95)) drop-shadow(0 5px 4px rgb(40 14 0 / 0.55));
+  }
+  .lab-label {
+    margin: 26px 0 8px;
+    padding: 2px 18px 4px;
+    background: #fff0cf;
+    box-shadow: 0 3px 5px rgb(40 14 0 / 0.5);
+    color: #3a2010;
+    font-family: var(--w-title);
+    font-size: 1.5rem;
+    font-weight: 400;
+    line-height: 1.2;
+    text-shadow: none;
+    rotate: -2deg;
+  }
+  .lab-shelf button[aria-expanded='true'] .lab-label {
+    background: #ffd45e;
+  }
+  .lab-name {
+    text-wrap: balance;
+  }
+  /* Fiche cartonnée du projet ouvert. */
+  .lab-sheet {
+    display: grid;
+    gap: 14px;
+    margin-top: 24px;
+    padding: 24px clamp(20px, 4vw, 44px) 26px;
+    border-top: 12px solid #d2552c;
+    background: repeating-linear-gradient(transparent 0 31px, rgb(60 110 150 / 0.16) 31px 32px), #fff6e2;
+    box-shadow: 0 12px 16px rgb(40 14 0 / 0.5);
+    color: #33200f;
+  }
+  .lab-sheet[hidden] {
+    display: none;
+  }
+  .lab-sheet h3 {
+    font-size: 2rem;
+    font-weight: 400;
+  }
+  .lab-sheet h4 {
+    color: #a63613;
+    font-size: 1.45rem;
+    font-weight: 400;
+  }
+  .lab-columns {
+    display: grid;
+    gap: 14px 36px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+  }
+  .lab-sheet .w-link {
+    color: #8a2f10;
+  }
+  .lab-board {
+    padding: 22px clamp(18px, 3vw, 36px) 40px;
+    border: 14px solid;
+    border-color: #a8662f #8a4e27 #6f3c1c #96592b;
+    background:
+      radial-gradient(circle at 20% 30%, rgb(110 60 20 / 0.35) 1.5px, transparent 2px) 0 0 / 17px 19px,
+      radial-gradient(circle at 70% 60%, rgb(255 230 180 / 0.4) 1.5px, transparent 2px) 0 0 / 23px 21px,
+      #cf9857;
+    box-shadow:
+      inset 0 4px 8px rgb(40 14 0 / 0.5),
+      0 10px 14px rgb(40 14 0 / 0.5);
+    color: #33200f;
+  }
+  .lab-board ul {
+    display: grid;
+    gap: 30px 26px;
+    margin-top: 28px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  }
+  .lab-board li {
+    position: relative;
+    display: grid;
+    align-content: start;
+    gap: 8px;
+    padding: 28px 20px 18px;
+    background: #fff6e2;
+    box-shadow: 0 8px 8px rgb(60 24 0 / 0.4);
+    rotate: -1.4deg;
+  }
+  .lab-board li:nth-child(2) {
+    background: #ffe48a;
+    rotate: 1.1deg;
+  }
+  .lab-board li:nth-child(3) {
+    background: #c4ebf5;
+    rotate: -0.6deg;
+  }
+  .lab-board li::before {
+    content: '';
+    position: absolute;
+    top: -7px;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffc9b0, #d2341c 45%, #8a1a0c);
+    box-shadow: 2px 5px 3px rgb(60 24 0 / 0.5);
+  }
+  .lab-board h3 {
+    font-size: 1.55rem;
+    font-weight: 400;
+  }
+
+  /* ---------- À propos : promenade dans un village la nuit ---------- */
+  .w-about {
+    background: #312c5c;
+    color: #33203c;
+    overflow: visible;
+  }
+  .town {
+    --walk: 0;
+  }
+  .town-view {
+    position: sticky;
+    top: 0;
+    height: calc(100dvh - var(--actions-height));
+    margin-bottom: calc(-1 * (100dvh - var(--actions-height)));
+    overflow: hidden;
+    background: linear-gradient(#0c1440, #1d2a68 46%, #4a4390 80%);
+  }
+  .town-view i {
+    position: absolute;
+    display: block;
+  }
+  .town-stars {
+    inset: 0 0 38%;
+    background:
+      radial-gradient(circle, #fff3c8 1.3px, transparent 1.8px) 12px 20px / 173px 131px,
+      radial-gradient(circle, #ffffff 1px, transparent 1.5px) 80px 66px / 211px 157px,
+      radial-gradient(circle, #cdd6ff 1.6px, transparent 2.1px) 140px 10px / 307px 223px;
+  }
+  .town-moon {
+    top: 7%;
+    right: 9%;
+    width: clamp(50px, 8vh, 84px);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 34%, #fffdf0, #ffe9ae 70%);
+    box-shadow:
+      0 0 40px 12px rgb(255 232 170 / 0.42),
+      0 0 120px 50px rgb(255 232 170 / 0.16);
+  }
+  /* La rue fait 4560 × 560 : sa hauteur règle tout, sa largeur suit. */
+  .town-street {
+    --h: 66vh;
+    --w: calc(var(--h) * 4560 / 560);
+    bottom: 0;
+    left: 0;
+    width: var(--w);
+    height: var(--h);
+    background: url('/pages/rue.webp') 0 0 / 100% 100%;
+    will-change: transform;
+  }
+  /* Chaque lieu vient au milieu de l'espace libre, à droite du panneau (au centre sur téléphone). */
+  .town-street,
+  .town-far {
+    --stop: calc(
+      0.2588 + min(var(--walk), 1) * 0.2193 + clamp(0, var(--walk) - 1, 1) * 0.2105 +
+        clamp(0, var(--walk) - 2, 1) * 0.1649
+    );
+  }
+  .town-street {
+    transform: translate3d(calc(70cqw - var(--w) * var(--stop)), 0, 0);
+  }
+  .town-far {
+    --h: 40vh;
+    --w: calc(var(--h) * 1800 / 360 * 1.4);
+    bottom: 13vh;
+    left: 0;
+    width: var(--w);
+    height: var(--h);
+    background: url('/pages/lointain.webp') 0 100% / 100% 100%;
+    transform: translate3d(calc(-0.34 * var(--w) * var(--stop)), 0, 0);
+  }
+  [data-motion='reduced'] :is(.town-street, .town-far) {
+    transition: none;
+  }
+  .town-place {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: calc(100dvh - var(--actions-height));
+    padding: 24px var(--side);
+  }
+  /* Panneau de papier éclairé par la rue. */
+  .town-sign {
+    display: grid;
+    gap: 12px;
+    width: min(100%, 460px);
+    padding: 24px 28px 26px;
+    border: 5px solid #6b3b22;
+    border-radius: 10px;
+    background: linear-gradient(#fff8e2, #ffeabd);
+    box-shadow:
+      inset 0 0 0 2px #d99a4a,
+      0 14px 20px rgb(6 6 30 / 0.55);
+    font-size: 1.2rem;
+    line-height: 1.5;
+  }
+  .town :is(h1, h2) {
+    color: #8f2f1c;
+    font-weight: 400;
+  }
+  .town h1 {
+    font-size: clamp(2.6rem, 5vw, 3.8rem);
+  }
+  .town h2 {
+    font-size: clamp(2rem, 3.6vw, 2.7rem);
+  }
+  .town .w-link {
+    color: #7a2c12;
+  }
+  .town-photo {
+    border-radius: 50%;
+  }
+  @media (max-width: 899px) {
+    .town-place {
+      align-items: start;
+      padding-top: 18px;
+    }
+    .town-street {
+      --h: 44vh;
+      background-image: url('/pages/rue-petite.webp');
+      transform: translate3d(calc(50cqw - var(--w) * var(--stop)), 0, 0);
+    }
+    .town-far {
+      --h: 30vh;
+      bottom: 9vh;
+    }
+    .town-sign {
+      padding: 16px 18px 18px;
+      font-size: 1.1rem;
+    }
+  }
+}
