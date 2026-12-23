@@ -88,12 +88,10 @@ test('Aero : toutes les captures du dépôt, et une télé que l’on zappe', as
   await expect(screen).toHaveAttribute('src', shots[now]!.src);
 });
 
-test('Ce site : cinq pistes de logo, une idée chacune, une seule choisie', async ({ page }) => {
+test('Ce site : plus de propositions de logo, et les repères répondent', async ({ page }) => {
   await page.goto('/chaine/ce-site/details');
-  await expect(page.locator('.kit-logos li')).toHaveCount(5);
-  await expect(page.locator('.kit-logos em')).toHaveText(['choisi']);
-  for (const image of await page.locator('.kit-logos img').all())
-    expect((await page.request.get((await image.getAttribute('src'))!)).status()).toBe(200);
+  await expect(page.locator('.kit-parts')).toBeVisible();
+  await expect(page.locator('.kit-logos, img[src^="/logos/"]')).toHaveCount(0);
   await page.getByRole('button', { name: /^B\./ }).click();
   await expect(page.locator('.kit-board figcaption')).toHaveText(/ventilateur/);
 });

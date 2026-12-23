@@ -85,7 +85,7 @@ Il faut `ffmpeg` dans le PATH. Remotion est gratuit pour une personne seule ou u
 
 ## Logo
 
-`logos/planche.png` montre cinq pistes, visibles aussi sur la page « Ce site » (`public/logos`). La piste E, « Bonjour », est le logo du site : son tracé est repris dans `public/favicon.svg`, `Icons.tsx`, `globals.css` (cases vides) et `video/src/about.tsx`. `node logos/planche.mjs` refait la planche et les SVG.
+Le logo officiel est « Bonjour » : `logo/bonjour.svg`, sa version noire et sa version avec le nom. Son tracé est repris dans `public/favicon.svg`, `Icons.tsx`, `globals.css` (cases vides) et `video/src/about.tsx`. `npm run icones` refait `favicon.ico` et les icônes d'écran d'accueil.
 
 ## Structure
 

@@ -92,55 +92,6 @@ const STEPS: { name: Localized; text: Localized }[] = [
   },
 ];
 
-/** Cinq pistes, dessinées par logos/planche.mjs. La dernière, « Bonjour », est le logo du site. */
-const LOGOS: { file: string; width: number; name: Localized; idea: Localized }[] = [
-  {
-    file: 'a-main',
-    width: 1703,
-    name: { fr: 'La main', en: 'The hand' },
-    idea: {
-      fr: 'Le curseur du site, l’index levé : le doigt fait la hampe du b, la paume fait sa panse.',
-      en: 'The site’s cursor, finger up: the finger is the stem of the b, the palm is its bowl.',
-    },
-  },
-  {
-    file: 'b-quatre-cases',
-    width: 1352,
-    name: { fr: 'Quatre cases', en: 'Four tiles' },
-    idea: {
-      fr: 'Quatre cases du menu forment un B. Une seule est allumée : celle que l’on vient de choisir.',
-      en: 'Four menu tiles make a B. Only one is lit: the one just chosen.',
-    },
-  },
-  {
-    file: 'c-manette',
-    width: 1429,
-    name: { fr: 'La manette', en: 'The gamepad' },
-    idea: {
-      fr: 'Les deux trous du B deviennent une croix et deux boutons : la lettre tient dans les mains.',
-      en: 'The two holes of the B become a cross and two buttons: a letter you can hold.',
-    },
-  },
-  {
-    file: 'd-as-de-baton',
-    width: 1648,
-    name: { fr: 'L’as de bâton', en: 'The ace of clubs' },
-    idea: {
-      fr: 'Dans les cartes espagnoles, « bastos » veut dire « bâtons ». Un bâton et une pièce d’or écrivent le b.',
-      en: 'In Spanish playing cards, “bastos” is the suit of clubs. A club and a gold coin write the b.',
-    },
-  },
-  {
-    file: 'e-bonjour',
-    width: 1703,
-    name: { fr: 'Bonjour', en: 'Hello' },
-    idea: {
-      fr: 'Un petit personnage lève le bras pour saluer, et son corps est un b.',
-      en: 'A little character raises an arm to say hello, and its body is a b.',
-    },
-  },
-];
-
 /** Coulisses de la console ouverte : une planche technique, ses repères, puis la fabrication. */
 export function Site({ channel, lang }: WorldProps) {
   const fr = lang === 'fr';
@@ -189,48 +140,6 @@ export function Site({ channel, lang }: WorldProps) {
         </ol>
         <p>
           <Out href={site.repository}>{fr ? 'Lire le code du site' : 'Read the site’s code'}</Out>
-        </p>
-      </section>
-      <section aria-labelledby="logos-title" className="kit-logos">
-        <h2 id="logos-title">{fr ? 'Le logo, choisi parmi cinq' : 'The logo, picked from five'}</h2>
-        <p>
-          {fr
-            ? 'Cinq dessins, une seule contrainte : que l’on y lise un b, même en tout petit.'
-            : 'Five drawings, one constraint: you must read a b, even at a tiny size.'}
-        </p>
-        <ol>
-          {LOGOS.map(({ file, width, name, idea }, index) => (
-            <li key={file}>
-              {/* eslint-disable @next/next/no-img-element */}
-              <div className="kit-mark">
-                <img src={`/logos/${file}-couleur.svg`} width={256} height={256} alt="" loading="lazy" />
-              </div>
-              <div className="kit-sizes" aria-hidden="true">
-                {[48, 32, 16].map((size) => (
-                  <img
-                    key={size}
-                    src={`/logos/${file}-couleur.svg`}
-                    width={size}
-                    height={size}
-                    alt=""
-                    loading="lazy"
-                  />
-                ))}
-                <img src={`/logos/${file}-nom.svg`} width={width} height={256} alt="" loading="lazy" />
-              </div>
-              {/* eslint-enable @next/next/no-img-element */}
-              <h3>
-                {'ABCDE'[index]}. {name[lang]}
-                {file === 'e-bonjour' ? <em>{fr ? 'choisi' : 'chosen'}</em> : null}
-              </h3>
-              <p>{idea[lang]}</p>
-            </li>
-          ))}
-        </ol>
-        <p>
-          {fr
-            ? '« Bonjour » vous salue maintenant dans l’onglet du navigateur, sur les cases vides du menu et au démarrage des chaînes.'
-            : '“Hello” now greets you in the browser tab, on the empty menu tiles and when a channel starts.'}
         </p>
       </section>
       <End channel={channel} lang={lang} />

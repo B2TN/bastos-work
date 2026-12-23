@@ -64,7 +64,7 @@ const HELLO =
   'M62 12A24 24 0 0 1 86 36V104C100 96 116 92 134 92A76 76 0 0 1 134 244C80 244 38 212 38 160V36A24 24 0 0 1 62 12ZM112 138A12 15 0 1 0 112 168A12 15 0 1 0 112 138ZM164 138A12 15 0 1 0 164 168A12 15 0 1 0 164 138ZM104 186A6 6 0 0 1 115 183C124 199 152 199 161 183A6 6 0 0 1 172 186C162 216 114 216 104 186Z';
 /**
  * Marque de bastos.work : un petit personnage qui lève le bras pour saluer, et dont le corps est un b.
- * Même tracé que public/favicon.svg, la piste E de logos/planche.mjs et MARK dans video/src/about.tsx.
+ * Même tracé que public/favicon.svg, logo/bonjour.svg et MARK dans video/src/about.tsx.
  */
 export function Mark({ size = 64 }: { size?: number }) {
   return (

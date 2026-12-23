@@ -265,13 +265,23 @@ test('curseur main : une seule main, en retard puis exacte, texte dans les champ
     page.evaluate(() => [
       // Les <source> d'une vidéo ne sont jamais affichées : elles n'ont pas de style.
       ...new Set(
-        [...document.querySelectorAll('body :not(source)')].map(
-          (element) => getComputedStyle(element).cursor,
+        [...document.querySelectorAll('body :not(source)')].flatMap((element) =>
+          // Un pseudo-élément a son propre curseur : oublié, il ramenait le pointeur du système.
+          [undefined, '::before', '::after']
+            .filter((part) => !part || getComputedStyle(element, part).content !== 'none')
+            .map((part) => getComputedStyle(element, part).cursor),
         ),
       ),
     ]);
   // Dès que la main dessinée est prête, le pointeur du système est masqué partout : jamais deux mains.
   await expect.poll(cursors).toEqual(['none']);
+  for (const path of ['/chaine/lab', '/chaine/aero-iptv/details', '/chaine/a-propos/details']) {
+    await page.goto(path);
+    await ready(page);
+    await expect.poll(cursors, path).toEqual(['none']);
+  }
+  await page.goto('/');
+  await ready(page);
   for (const name of ['main', 'main-appui', 'petite', 'petite-appui'])
     expect((await page.request.get(`/curseur/${name}.png`)).status()).toBe(200);
 

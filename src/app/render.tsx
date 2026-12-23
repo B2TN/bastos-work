@@ -10,6 +10,9 @@ import { getDictionary } from '@/i18n/dictionary';
 import { LANGS, parseSegments, SCREENS, toPath, toSegments, type Lang, type Route } from '@/i18n/routes';
 import { bootScript } from '@/lib/prefs-boot';
 
+/** À augmenter quand l'icône change : les navigateurs gardent l'ancienne tant que son adresse est la même. */
+const ICON_VERSION = 2;
+
 /** Rendu partagé par les deux langues : app/(fr) et app/en n'ajoutent que leur code de langue. */
 export const font = localFont({
   src: [
@@ -96,7 +99,14 @@ export async function metadataFor(props: PageProps, lang: Lang): Promise<Metadat
       images: [image],
     },
     twitter: { card: 'summary_large_image', title, description, images: [image.url] },
-    icons: { icon: '/favicon.svg', apple: '/apple-touch-icon.png' },
+    icons: {
+      icon: [
+        { url: `/favicon.ico?v=${ICON_VERSION}`, sizes: '48x48' },
+        { url: `/favicon.svg?v=${ICON_VERSION}`, type: 'image/svg+xml' },
+      ],
+      apple: `/apple-touch-icon.png?v=${ICON_VERSION}`,
+    },
+    manifest: '/site.webmanifest',
   };
 }
 

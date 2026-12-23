@@ -1,5 +1,5 @@
 /**
- * Régénère les images de partage (public/og) et l'icône Apple à partir du site.
+ * Régénère les images de partage (public/og) à partir du site.
  * Usage : npm run build, npm start dans un autre terminal, npm run og, puis npm run build.
  */
 import { mkdir, readFile } from 'node:fs/promises';
@@ -31,10 +31,5 @@ for (const slug of slugs) {
      .launch-text { display: none !important }`,
   );
 }
-await page.setViewportSize({ width: 180, height: 180 });
-await page.setContent(
-  `<body style="margin:0;padding:22px;background:linear-gradient(#fff6e6,#ffdfb0)">${await readFile('public/favicon.svg', 'utf8')}</body>`,
-);
-await page.screenshot({ path: 'public/apple-touch-icon.png' });
 await browser.close();
 console.log(`${slugs.length + 1} images de partage créées.`);

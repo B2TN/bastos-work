@@ -16,7 +16,8 @@ const TEXT =
  * et se pose avec un léger rebond. Le clic, lui, reste au pixel : c'est toujours le vrai pointeur qui vise,
  * et la main le rejoint d'un coup dès que l'on appuie.
  * Une seule main à la fois : tant que la page se charge, celle de `cursor: url()` (globals.css) ; dès que ce
- * composant est là, le pointeur du système est masqué partout et seule la main dessinée reste.
+ * composant est là, le pointeur du système est masqué partout, pseudo-éléments et barres de défilement compris,
+ * et seule la main dessinée reste.
  */
 export function HandCursor() {
   return usePrefs().cursor ? <Hand /> : null;
@@ -59,11 +60,37 @@ function Hand() {
       shown = false;
       element.removeAttribute('data-visible');
     };
-    /** Barre de défilement, au bord droit : le navigateur y montre toujours sa flèche, la main s'efface. */
+    // Chrome, Edge et Safari : le site dessine les barres de défilement (globals.css), la main passe dessus.
+    const ownBars = CSS.supports('selector(::-webkit-scrollbar)');
+    /** Ailleurs, le navigateur montre toujours sa flèche sur la barre du bord droit : la main s'efface. */
     const onScrollbar = (event: PointerEvent) => {
-      if (event.clientX < innerWidth - 24) return false;
+      if (ownBars || event.clientX < innerWidth - 24) return false;
       const scroller = document.querySelector('.screen-scroll') ?? document.documentElement;
       return event.clientX >= scroller.clientWidth;
+    };
+
+    /**
+     * Barre tirée : le navigateur garde pour lui les mouvements de la souris, jusqu'au relâchement compris.
+     * La main suit alors le défilement, ramené à la course de la barre.
+     */
+    let bar: { box: Element; left: number; top: number; x: number; y: number } | null = null;
+    const grabBar = (event: PointerEvent) => {
+      const box = event.target;
+      if (!ownBars || !(box instanceof Element)) return null;
+      const { left, top } = box.getBoundingClientRect();
+      const inside =
+        event.clientX < left + box.clientLeft + box.clientWidth &&
+        event.clientY < top + box.clientTop + box.clientHeight;
+      if (inside || getComputedStyle(box).display === 'inline') return null;
+      return { box, left: box.scrollLeft, top: box.scrollTop, x: event.clientX, y: event.clientY };
+    };
+    const onScroll = (event: Event) => {
+      if (!bar || event.target !== bar.box) return;
+      const { box } = bar;
+      goal.x = bar.x + ((box.scrollLeft - bar.left) * box.clientWidth) / box.scrollWidth;
+      goal.y = bar.y + ((box.scrollTop - bar.top) * box.clientHeight) / box.scrollHeight;
+      land();
+      draw();
     };
 
     const onMove = (event: PointerEvent) => {
@@ -71,6 +98,7 @@ function Hand() {
         hide();
         return;
       }
+      if (bar && !event.buttons) onUp();
       [goal.x, goal.y] = [event.clientX, event.clientY];
       const under = event.target instanceof Element ? event.target : null;
       element.toggleAttribute('data-over', Boolean(under?.closest(TARGET)));
@@ -90,12 +118,14 @@ function Hand() {
       pressed = true;
       element.setAttribute('data-pressed', '');
       [goal.x, goal.y] = [event.clientX, event.clientY];
+      bar = grabBar(event);
       land();
       draw();
       if (!motionReduced()) wake();
     };
     const onUp = () => {
       pressed = false;
+      bar = null;
       element.removeAttribute('data-pressed');
       if (shown && !motionReduced()) wake();
     };
@@ -112,6 +142,7 @@ function Hand() {
     window.addEventListener('pointerup', onUp, options);
     window.addEventListener('pointercancel', onUp, options);
     window.addEventListener('pointerout', onOut, options);
+    window.addEventListener('scroll', onScroll, options);
     window.addEventListener('dragstart', noGhost);
     window.addEventListener('blur', hide);
     return () => {
@@ -121,6 +152,7 @@ function Hand() {
       window.removeEventListener('pointerup', onUp, options);
       window.removeEventListener('pointercancel', onUp, options);
       window.removeEventListener('pointerout', onOut, options);
+      window.removeEventListener('scroll', onScroll, options);
       window.removeEventListener('dragstart', noGhost);
       window.removeEventListener('blur', hide);
       html.removeAttribute('data-hand');

@@ -1593,15 +1593,16 @@
 
   /* ---------- Curseur main ---------- */
   /*
-   * Deux états, une seule main visible. Avant le premier mouvement de souris, ou sans JavaScript : l'image de
-   * scripts/cursor.mjs, posée par le navigateur. Ensuite : la main animée de HandCursor.tsx, et rien d'autre.
-   * Champs de saisie : le curseur de texte du système.
+   * Deux états, une seule main visible. Tant que HandCursor.tsx n'est pas prêt, ou sans JavaScript : l'image de
+   * scripts/cursor.mjs, posée par le navigateur. Ensuite (`data-hand`) : la main animée, et rien d'autre.
+   * `::before` et `::after` sont écrits en toutes lettres : dans `:is()`, un pseudo-élément est ignoré sans
+   * avertissement, et le pointeur du système réapparaissait sous la main au-dessus des films et des cases vides.
    */
   @media (any-hover: hover) and (any-pointer: fine) {
-    html[data-cursor='hand'],
-    html[data-cursor='hand'] *,
-    html[data-cursor='hand'] *::before,
-    html[data-cursor='hand'] *::after {
+    html[data-cursor='hand']:not([data-hand]),
+    html[data-cursor='hand']:not([data-hand]) *,
+    html[data-cursor='hand']:not([data-hand]) *::before,
+    html[data-cursor='hand']:not([data-hand]) *::after {
       cursor:
         url('/curseur/main-1x.png') 14 3,
         url('/curseur/petite-1x.png') 8 2,
@@ -1611,8 +1612,8 @@
         image-set(url('/curseur/petite-1x.png') 1x, url('/curseur/petite.png') 2x) 8 2,
         pointer !important;
     }
-    html[data-cursor='hand']:active,
-    html[data-cursor='hand']:active * {
+    html[data-cursor='hand']:not([data-hand]):active,
+    html[data-cursor='hand']:not([data-hand]):active * {
       cursor:
         url('/curseur/main-appui-1x.png') 14 3,
         url('/curseur/petite-appui-1x.png') 8 2,
@@ -1622,16 +1623,43 @@
         image-set(url('/curseur/petite-appui-1x.png') 1x, url('/curseur/petite-appui.png') 2x) 8 2,
         pointer !important;
     }
-  }
 
-  @media (any-hover: hover) and (any-pointer: fine) {
     html[data-cursor='hand'][data-hand],
-    html[data-cursor='hand'][data-hand] :is(*, *::before, *::after) {
+    html[data-cursor='hand'][data-hand] *,
+    html[data-cursor='hand'][data-hand] *::before,
+    html[data-cursor='hand'][data-hand] *::after,
+    html[data-cursor='hand'][data-hand] ::-webkit-scrollbar,
+    html[data-cursor='hand'][data-hand] ::-webkit-scrollbar-thumb,
+    html[data-cursor='hand'][data-hand] ::-webkit-scrollbar-track {
       cursor: none !important;
     }
+    /* Champs de saisie : le curseur de texte du système, et lui seul. */
     html[data-cursor='hand']
       :is(textarea, input:is([type='text'], [type='email'], [type='search'], [type='tel'], [type='url'])) {
       cursor: text !important;
+    }
+    /*
+     * Chrome impose sa flèche sur les barres de défilement du système, pas sur celles que le site dessine.
+     * `scrollbar-color` ferait revenir celles du système.
+     */
+    @supports selector(::-webkit-scrollbar) {
+      html[data-cursor='hand'],
+      html[data-cursor='hand'] * {
+        scrollbar-color: auto;
+      }
+      html[data-cursor='hand'] ::-webkit-scrollbar {
+        width: 14px;
+        height: 14px;
+      }
+      html[data-cursor='hand'] ::-webkit-scrollbar-track,
+      html[data-cursor='hand'] ::-webkit-scrollbar-corner {
+        background: transparent;
+      }
+      html[data-cursor='hand'] ::-webkit-scrollbar-thumb {
+        border: 3px solid transparent;
+        border-radius: 8px;
+        background: var(--edge) padding-box;
+      }
     }
   }
   .hand {
