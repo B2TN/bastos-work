@@ -239,7 +239,7 @@ export const Cloud = ({ f = ['#fff3dc', '#efcfa8', '#b98f8c'] }: { f?: readonly 
   />
 );
 
-/** Télécommande de salon. `press` : direction enfoncée. */
+/** Télécommande de salon. `press` : touche enfoncée. Touches larges et séparées : elles restent lisibles une fois peintes. */
 export const Remote = ({
   press,
   k,
@@ -248,14 +248,16 @@ export const Remote = ({
   k: number;
 }) => {
   const lit = (name: string) => press === name && k > 0.05;
+  const key = (name: string) => (lit(name) ? ['#ffe07a', '#f08a1e'] : ['#f1f5f6', '#a8b4bb']);
   return (
     <>
       <Grain>
-        <R x={-30} y={-84} w={60} h={176} r={19} f={BLACK} dir="c" />
-        <E y={-70} rx={6} f={['#ff8a68', '#cf2f1a', '#74130b']} />
-        <E y={-30} rx={24} f={SILVER} />
-        <E y={-30} rx={10} f={lit('ok') ? ['#ffe9a8', '#ffb52e', '#b8620c'] : ['#8d959c', '#4b535c']} />
+        <R x={-35} y={-92} w={70} h={186} r={24} f={['#5fc3ee', '#1f7fc4', '#0d4a94']} dir="c" />
+        <R x={-28} y={-84} w={56} h={170} r={19} f={['#23405e', '#101f33']} />
       </Grain>
+      <circle cy={-69} r={8} fill="#e2432a" />
+      <path d="M0-73.500V-69" stroke="#fff" strokeWidth={2.2} strokeLinecap="round" />
+      <circle cy={-28} r={25} fill="#0a1626" />
       {(
         [
           ['up', 0],
@@ -264,23 +266,31 @@ export const Remote = ({
           ['left', 270],
         ] as const
       ).map(([name, r]) => (
-        <G key={name} y={-30} r={r}>
-          <path d="M-5-14L0-20 5-14Z" fill={lit(name) ? '#d2561d' : '#3b424b'} />
+        <G key={name} y={-28} r={r}>
+          <P d="M-13-19C-7-24.500 7-24.500 13-19L7-11.500C3-14 -3-14 -7-11.500Z" f={key(name)} />
+          <path d="M-3.600-16.500L0-20.500 3.600-16.500Z" fill="#17304a" />
         </G>
       ))}
-      <Grain>
-        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-          <E
-            key={n}
-            x={-16 + (n % 3) * 16}
-            y={18 + Math.floor(n / 3) * 16}
-            rx={5.2}
-            f={['#aab2b8', '#5e676f']}
-          />
-        ))}
-        <R x={-19} y={64} w={38} h={9} r={4} f={['#4fa3cf', '#1b4f7d']} />
-      </Grain>
-      <L d="M-23-66V60" c="#fff" w={1.6} o={0.22} />
+      <E
+        y={-28}
+        rx={8.6 - (lit('ok') ? k : 0)}
+        f={lit('ok') ? ['#e8ffd0', '#6cc62e'] : ['#c9f59a', '#4fa52a']}
+      />
+      {[0, 1, 2, 3, 4, 5].map((n) => (
+        <R
+          key={n}
+          x={-21 + (n % 2) * 22}
+          y={12 + Math.floor(n / 2) * 18}
+          w={20}
+          h={12}
+          r={5}
+          f={['#f1f5f6', '#a8b4bb']}
+        />
+      ))}
+      {['#e2432a', '#f2b53c', '#4fa52a', '#2f8fd8'].map((c, i) => (
+        <R key={c} x={-21 + i * 11} y={69} w={9} h={6} r={3} f={c} />
+      ))}
+      <L d="M-24-60C-26-20-26 30-24 64" c="#fff" w={2} o={0.28} />
     </>
   );
 };
@@ -354,8 +364,8 @@ export const Mech = ({
       <G y={sink}>
         <G x={-44 + fire * -2} y={-12} r={-4 + wave(t, 2.5) * 2 + step * 22}>
           <Grain>
-            <Block y={20} w={15} h={32} f={METAL} />
-            <Block y={36} w={20} h={17} f={f} />
+            <Block y={36} w={19} h={19} d={9} f={f} />
+            <Block y={19} w={17} h={22} d={8} f={METAL} />
             <Block w={25} h={24} d={9} f={f} />
           </Grain>
         </G>
@@ -375,10 +385,10 @@ export const Mech = ({
         <R x={-9} y={-18} w={10} h={3} f="#ffb52e" o={0.8} />
         <G x={44 - fire * 9} y={-10}>
           <Grain>
+            <Block x={4} y={20} w={17} h={26} d={7} f={f} />
             <Block w={25} h={25} d={9} f={f} />
             <Block x={16} y={12} w={46} h={14} d={7} f={METAL} />
             <Block x={44} y={12} w={15} h={9} d={5} f={METAL} />
-            <Block x={8} y={24} w={16} h={11} d={6} f={f} />
           </Grain>
         </G>
       </G>
@@ -386,60 +396,68 @@ export const Mech = ({
   );
 };
 
-/** Casque corinthien de bronze, vu de face : strictement symétrique. Le panache seul bouge. */
-export const Helmet = ({ t, glow = 1 }: { t: number; glow?: number }) => {
-  const bronze = ['#ffdf98', '#d8953a', '#97581c', '#5a2d0f'] as const;
-  const cheek = 'M-47-4C-46 26-40 48-27 62-17 57-10 46-7 32L-7 8C-20 14-36 10-47-4Z';
-  const eye = 'M-39-5C-31-17-15-16-7-5L-9 7C-19 12-32 9-39-5Z';
+/**
+ * Casque corinthien de bronze. `turn` de -1 à 1 : la face glisse sur la calotte, il tourne la tête.
+ * Le regard est une fente inclinée vers le nez, jamais un rond : c'est un guerrier, pas une chouette.
+ */
+export const Helmet = ({ t, glow = 1, turn = 0 }: { t: number; glow?: number; turn?: number }) => {
+  const bronze = ['#ffe3a1', '#dc9a3d', '#955419', '#4a230b'] as const;
+  const face = turn * 11;
+  /** Le panache traîne derrière la tête quand elle tourne. */
+  const lag = turn === 0 ? 0 : wave(t, 5, -0.09) * 20;
   return (
     <>
       <Grain>
-        {Array.from({ length: 17 }, (_, i) => {
-          const a = ((i - 8) / 8) * 1.12;
-          const sway = wave(t, 2.5, Math.abs(i - 8) * 0.05) * 2.6 * Math.sign(i - 8 || 1);
-          const long = 76 - Math.abs(i - 8) * 1.8;
+        {Array.from({ length: 19 }, (_, i) => {
+          const a = ((i - 9) / 9) * 1.18;
+          const sway = wave(t, 2.5, i * 0.05) * 5 - lag;
+          const long = 74 - Math.abs(i - 9) * 1.4;
           return (
             <P
               key={i}
               d={tube(
                 [
-                  [Math.sin(a) * 38, -30 - Math.cos(a) * 22],
-                  [Math.sin(a) * 56 + sway * 0.4, -30 - Math.cos(a) * 44],
+                  [Math.sin(a) * 40, -30 - Math.cos(a) * 22],
+                  [Math.sin(a) * 58 + sway * 0.4, -30 - Math.cos(a) * 44],
                   [Math.sin(a) * long + sway, -30 - Math.cos(a) * long],
                 ],
                 [11, 12, 5],
               )}
-              f={i % 2 ? ['#f2593a', '#b8231c'] : ['#d63a28', '#8c1518']}
+              f={i % 2 ? ['#ff6a45', '#c62a1c', '#7a1014'] : ['#e8452e', '#a01a17', '#5b0a10']}
             />
           );
         })}
       </Grain>
-      <P d="M-40-20H40V10C34 34 18 42 0 42S-34 34-40 10Z" f="#0d0608" />
+      <P d="M-40-16H40V12C36 36 22 52 0 56-22 52-36 36-40 12Z" f="#0d0608" />
       <Grain>
-        {/* Calotte. */}
-        <P d="M-48-4C-54-42-32-64 0-64S54-42 48-4C36-18 20-18 8-8H-8C-20-18-36-18-48-4Z" f={bronze} />
-        {/* Joues, l'une en miroir de l'autre. */}
-        <path d={cheek} fill="#b9752a" />
-        <path d={cheek} fill="#b9752a" transform="scale(-1 1)" />
-        {/* Nasal. */}
-        <P d="M-8-12H8L6 30C3 36-3 36-6 30Z" f={['#ffdf98', '#c9842f']} />
+        <P
+          d="M-48 0C-53-40-31-62 0-62S53-40 48 0L47 10C46 34 40 52 27 66 18 60 11 50 8 36L6 14H-6L-8 36C-11 50-18 60-27 66-40 52-46 34-47 10Z"
+          f={bronze}
+          dir="c"
+        />
       </Grain>
-      {[1, -1].map((side) => (
-        <g key={side} transform={`scale(${side} 1)`}>
-          <path d={eye} fill="#0d0608" />
-          <L d="M-41-7C-32-21-15-20-6-8" c="#ffe9b0" w={2.6} />
-          <L d="M-43 8C-41 30-36 45-28 56" c="#ffd98a" w={1.6} o={0.8} />
-          <G x={-22} y={-2} o={glow}>
-            <E rx={11} ry={6} f="#ff9d2e" o={0.35} />
-            <E rx={6} ry={3} f={['#fffbe0', '#ffc648']} />
-          </G>
+      <G x={face}>
+        {/* Une seule ouverture en T : deux fentes qui plongent vers le nez, puis la bouche. */}
+        <path d="M-40-13C-28-15-14-8-5 4L-6 12C-19 13-33 6-40-13Z" fill="#0d0608" />
+        <path d="M40-13C28-15 14-8 5 4L6 12C19 13 33 6 40-13Z" fill="#0d0608" />
+        <g opacity={0.35 + glow * 0.65}>
+          <path d="M-33-8C-23-8-14-2-8 6-18 7-28 2-33-8Z" fill="#ff8a1e" />
+          <path d="M33-8C23-8 14-2 8 6 18 7 28 2 33-8Z" fill="#ff8a1e" />
+          <path d="M-28-4.500C-21-4-15 0-11 5-18 5-24 1-28-4.500Z" fill="#fff1a8" />
+          <path d="M28-4.500C21-4 15 0 11 5 18 5 24 1 28-4.500Z" fill="#fff1a8" />
         </g>
-      ))}
+        <Grain>
+          <P d="M-5-20H5L8 6 5 34C3 39-3 39-5 34L-8 6Z" f={bronze} dir="c" />
+        </Grain>
+        <L d="M-43-17C-29-20-13-12-4 1M43-17C29-20 13-12 4 1" c="#ffe9b0" w={3} />
+      </G>
       <Grain>
-        <P d="M-50-44C-30-60 30-60 50-44L46-35C28-50-28-50-46-35Z" f={['#fff0bd', '#c78a2c']} />
+        <P d="M-50-45C-30-63 30-63 50-45L46-35C28-51-28-51-46-35Z" f={['#fff0bd', '#b97325']} />
       </Grain>
+      <L d="M-43 14C-42 34-36 48-27 60M43 14C42 34 36 48 27 60" c="#ffe0a0" w={1.6} o={0.75} />
+      <L d="M-36-30C-28-42-14-48-2-49" c="#fff6d8" w={3} o={0.6} />
       {[-30, -15, 0, 15, 30].map((x) => (
-        <circle key={x} cx={x} cy={-50 + Math.abs(x) * 0.2} r={1.9} fill="#8a4d16" />
+        <circle key={x} cx={x} cy={-50 + Math.abs(x) * 0.2} r={2.1} fill="#7b4212" />
       ))}
     </>
   );

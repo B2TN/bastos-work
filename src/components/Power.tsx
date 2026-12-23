@@ -8,7 +8,7 @@ import { motionReduced } from '@/lib/prefs';
 import { playSound } from '@/lib/sound';
 
 /** Durée de l'ouverture du tube, voir `.power` dans globals.css. */
-const OPENING = 1150;
+const OPENING = 2100;
 const FADE = 260;
 
 /**
@@ -29,8 +29,7 @@ export function Power({ lang }: { lang: Lang }) {
 
   return (
     <div className="power">
-      <div className="power-half" />
-      <div className="power-half" />
+      <div className="power-flash" />
       <div className="power-line" />
       <button
         ref={button}
@@ -42,9 +41,14 @@ export function Power({ lang }: { lang: Lang }) {
           playSound('power');
         }}
       >
-        <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
-          <path d="M24 7v16M14.500 12.500a15 15 0 1 0 19 0" />
-        </svg>
+        {/* Bouton de façade : pastille de plastique blanc, anneau de lumière rouge en veille, vert à l'appui. */}
+        <span className="power-ring">
+          <span className="power-cap">
+            <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <path d="M24 8v15M15 13.500a14 14 0 1 0 18 0" />
+            </svg>
+          </span>
+        </span>
         <span>{t.powerOn}</span>
       </button>
     </div>

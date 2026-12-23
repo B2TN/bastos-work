@@ -36,8 +36,16 @@ export const Art = ({
     className={className}
     loading={eager ? 'eager' : 'lazy'}
     fetchPriority={eager ? 'high' : undefined}
-    decoding="async"
+    decoding={eager ? 'sync' : 'async'}
   />
+);
+
+/** Calque servi en plus petit sur téléphone (`SMALL` dans video/render.mjs). */
+export const Small = ({ name, children }: { name: string; children: React.ReactNode }) => (
+  <picture>
+    <source media="(max-width: 899px)" srcSet={`/pages/${name}-petite.webp`} />
+    {children}
+  </picture>
 );
 
 /** Fichiers à télécharger sur place, puis la marche à suivre par appareil. */

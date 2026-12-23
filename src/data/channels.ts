@@ -49,6 +49,8 @@ export interface Capture {
   height: number;
   alt: Localized;
   caption: Localized;
+  /** `before` : capture d'une version précédente, montrée à part. */
+  set?: 'before';
 }
 
 export interface Channel {
@@ -243,27 +245,158 @@ const projects: Channel[] = [
     ],
     captures: [
       {
-        src: '/captures/aero-reglages.webp',
-        caption: { fr: 'Les réglages, à la télécommande', en: 'Settings, made for a remote' },
+        src: '/captures/aero-03-home.webp',
         width: 1280,
         height: 720,
+        caption: { fr: 'L’accueil', en: 'Home' },
         alt: {
-          fr: 'Réglages d’Aero IPTV, rangés par catégories sur un fond bleu lumineux',
-          en: 'Aero IPTV settings, sorted into categories on a glowing blue background',
+          fr: 'Accueil d’Aero IPTV 0.3.0 : film à la une, bouton lecture vert, rangée d’affiches de séries',
+          en: 'Aero IPTV 0.3.0 home: featured movie, green play button, a row of series posters',
         },
       },
       {
-        src: '/captures/aero-commandes.webp',
-        width: 1200,
-        height: 120,
+        src: '/captures/aero-03-series.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'Une série et ses épisodes', en: 'A series and its episodes' },
         alt: {
-          fr: 'Bas du lecteur d’Aero IPTV : barre de progression, pause, volume, version, sous-titres',
-          en: 'Bottom of the Aero IPTV player: progress bar, pause, volume, version, subtitles',
+          fr: 'Fiche d’une série : saisons à gauche, liste des épisodes à droite',
+          en: 'A series page: seasons on the left, episode list on the right',
         },
-        caption: {
-          fr: 'Les commandes du lecteur (capture recadrée)',
-          en: 'The player controls (cropped screenshot)',
+      },
+      {
+        src: '/captures/aero-03-movie.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'La fiche d’un film', en: 'A movie page' },
+        alt: {
+          fr: 'Fiche d’un film : résumé, durée, boutons lecture et version',
+          en: 'A movie page: summary, running time, play and version buttons',
         },
+      },
+      {
+        src: '/captures/aero-03-player.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'Le lecteur', en: 'The player' },
+        alt: {
+          fr: 'Lecteur plein écran : sous-titre, barre de progression, pause, volume, version',
+          en: 'Full-screen player: subtitle, progress bar, pause, volume, version',
+        },
+      },
+      {
+        src: '/captures/aero-03-channels.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'Les chaînes en direct', en: 'Live channels' },
+        alt: {
+          fr: 'Chaînes en direct : catégories à gauche, chaînes et programme en cours à droite',
+          en: 'Live channels: categories on the left, channels and current show on the right',
+        },
+      },
+      {
+        src: '/captures/aero-03-settings.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'Les réglages', en: 'Settings' },
+        alt: {
+          fr: 'Réglages rangés par catégories : liste, lecture, sous-titres, apparence',
+          en: 'Settings sorted by category: playlist, playback, subtitles, appearance',
+        },
+      },
+      {
+        src: '/captures/aero-03-performance.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'Le mode Performance', en: 'Performance mode' },
+        alt: {
+          fr: 'Accueil en mode Performance : mêmes écrans sans flou, avec la reprise de lecture',
+          en: 'Home in Performance mode: the same screens without blur, with resume',
+        },
+      },
+      {
+        src: '/captures/aero-banniere.webp',
+        width: 1280,
+        height: 540,
+        caption: { fr: 'La bannière du projet', en: 'The project banner' },
+        alt: {
+          fr: 'Bannière d’Aero IPTV : le nom, l’accueil de l’application, Android TV, Fire TV et Windows',
+          en: 'Aero IPTV banner: the name, the app’s home screen, Android TV, Fire TV and Windows',
+        },
+      },
+      {
+        src: '/captures/aero-02-home.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'L’accueil', en: 'Home' },
+        alt: {
+          fr: 'Accueil de la version 0.2.0 : fond bleu et vert, bulles, rangées de séries et de films',
+          en: 'Version 0.2.0 home: blue and green background, bubbles, rows of series and movies',
+        },
+        set: 'before',
+      },
+      {
+        src: '/captures/aero-02-series.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'Une série et ses épisodes', en: 'A series and its episodes' },
+        alt: {
+          fr: 'Fiche d’une série en 0.2.0 : affiche, saisons et épisodes',
+          en: 'Series page in 0.2.0: poster, seasons and episodes',
+        },
+        set: 'before',
+      },
+      {
+        src: '/captures/aero-02-movie.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'La fiche d’un film', en: 'A movie page' },
+        alt: {
+          fr: 'Fiche d’un film en 0.2.0 : affiche, résumé, lecture',
+          en: 'Movie page in 0.2.0: poster, summary, play',
+        },
+        set: 'before',
+      },
+      {
+        src: '/captures/aero-02-player.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'Le lecteur', en: 'The player' },
+        alt: {
+          fr: 'Lecteur de la version 0.2.0 : commandes dans un panneau sombre',
+          en: 'Version 0.2.0 player: controls in a dark panel',
+        },
+        set: 'before',
+      },
+      {
+        src: '/captures/aero-02-channels.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'Les chaînes en direct', en: 'Live channels' },
+        alt: { fr: 'Chaînes en direct en 0.2.0', en: 'Live channels in 0.2.0' },
+        set: 'before',
+      },
+      {
+        src: '/captures/aero-02-settings.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'Les réglages', en: 'Settings' },
+        alt: {
+          fr: 'Réglages de la version 0.2.0 : une seule liste d’options',
+          en: 'Version 0.2.0 settings: a single list of options',
+        },
+        set: 'before',
+      },
+      {
+        src: '/captures/aero-02-performance.webp',
+        width: 1280,
+        height: 720,
+        caption: { fr: 'Le mode Performance', en: 'Performance mode' },
+        alt: {
+          fr: 'Mode Performance en 0.2.0 : même accueil, sans bulles',
+          en: 'Performance mode in 0.2.0: same home, no bubbles',
+        },
+        set: 'before',
       },
     ],
   },
@@ -476,6 +609,16 @@ const projects: Channel[] = [
           en: 'In game: item list, minimap and gold difference',
         },
       },
+      {
+        src: '/captures/olympus-choix.webp',
+        width: 426,
+        height: 166,
+        caption: { fr: 'Quoi bannir, quoi jouer', en: 'What to ban, what to play' },
+        alt: {
+          fr: 'Conseils de sélection : un champion à bannir, un à jouer, trois contres et leur taux de victoire',
+          en: 'Champion select advice: one to ban, one to play, three counters and their win rates',
+        },
+      },
     ],
     notice: {
       fr: 'Olympus Overlay n’est ni approuvé ni sponsorisé par Riot Games. League of Legends est une marque de Riot Games, Inc.',
@@ -539,8 +682,8 @@ const projects: Channel[] = [
     title: 'Lab',
     subtitle: { fr: 'Mes projets de BUT informatique', en: 'My computer science degree projects' },
     description: {
-      fr: 'Je suis étudiant en BUT informatique. Cette chaîne rassemble les projets réalisés pendant la formation, et les essais faits à côté.',
-      en: 'I am studying for a BUT, a French university degree in computer science. This channel gathers the projects made during the course, and the experiments made alongside.',
+      fr: 'Je suis étudiant en BUT informatique. Cette chaîne rassemble les projets réalisés pendant la formation.',
+      en: 'I am studying for a BUT, a French university degree in computer science. This channel gathers the projects made during the course.',
     },
     status: 'open',
     stack: [],
@@ -548,7 +691,10 @@ const projects: Channel[] = [
     pitch: [
       { fr: 'L’atelier où j’apprends.', en: 'The workshop where I learn.' },
       { fr: 'Trois projets de BUT sur l’étagère.', en: 'Three degree projects on the shelf.' },
-      { fr: 'Et des essais, épinglés au tableau.', en: 'And experiments, pinned to the board.' },
+      {
+        fr: 'Un tableau de liège : le sujet, ma part, le résultat.',
+        en: 'A cork board: the brief, my part, the result.',
+      },
     ],
     action: { kind: 'external', href: site.repository, label: { fr: 'Voir le code', en: 'See the code' } },
     world: 'lab',

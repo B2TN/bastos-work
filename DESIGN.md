@@ -13,16 +13,16 @@ Ce fichier tranche. Quand un outil ou une recommandation générale le contredit
 
 ## Les univers
 
-| Page        | Lieu                                  | Titres / texte                | Fond                    | Ce qui bouge                       |
-| ----------- | ------------------------------------- | ----------------------------- | ----------------------- | ---------------------------------- |
-| Aero IPTV   | Prairie, eau et verre des années 2000 | Istok Web                     | ciel `#0f6cc9`          | bulles, télé qui change de chaîne  |
-| Olympus     | Arène de marbre noir, la nuit         | Cinzel / Alegreya Sans        | `#0a0a1e`, or `#f0c05a` | éclairs espacés                    |
-| Lab         | Atelier de bois, étagère, liège       | Caveat Brush / Bitter         | bois `#7a4728`          | objets que l'on ouvre              |
-| Ce site     | Console ouverte sur un plan bleu      | IBM Plex Mono / IBM Plex Sans | `#0c394e`               | rien : c'est une planche technique |
-| Compétences | Sélection du personnage               | Jersey 15 / Barlow            | violet nuit `#33257a`   | personnage qui respire, insigne    |
-| À propos    | Village éclairé, la nuit              | Berkshire Swash / Alegreya    | nuit `#1d2a68`          | la rue, qui suit le défilement     |
+| Page        | Lieu                                                        | Titres / texte                | Fond                    | Ce qui bouge                                                          |
+| ----------- | ----------------------------------------------------------- | ----------------------------- | ----------------------- | --------------------------------------------------------------------- |
+| Aero IPTV   | Salon télé des années 2000, baie sur le ciel, tapis d'herbe | Istok Web                     | ciel `#0f6cc9`          | nuages, poissons, bulles, télé qui zappe les vraies captures          |
+| Olympus     | Arène de marbre noir, la nuit                               | Cinzel / Alegreya Sans        | `#0a0a1e`, or `#f0c05a` | gardien, lances, flammes, feuilles d'or, éclairs espacés              |
+| Lab         | Atelier de bois, étagère, tableau de liège                  | Caveat Brush / Bitter         | bois `#7a4728`          | engrenages, fiole, papiers qui s'épinglent                            |
+| Ce site     | Console ouverte sur un plan bleu                            | IBM Plex Mono / IBM Plex Sans | `#0c394e`               | ventilateur, courant dans les pistes, caméra vers une pièce           |
+| Compétences | Sélection du personnage                                     | Jersey 15 / Barlow            | violet nuit `#33257a`   | une tenue par langage, pirouette au changement                        |
+| À propos    | Village éclairé, la nuit                                    | Berkshire Swash / Alegreya    | nuit `#1d2a68`          | le promeneur que l'on tire, les fenêtres qui s'allument, les passants |
 
-- Rien n'est partagé entre deux univers, sauf la structure des blocs communs (installation, captures) et la barre du bas.
+- Rien n'est partagé entre deux univers, sauf la structure des blocs communs (installation, captures) et le petit bouton maison. Pas de barre du bas dans un univers : il occupe tout l'écran.
 - Styles dans `src/app/worlds.css`, composants dans `src/components/worlds/`, polices dans `src/app/world-fonts.ts`.
 
 ## La console
@@ -37,16 +37,18 @@ Ce fichier tranche. Quand un outil ou une recommandation générale le contredit
 
 - Le cyan dit « ceci répond ». Il ne sert pas de décor.
 - **Zen Maru Gothic** dans le menu, la barre, les paramètres, le contact et les pages légales. L'heure est en segments.
-- Pas de frange rouge et bleue, ni sur les cases ni sur les cadres. Le logo actuel garde la sienne tant qu'il n'est pas remplacé.
+- Pas de frange rouge et bleue, ni sur les cases ni sur les cadres. Le logo non plus.
 - Pas de pastel, pas de blanc pur en grande surface.
 
 ## Illustrations
 
 - Dessinées en code (SVG, `video/src`), jamais prises ailleurs, jamais d'élément de Nintendo, aucune image générée.
-- Formes pleines sans contour, trois tons par matière, lumière d'un seul côté, grain posé **objet par objet** sur le bord dans l'ombre.
+- Formes pleines sans contour, trois tons par matière, lumière d'un seul côté, puis **repeintes au pinceau** par `video/peintre.py` : la touche suit la forme. Dosage 0,62 ; 0,3 pour le plastique et le verre d'Aero. Les miniatures de Ce site et de Compétences restent comme elles sont.
+- Mains, pieds et bases des maisons complets. Rien de coupé, rien qui flotte.
 - Un objet précis par projet, qui raconte ce que le projet fait.
 - **Le nom de la chaîne n'est pas dans l'image.** C'est un tracé fixe, d'une vraie police, posé par-dessus par le site.
-- Les animations bougent des calques séparés : un bras, un ventilateur, une bulle. Jamais toute l'image, jamais le titre.
+- Sur l'écran de lancement, le nom prend toute la largeur ; la première scène lui laisse la place.
+- Les animations bougent des calques séparés, franchement : un bras, un ventilateur, une bulle. Jamais toute l'image, jamais le titre.
 - Méthode : capturer, critiquer, corriger, recommencer.
 
 ## Mouvement
@@ -62,6 +64,6 @@ Ce fichier tranche. Quand un outil ou une recommandation générale le contredit
 - Petit texte en capitales ou pastille au-dessus d'un titre. Numéros sur ce qui n'est pas une suite.
 - Jauge qui note un niveau. Dans Compétences, un cran allumé est un vrai projet.
 - Tiret cadratin dans les textes du site. Chiffres, avis ou promesses inventés.
-- Deux curseurs à l'écran. La main est le curseur du système.
+- Deux curseurs à l'écran. La main traîne et penche comme une télécommande, mais le clic reste au pixel ; dans un champ, le curseur de texte revient.
 - Un bouton qui a l'air de marcher et ne fait rien. Une chaîne pas prête affiche « Bientôt », éteint.
 - Éclair blanc pendant une transition. Seule exception : l'allumage, supprimé avec les animations réduites.

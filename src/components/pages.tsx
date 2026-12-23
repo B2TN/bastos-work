@@ -117,7 +117,7 @@ export function DetailsPage({ slug, lang }: { slug: string; lang: Lang }) {
   const channel = findChannel(slug);
   if (!channel?.world) return null;
   return (
-    <Screen key={`${slug}-details`} lang={lang} origin={`channel:${slug}`} action={channel.action} launched>
+    <Screen key={`${slug}-details`} lang={lang} origin={`channel:${slug}`} launched>
       <div className={`world w-${channel.world} ${worldFonts[channel.world]}`}>
         <WorldView channel={channel} lang={lang} />
       </div>

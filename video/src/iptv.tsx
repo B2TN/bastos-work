@@ -1,4 +1,22 @@
-import { at, Backdrop, clamp, cycle, E, G, Grain, L, Light, mix, P, Pool, pulse, R, rnd, wave } from './kit';
+import {
+  at,
+  Backdrop,
+  clamp,
+  cycle,
+  E,
+  G,
+  Grain,
+  L,
+  Light,
+  mix,
+  P,
+  Pool,
+  pulse,
+  R,
+  rnd,
+  TAU,
+  wave,
+} from './kit';
 import { Cloud, Programme, Remote, Static, TvSet } from './props';
 import type { Show } from './show';
 
@@ -73,31 +91,80 @@ const Zapping = ({ t }: { t: number }) => {
   return u < 0.13 ? <Static t={t} /> : <Programme i={Math.floor(cycle(t, 5) * 4)} t={t} />;
 };
 
-const Hero = ({ t }: { t: number }) => (
+/** Avion de papier. */
+const Plane = () => (
   <>
-    <Sky t={t} />
-    {/* Bassin au premier plan : le poste s'y reflète. */}
-    <Grain soft>
-      <P d="M-40 236C80 226 380 226 520 236V310H-40Z" f={['#4fc3e8', '#1f7fc4', '#0d4a94']} />
+    <Grain>
+      <P d="M30 0L-24-17-13 0Z" f={['#ffffff', '#e4f2fb']} />
+      <P d="M30 0L-13 0-18 10Z" f={['#8fb6d0', '#5f8fb2']} />
+      <P d="M30 0L-20 17-13 1Z" f={['#f6fcff', '#bfdcee']} />
     </Grain>
-    {[0, 1, 2, 3].map((i) => (
-      <L
-        key={i}
-        d={`M${40 + i * 118 + wave(t, 5, i / 4) * 12} ${246 + (i % 2) * 11}h${54 - (i % 3) * 12}`}
-        c="#d6f6ff"
-        w={2}
-        o={0.6}
-      />
-    ))}
-    <Pool x={244} y={226} w={230} c="#0d3a24" />
-    <G x={242} y={146} s={1.08}>
-      <TvSet t={t} antenna={false}>
-        <Zapping t={t} />
-      </TvSet>
-    </G>
-    <Bubbles t={t} />
+    <L d="M29 0L-13 0" c="#4d7fa4" w={0.9} />
   </>
 );
+
+/** Le poste sursaute à chaque changement de chaîne ; un avion de papier tourne autour. */
+const Hero = ({ t }: { t: number }) => {
+  const a = (t / 5) * TAU;
+  const place = (angle: number) => ({ x: 240 + Math.cos(angle) * 180, y: 142 + Math.sin(angle) * 46 });
+  const depth = Math.sin(a);
+  const u = cycle(t, 1.25) * 1.25;
+  const hop = pulse(u, 0, 0.46);
+  const squash = hop * 0.05 - pulse(u, 0.44, 0.24) * 0.09;
+  const lean = hop * (cycle(t, 2.5) < 0.5 ? 1 : -1);
+  const [dx, dy] = [-Math.sin(a) * 180, Math.cos(a) * 46];
+  const size = 1.05 + depth * 0.3;
+  const plane = (
+    <>
+      {Array.from({ length: 11 }, (_, i) => {
+        const p = place(a - 0.2 - i * 0.085);
+        return <circle key={i} cx={p.x} cy={p.y} r={2.2 - i * 0.14} fill="#fff" opacity={0.85 - i * 0.07} />;
+      })}
+      <G
+        {...place(a)}
+        s={size}
+        sx={size * Math.sign(dx || 1) * Math.max(0.35, Math.abs(dx) / 180)}
+        r={((Math.atan2(dy, Math.abs(dx) + 60) * 180) / Math.PI) * Math.sign(dx || 1)}
+      >
+        <Plane />
+      </G>
+    </>
+  );
+  return (
+    <>
+      <Sky t={t} />
+      {/* L'herbe se couche et se relève sous le vent. */}
+      {Array.from({ length: 46 }, (_, i) => {
+        const x = -6 + i * 11 + rnd(i) * 7;
+        const h = 14 + rnd(i + 30) * 17;
+        const bend = wave(t, 2.5, x / 480) * 8 + 3;
+        return (
+          <P
+            key={i}
+            d={`M${x - 3} 274Q${x + bend * 0.3} ${268 - h * 0.6} ${x + bend} ${262 - h}Q${x + 3 + bend * 0.3} ${268 - h * 0.5} ${x + 4} 274Z`}
+            f={i % 2 ? ['#c8f56a', '#3f9c2c'] : ['#8fdc48', '#237a2a']}
+          />
+        );
+      })}
+      {depth < 0 ? plane : null}
+      <Pool x={244} y={226} w={230 - hop * 50} c="#0d3a24" />
+      <G
+        x={242}
+        y={150 - hop * 19}
+        r={lean * 6}
+        cy={70}
+        sy={1.06 * (1 + squash)}
+        sx={1.06 * (1 - squash * 0.7)}
+      >
+        <TvSet t={t} antenna={false}>
+          <Zapping t={t} />
+        </TvSet>
+      </G>
+      <Bubbles t={t} />
+      {depth >= 0 ? plane : null}
+    </>
+  );
+};
 
 const steps = ['right', 'down', 'right', 'ok'] as const;
 const spots = [0, 1, 4, 5, 5];
@@ -133,7 +200,8 @@ const Control = ({ t }: { t: number }) => {
         </TvSet>
       </G>
       <Pool x={392} y={236} w={90} c="#0d3a24" />
-      <G x={388} y={mix(150, 142, at(t, 0, 0.6))} r={-6 + k * 1.5} s={1.02}>
+      <Bubbles t={t * 1.11} n={6} />
+      <G x={388} y={mix(330, 140, at(t, 0, 0.7))} r={-9 + k * 4} s={1.04 - k * 0.03}>
         <Remote press={press} k={k} />
       </G>
     </>
@@ -149,7 +217,8 @@ const Resume = ({ t }: { t: number }) => {
       <Sky t={t} period={4.5} />
       <Pool x={244} y={226} w={280} c="#0d2a24" />
       <Light x={215} y={130} r={150 * on} c="#bfe6ff" o={0.4} />
-      <G x={246} y={134} s={1.42}>
+      <Bubbles t={t * 1.11} n={7} />
+      <G x={246} y={134 - pulse(t, 0.7, 0.5) * 9} s={1.36} r={pulse(t, 0.7, 0.5) * -2}>
         <TvSet t={t} on={on} antenna={false}>
           <Programme i={2} t={t} />
           <R x={-60} y={24} w={120} h={22} f="#0c1a2a" o={0.72} />

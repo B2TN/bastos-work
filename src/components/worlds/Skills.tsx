@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { findChannel, localize } from '@/data/channels';
 import { coursework } from '@/data/lab';
 import { GAUGE, skills } from '@/data/skills';
@@ -19,13 +19,34 @@ function resolve(project: { channel: string } | { lab: string }, lang: Lang) {
   return { name: work.title[lang], href: `${detailsPath('lab', lang)}#${work.id}` };
 }
 
+/** Petits signes qui flottent autour du personnage : la langue qu'il parle. */
+const GLYPHS: Record<string, string[]> = {
+  c: ['int', '*p', '{ }', ';'],
+  python: ['def', '>>>', '[ ]', ':'],
+  web: ['<a>', '#id', '</>', '::'],
+  bdd: ['SELECT', 'JOIN', '*', 'id'],
+  typescript: ['type', '=>', '<T>', '?.'],
+  dart: ['final', 'Widget', '()', '??'],
+  luau: ['local', 'end', '..', 'nil'],
+};
+
 /** Écran de sélection d'un jeu de rôle. Onglets ARIA : flèches pour changer, tous les panneaux dans la page. */
 export function Skills({ title, lead, lang }: { title: string; lead: string; lang: Lang }) {
   const fr = lang === 'fr';
   const [chosen, setChosen] = useState(0);
+  const [first, setFirst] = useState(true);
+  // Les autres tenues arrivent après la page : changer de langage ne montre jamais un trou.
+  useEffect(() => {
+    const timer = setTimeout(
+      () => skills.forEach((_, i) => void (new Image().src = `/pages/heros-${i}.webp`)),
+      1800,
+    );
+    return () => clearTimeout(timer);
+  }, []);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const choose = (index: number) => {
     const next = (index + skills.length) % skills.length;
+    if (next !== chosen) setFirst(false);
     setChosen(next);
     tabs.current[next]?.focus();
     playSound('click');
@@ -44,8 +65,19 @@ export function Skills({ title, lead, lang }: { title: string; lead: string; lan
         <p>{lead}</p>
       </header>
       <div className="rpg-hero" aria-hidden="true">
-        <Art name="heros" width={760} height={800} eager />
-        <span key={chosen} className="rpg-aura" style={{ '--n': chosen } as React.CSSProperties} />
+        {/* `key` : chaque choix rejoue la pirouette, avec la tenue du langage. */}
+        <div key={chosen} className="rpg-swap" data-first={first || undefined}>
+          <Art name={`heros-${chosen}`} width={740} height={776} eager />
+          <i className="rpg-ring" />
+          {Array.from({ length: 10 }, (_, i) => (
+            <i key={i} className="rpg-spark" style={{ '--i': i } as React.CSSProperties} />
+          ))}
+          {GLYPHS[skills[chosen]!.id]?.map((glyph, i) => (
+            <b key={glyph} className="rpg-glyph" style={{ '--i': i } as React.CSSProperties}>
+              {glyph}
+            </b>
+          ))}
+        </div>
       </div>
       <div className="rpg-tabs" role="tablist" aria-label={title} onKeyDown={onKeyDown}>
         {skills.map((skill, index) => (

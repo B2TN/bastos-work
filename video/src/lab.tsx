@@ -1,5 +1,24 @@
 import type { ReactNode } from 'react';
-import { at, Backdrop, clamp, cycle, E, G, Grain, L, Light, P, Pool, R, Tag, wave } from './kit';
+import {
+  at,
+  Backdrop,
+  clamp,
+  cycle,
+  E,
+  G,
+  Grain,
+  L,
+  Light,
+  mix,
+  P,
+  poly,
+  Pool,
+  pulse,
+  R,
+  rnd,
+  Tag,
+  wave,
+} from './kit';
 import { BLACK, CREAM, DeskLamp, LyingPencil, SILVER, WOOD } from './props';
 import type { Show } from './show';
 
@@ -201,45 +220,121 @@ const Scribble = ({ n = 3, c = '#6a5238' }: { n?: number; c?: string }) => (
   </>
 );
 
-/** L'atelier : prototype sur l'établi, étagère étiquetée, tableau de liège, lampe. */
-const Hero = ({ t }: { t: number }) => (
+/** Roue dentée. */
+export const Gear = ({ r, teeth, f }: { r: number; teeth: number; f: readonly string[] }) => (
   <>
-    <Wall x={356} y={130} />
-    <Cork x={338} y={74} w={122} h={76} />
-    <Pinned x={368} y={90} r={-5}>
-      <Scribble n={4} />
-    </Pinned>
-    <Pinned x={424} y={88} r={4 + wave(t, 5) * 1.6} f={['#ffe07a', '#f0b63a']} pin="#2a5f92">
-      <Scribble />
-    </Pinned>
-    <Board x={24} y={138} w={150} />
-    <G x={62} y={138} s={0.86}>
-      <Box f={['#e9633c', '#b93a1a']} label="C" />
-    </G>
-    <G x={134} y={138} s={0.86}>
-      <Box f={['#4f8fbf', '#2a5f92']} label="SQL" />
-    </G>
-    <Light d="M330 122L200 222H452L366 128Z" x={350} y={124} r={150} c="#ffe08a" o={0.6} />
-    <Pool x={226} y={216} w={190} c="#2a1005" />
-    <Bench />
-    <G x={222} y={217} s={1.12}>
-      <Terminal t={t} />
-    </G>
-    <Pool x={402} y={220} w={80} c="#2a1005" />
-    <G x={404} y={219} s={1.02}>
-      <DeskLamp />
-    </G>
-    <G x={58} y={234} r={-4}>
-      <LyingPencil />
-    </G>
-    <G x={318} y={218}>
-      <Grain>
-        <R x={-12} y={-24} w={24} h={26} r={3} f={['#fff3d8', '#e3c492']} dir="c" />
-        <P d="M12-19C24-20 24-4 12-6V-10C18-9 18-15 12-15Z" f={['#f3dcb0', '#c99a5e']} />
-      </Grain>
-    </G>
+    <Grain>
+      {Array.from({ length: teeth }, (_, i) => (
+        <G key={i} r={(i * 360) / teeth}>
+          <P
+            d={poly(-r * 0.16, -r + 2, -r * 0.1, -r - r * 0.2, r * 0.1, -r - r * 0.2, r * 0.16, -r + 2)}
+            f={f}
+          />
+        </G>
+      ))}
+      <E rx={r} f={f} />
+    </Grain>
+    {[0, 90, 180, 270].map((a) => (
+      <G key={a} r={a + 45}>
+        <circle cx={r * 0.52} r={r * 0.2} fill="#3a1c0c" opacity={0.75} />
+      </G>
+    ))}
+    <E rx={r * 0.22} f={SILVER} />
   </>
 );
+/** Ballon de chimiste : le liquide monte, mousse, puis déborde en une bulle. */
+export const Flask = ({ t, f, late = 0 }: { t: number; f: readonly string[]; late?: number }) => {
+  const k = cycle(t, 2.5, late);
+  const rise = Math.sin(Math.min(1, k * 1.5) * Math.PI * 0.5) * (k > 0.86 ? (1 - k) / 0.14 : 1);
+  const top = 22 - rise * 26;
+  const w = Math.min(24, 25 - Math.max(0, -top) * 0.5);
+  return (
+    <G r={wave(t, 0.625, late) * 3.5 * rise} cy={30}>
+      <Grain>
+        <P d="M-7-34H7V-14C32-4 32 32 12 34H-12C-32 32-32-4-7-14Z" f={['#eafcff', '#a9d6de']} o={0.55} />
+        <P
+          d={`M${-w} ${top}Q0 ${top + wave(t, 0.625) * 4} ${w} ${top}C28 28 20 31 11 31H-11C-20 31-28 28 ${-w} ${top}Z`}
+          f={f}
+        />
+        <R x={-10} y={-39} w={20} h={7} r={3} f={['#f6cf82', '#a8662a']} />
+      </Grain>
+      {[0, 1, 2, 3].map((i) => {
+        const b = cycle(t, 1.25, i / 4 + late);
+        return (
+          <circle
+            key={i}
+            cx={(rnd(i + late * 9) - 0.5) * 26}
+            cy={mix(26, top + 3, b)}
+            r={2 + rnd(i) * 2}
+            fill="#fff"
+            opacity={0.7}
+          />
+        );
+      })}
+      {k > 0.6 ? (
+        <circle
+          cx={wave(k, 0.3) * 5}
+          cy={mix(-36, -92, (k - 0.6) / 0.4)}
+          r={4 + k * 6}
+          fill={f[0]}
+          opacity={(1 - k) * 2.2}
+        />
+      ) : null}
+      <L d="M-19 2C-23 10-21 20-15 26" c="#fff" w={3} o={0.75} />
+    </G>
+  );
+};
+
+/** L'atelier en marche : engrenages, ballons qui moussent, écran qui tape, lampe qui se penche. */
+const Hero = ({ t }: { t: number }) => {
+  const beat = Math.abs(wave(t, 1.25));
+  const nod = wave(t, 2.5);
+  return (
+    <>
+      <Wall x={356} y={130} />
+      <G x={64} y={112} r={(t / 5) * 360}>
+        <Gear r={32} teeth={12} f={['#ffcf6b', '#c67d17']} />
+      </G>
+      <G x={112} y={146} r={-(t / 5) * 720 + 14}>
+        <Gear r={18} teeth={6} f={['#8fd0e0', '#2f72ab']} />
+      </G>
+      <Cork x={338} y={70} w={122} h={76} />
+      <Pinned x={368} y={86} r={-5 + nod * 4}>
+        <Scribble n={4} />
+      </Pinned>
+      <Pinned x={424} y={84} r={4 - nod * 5} f={['#ffe07a', '#f0b63a']} pin="#2a5f92">
+        <Scribble />
+      </Pinned>
+      <Light
+        d={`M${330 + nod * 8} 122L${190 + nod * 34} 222H${440 + nod * 34}L${366 + nod * 8} 128Z`}
+        x={350}
+        y={124}
+        r={150}
+        c="#ffe08a"
+        o={0.6}
+      />
+      <Pool x={226} y={216} w={190} c="#2a1005" />
+      <Bench />
+      <G x={232} y={217 - beat * 3} s={1.1} sy={1.1 * (1 + beat * 0.025)}>
+        <Terminal t={t} />
+      </G>
+      <G x={60} y={196} s={0.98}>
+        <Flask t={t} f={['#8ff0a0', '#1f9a5a']} />
+      </G>
+      <G x={124} y={201} s={0.84}>
+        <Flask t={t} f={['#ff9db8', '#c21d4c']} late={0.5} />
+      </G>
+      <Pool x={402} y={220} w={80} c="#2a1005" />
+      <G x={404} y={219} s={1.02} r={nod * 3.5}>
+        <DeskLamp />
+      </G>
+      {/* Le crayon roule sur l'établi. */}
+      <G x={262 + nod * 16} y={246} r={-3 + nod * 5}>
+        <LyingPencil />
+      </G>
+    </>
+  );
+};
 
 /** Trois projets de cours, rangés sur la même étagère. */
 const Trials = ({ t }: { t: number }) => {
@@ -261,13 +356,13 @@ const Trials = ({ t }: { t: number }) => {
           </Tag>
         </G>
       ))}
-      <G x={92} y={186} s={0.96}>
+      <G x={92} y={186 - pulse(t, 0.35, 0.45) * 12} s={0.96}>
         <Terminal t={t * 1.2} />
       </G>
-      <G x={240} y={186} s={1.06}>
+      <G x={240} y={186 - pulse(t, 1.3, 0.45) * 12} s={1.06}>
         <Drawers open={at(t, 1.5, 0.8, 'back.out(1.6)')} />
       </G>
-      <G x={388} y={186} s={1.1}>
+      <G x={388} y={186 - pulse(t, 2.25, 0.45) * 12} s={1.1}>
         <Frame k={at(t, 2.4, 0.9, 'power3.out')} />
       </G>
     </>

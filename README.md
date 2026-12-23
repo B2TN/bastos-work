@@ -83,7 +83,7 @@ Il faut `ffmpeg` dans le PATH. Remotion est gratuit pour une personne seule ou u
 
 ## Logos proposés
 
-`logos/planche.png` montre cinq pistes. Aucune n'est utilisée par le site. `node logos/planche.mjs` refait la planche et les SVG.
+`logos/planche.png` montre cinq pistes, visibles aussi sur la page « Ce site » (`public/logos`). Le logo en place ne change pas. `node logos/planche.mjs` refait la planche et les SVG.
 
 ## Structure
 

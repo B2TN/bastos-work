@@ -1,6 +1,7 @@
 import { localize } from '@/data/channels';
 import type { Localized } from '@/i18n/routes';
 import { site } from '@/config/site';
+import { KitBoard } from './KitBoard';
 import { Art, End, Out, type WorldProps } from './parts';
 
 /** Composants de la carte. `x`, `y` : repère sur public/pages/console.webp, en pour cent. */
@@ -41,8 +42,8 @@ const PARTS: { ref: string; x: number; y: number; name: Localized; text: Localiz
     y: 36,
     name: { fr: 'La puce vidéo : Remotion', en: 'The video chip: Remotion' },
     text: {
-      fr: 'Les miniatures et les films sont dessinés en SVG, dans du code, avec un grain posé objet par objet. Les noms des chaînes restent hors de la vidéo, en tracés fixes.',
-      en: 'Thumbnails and films are drawn in SVG, in code, with grain applied object by object. Channel names stay out of the video, as fixed outlines.',
+      fr: 'Les miniatures et les films sont dessinés dans du code, puis repeints coup de pinceau par coup de pinceau par un programme. Les noms des chaînes restent hors de la vidéo, en tracés fixes.',
+      en: 'Thumbnails and films are drawn in code, then repainted brushstroke by brushstroke by a program. Channel names stay out of the video, as fixed outlines.',
     },
   },
   {
@@ -91,6 +92,55 @@ const STEPS: { name: Localized; text: Localized }[] = [
   },
 ];
 
+/** Cinq pistes, dessinées par logos/planche.mjs. Le logo en place ne change pas tant qu'aucune n'est choisie. */
+const LOGOS: { file: string; width: number; name: Localized; idea: Localized }[] = [
+  {
+    file: 'a-main',
+    width: 1703,
+    name: { fr: 'La main', en: 'The hand' },
+    idea: {
+      fr: 'Le curseur du site, l’index levé : le doigt fait la hampe du b, la paume fait sa panse.',
+      en: 'The site’s cursor, finger up: the finger is the stem of the b, the palm is its bowl.',
+    },
+  },
+  {
+    file: 'b-quatre-cases',
+    width: 1352,
+    name: { fr: 'Quatre cases', en: 'Four tiles' },
+    idea: {
+      fr: 'Quatre cases du menu forment un B. Une seule est allumée : celle que l’on vient de choisir.',
+      en: 'Four menu tiles make a B. Only one is lit: the one just chosen.',
+    },
+  },
+  {
+    file: 'c-manette',
+    width: 1429,
+    name: { fr: 'La manette', en: 'The gamepad' },
+    idea: {
+      fr: 'Les deux trous du B deviennent une croix et deux boutons : la lettre tient dans les mains.',
+      en: 'The two holes of the B become a cross and two buttons: a letter you can hold.',
+    },
+  },
+  {
+    file: 'd-as-de-baton',
+    width: 1648,
+    name: { fr: 'L’as de bâton', en: 'The ace of clubs' },
+    idea: {
+      fr: 'Dans les cartes espagnoles, « bastos » veut dire « bâtons ». Un bâton et une pièce d’or écrivent le b.',
+      en: 'In Spanish playing cards, “bastos” is the suit of clubs. A club and a gold coin write the b.',
+    },
+  },
+  {
+    file: 'e-bonjour',
+    width: 1703,
+    name: { fr: 'Bonjour', en: 'Hello' },
+    idea: {
+      fr: 'Un petit personnage lève le bras pour saluer, et son corps est un b.',
+      en: 'A little character raises an arm to say hello, and its body is a b.',
+    },
+  },
+];
+
 /** Coulisses de la console ouverte : une planche technique, ses repères, puis la fabrication. */
 export function Site({ channel, lang }: WorldProps) {
   const fr = lang === 'fr';
@@ -100,7 +150,7 @@ export function Site({ channel, lang }: WorldProps) {
         <h1 tabIndex={-1}>{localize(channel.title, lang)}</h1>
         <p>{channel.description[lang]}</p>
       </header>
-      <figure className="kit-board scan">
+      <KitBoard parts={PARTS.map(({ ref, x, y, name }) => ({ ref, x, y, name: name[lang] }))}>
         <Art
           name="console"
           width={1400}
@@ -112,12 +162,7 @@ export function Site({ channel, lang }: WorldProps) {
               : 'The site’s console with its cover off: green motherboard, fan, chips and ribbon cable'
           }
         />
-        {PARTS.map((part) => (
-          <span key={part.ref} aria-hidden="true" style={{ left: `${part.x}%`, top: `${part.y}%` }}>
-            {part.ref}
-          </span>
-        ))}
-      </figure>
+      </KitBoard>
       <section aria-labelledby="parts-title">
         <h2 id="parts-title">{fr ? 'Nomenclature' : 'Parts list'}</h2>
         <dl className="kit-parts">
@@ -144,6 +189,48 @@ export function Site({ channel, lang }: WorldProps) {
         </ol>
         <p>
           <Out href={site.repository}>{fr ? 'Lire le code du site' : 'Read the site’s code'}</Out>
+        </p>
+      </section>
+      <section aria-labelledby="logos-title" className="kit-logos">
+        <h2 id="logos-title">{fr ? 'Cinq logos à l’essai' : 'Five logos on trial'}</h2>
+        <p>
+          {fr
+            ? 'Le B d’aujourd’hui reste en place en attendant le choix.'
+            : 'Today’s B stays in place until one is chosen.'}
+        </p>
+        <ol>
+          {LOGOS.map(({ file, width, name, idea }, index) => (
+            <li key={file}>
+              {/* eslint-disable @next/next/no-img-element */}
+              <div className="kit-mark">
+                <img src={`/logos/${file}-couleur.svg`} width={256} height={256} alt="" loading="lazy" />
+              </div>
+              <div className="kit-sizes" aria-hidden="true">
+                {[48, 32, 16].map((size) => (
+                  <img
+                    key={size}
+                    src={`/logos/${file}-couleur.svg`}
+                    width={size}
+                    height={size}
+                    alt=""
+                    loading="lazy"
+                  />
+                ))}
+                <img src={`/logos/${file}-nom.svg`} width={width} height={256} alt="" loading="lazy" />
+              </div>
+              {/* eslint-enable @next/next/no-img-element */}
+              <h3>
+                {'ABCDE'[index]}. {name[lang]}
+                {index ? null : <em>{fr ? 'conseillé' : 'recommended'}</em>}
+              </h3>
+              <p>{idea[lang]}</p>
+            </li>
+          ))}
+        </ol>
+        <p>
+          {fr
+            ? 'Pourquoi la main : c’est le premier objet que l’on voit bouger ici, elle se lit comme une lettre et tient dans un onglet.'
+            : 'Why the hand: it is the first thing you see move here, it reads as a letter and it holds up in a browser tab.'}
         </p>
       </section>
       <End channel={channel} lang={lang} />

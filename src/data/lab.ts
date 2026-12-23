@@ -28,16 +28,16 @@ export const coursework: Coursework[] = [
     object: { name: 'terminal', width: 640, height: 540 },
     title: { fr: 'Interpréteur de commandes en C', en: 'Command interpreter in C' },
     term: {
-      fr: 'SAÉ 1.01, BUT 1, de septembre à novembre 2026, en binôme avec Aydan Soupama',
-      en: 'SAÉ 1.01 project, first year, September to November 2026, in a pair with Aydan Soupama',
+      fr: 'SAÉ 1.01, BUT 1, de septembre à novembre 2026, en binôme avec Aidan Supama',
+      en: 'SAÉ 1.01 project, first year, September to November 2026, in a pair with Aidan Supama',
     },
     brief: {
       fr: 'Gérer des participants et leurs concours au clavier : inscriptions, gains, scores, classements. Le programme lit dix commandes et doit répondre au caractère près comme la référence.',
       en: 'Manage participants and their contests from the keyboard: sign-ups, winnings, scores, rankings. The program reads ten commands and must match the reference output to the character.',
     },
     mine: {
-      fr: 'J’ai écrit les commandes GAIN, SCORES, COMPARAISON et BILAN, puis corrigé le classement final des ex æquo. Aydan a posé l’architecture, le premier sprint et CLASSEMENT.',
-      en: 'I wrote the GAIN, SCORES, COMPARAISON and BILAN commands, then fixed how ties are ranked. Aydan set up the architecture, the first sprint and CLASSEMENT.',
+      fr: 'J’ai écrit les commandes GAIN, SCORES, COMPARAISON et BILAN, puis corrigé le classement final des ex æquo. Aidan a posé l’architecture, le premier sprint et CLASSEMENT.',
+      en: 'I wrote the GAIN, SCORES, COMPARAISON and BILAN commands, then fixed how ties are ranked. Aidan set up the architecture, the first sprint and CLASSEMENT.',
     },
     result: {
       fr: 'Quatre sprints sur quatre. La version finale passe les vingt jeux d’essai fournis.',
@@ -68,8 +68,8 @@ export const coursework: Coursework[] = [
     object: { name: 'cadre', width: 600, height: 540 },
     title: { fr: 'Kdou Analytics', en: 'Kdou Analytics' },
     term: {
-      fr: 'Rapport de groupe de la même SAÉ, à quatre, octobre et novembre 2026',
-      en: 'Group report for the same project, four people, October and November 2026',
+      fr: 'Rapport de groupe de la même SAÉ, à quatre, avec Aidan Supama, octobre et novembre 2026',
+      en: 'Group report for the same project, four people, with Aidan Supama, October and November 2026',
     },
     brief: {
       fr: 'Présenter les requêtes et leurs résultats sur une page web plutôt que dans un document.',
@@ -94,39 +94,5 @@ export const coursework: Coursework[] = [
         href: 'https://github.com/aydansoupama/kdou_analytics',
       },
     ],
-  },
-];
-
-/** Essais épinglés au tableau de liège. Ajouter un essai = ajouter une entrée. */
-export interface Experiment {
-  title: Localized;
-  text: Localized;
-  tools: string[];
-}
-
-export const experiments: Experiment[] = [
-  {
-    title: { fr: 'Une télé par-dessus la page', en: 'A TV over the page' },
-    text: {
-      fr: 'Lignes de balayage, neige et bords sombres d’un vieux téléviseur, en CSS. Le dosage se règle dans les paramètres.',
-      en: 'Scanlines, noise and the dark edges of an old television, in CSS. Its strength is adjustable in the settings.',
-    },
-    tools: ['CSS'],
-  },
-  {
-    title: { fr: 'Des sons sans fichier audio', en: 'Sounds without audio files' },
-    text: {
-      fr: 'Tous les sons et la musique de ce site sont calculés en direct par le navigateur.',
-      en: 'Every sound on this site, music included, is computed live by the browser.',
-    },
-    tools: ['Web Audio'],
-  },
-  {
-    title: { fr: 'Des films écrits en code', en: 'Films written in code' },
-    text: {
-      fr: 'Les miniatures et les films des chaînes sont des composants React, rendus image par image puis compressés.',
-      en: 'Channel thumbnails and films are React components, rendered frame by frame then compressed.',
-    },
-    tools: ['Remotion', 'GSAP', 'SVG'],
   },
 ];

@@ -284,38 +284,43 @@ export function Light({
   );
 }
 
-/** Fumée ou vapeur : rubans qui montent et s'effacent. */
-export const Steam = ({
+/** Fumée : des bouffées rondes qui naissent petites, grossissent, dérivent avec le vent et s'effacent. */
+export const Smoke = ({
   x,
   y,
   t,
-  h = 34,
-  n = 3,
-  gap = 7,
-  period = 2.5,
-  c = '#fff3dd',
-  o = 0.5,
+  h = 44,
+  n = 5,
+  s = 1,
+  drift = 16,
+  period = 5,
+  c = ['#f4f0ff', '#a9a2d8'],
+  o = 0.8,
 }: {
   x: number;
   y: number;
   t: number;
   h?: number;
   n?: number;
-  gap?: number;
+  s?: number;
+  drift?: number;
   period?: number;
-  c?: string;
+  c?: readonly string[];
   o?: number;
 }) => (
   <>
     {Array.from({ length: n }, (_, i) => {
-      const px = x + (i - (n - 1) / 2) * gap;
-      const tall = h * (0.75 + rnd(i + x) * 0.4);
-      const pts = Array.from({ length: 9 }, (_, k) => {
-        const u = k / 8;
-        return `${(px + wave(u * 1.3 - t / period, 1, i * 0.3) * 3.4 * u).toFixed(2)} ${(y - u * tall).toFixed(2)}`;
-      });
+      const k = cycle(t, period, i / n);
       return (
-        <L key={i} d={`M${pts.join('L')}`} c={c} w={1.7} o={o * (0.7 + 0.3 * wave(t, period, i * 0.33))} />
+        <E
+          key={i}
+          x={x + drift * k ** 1.4 + wave(k, 0.8, rnd(i + 3)) * 3 * k}
+          y={y - h * k}
+          rx={s * (3 + 8 * k)}
+          ry={s * (2.7 + 6.6 * k)}
+          f={c}
+          o={o * Math.min(1, k * 8) * (1 - k) ** 0.8}
+        />
       );
     })}
   </>
@@ -479,12 +484,22 @@ export const Svg = ({ children }: { children: ReactNode }) => (
   </svg>
 );
 
-/** Plan de film : coupe franche, puis la caméra se pose. */
-export function Shot({ t, children }: { t: number; children: ReactNode }) {
+/** Plan de film : coupe franche, la caméra se pose, puis elle continue d'avancer en dérivant. */
+export function Shot({ t, titled = false, children }: { t: number; titled?: boolean; children: ReactNode }) {
   if (t < 0 || t >= SCENE) return null;
-  const settle = at(t, 0, 0.7, 'power3.out');
+  const settle = at(t, 0, 0.9, 'power3.out');
+  const go = t / SCENE;
+  // Première scène : le nom de la chaîne occupe le tiers haut, le sujet descend dessous.
+  const [drop, near] = titled ? [21, 0.14] : [0, 0];
   return (
-    <G cx={W / 2} cy={H / 2} s={mix(1.1, 1, settle) + (t / SCENE) * 0.025}>
+    <G
+      cx={W / 2}
+      cy={H / 2}
+      x={mix(-6, 6, go)}
+      y={drop + mix(10, 0, settle)}
+      r={mix(-1.6, 0, settle)}
+      s={near + mix(1.24, 1.03, settle) + go * 0.06}
+    >
       {children}
     </G>
   );

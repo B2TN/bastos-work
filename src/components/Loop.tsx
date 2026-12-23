@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Lang } from '@/i18n/routes';
+import { usePathname } from 'next/navigation';
+import { home, type Lang } from '@/i18n/routes';
 import { filmUrl, titleUrl, type FilmId } from '@/data/channels';
 import { usePlaying, type Layer } from '@/lib/stage';
 
@@ -20,6 +21,9 @@ export function Loop({
   layer: Layer;
   eager?: boolean;
 }) {
+  // Le menu existe aussi derrière une page ouverte : là, ses images passent après celles de la page.
+  const behind = usePathname() !== home(lang) && layer === 'menu';
+  const first = eager && !behind;
   const box = useRef<HTMLSpanElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const playing = usePlaying(box, layer);
@@ -44,8 +48,8 @@ export function Loop({
         width={640}
         height={360}
         alt=""
-        loading={eager ? 'eager' : 'lazy'}
-        fetchPriority={eager ? 'high' : undefined}
+        loading={first ? 'eager' : 'lazy'}
+        fetchPriority={first ? 'high' : behind ? 'low' : undefined}
         decoding="async"
       />
       {wanted ? (
@@ -68,7 +72,7 @@ export function Loop({
       ) : null}
       {/* Le nom de la chaîne : un tracé fixe, hors de la vidéo. Le lien porte déjà ce nom. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="film-title" src={titleUrl(film, lang)} alt="" loading={eager ? 'eager' : 'lazy'} />
+      <img className="film-title" src={titleUrl(film, lang)} alt="" loading={first ? 'eager' : 'lazy'} />
     </span>
   );
 }

@@ -16,11 +16,11 @@ function Thumb({ id }: { id: string }) {
 
 function Film({ id }: { id: string }) {
   const t = useTime();
-  const { Hero, shots } = shows[id]!;
+  const { Hero, Opening = Hero, shots } = shows[id]!;
   return (
     <Svg>
-      {[Hero, ...shots].map((Scene, i) => (
-        <Shot key={i} t={t - SCENE * i}>
+      {[Opening, ...shots].map((Scene, i) => (
+        <Shot key={i} t={t - SCENE * i} titled={i === 0}>
           <Scene t={t - SCENE * i} />
         </Shot>
       ))}

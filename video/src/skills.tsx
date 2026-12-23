@@ -20,6 +20,7 @@ import {
 } from './kit';
 import { CREAM, Helmet, WOOD } from './props';
 import type { Show } from './show';
+import { Adventurer, Snakes } from './skins';
 
 const GOLD = ['#fff0b0', '#f2b53c', '#a8620f'] as const;
 const TEAL = ['#3fb8a6', '#1f8578', '#0f4f4c'] as const;
@@ -165,16 +166,7 @@ const signs: ((c: string) => ReactNode)[] = [
       C
     </Tag>
   ),
-  (c) => (
-    <path
-      d="M-10 9C-10 0 10 3 10-5 10-12-2-13-5-7M-10 9C-6 13 6 12 11 9M-5-7h.1"
-      fill="none"
-      stroke={c}
-      strokeWidth={4}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
-  ),
+  (c) => <Snakes a={c} b="#fff8dc" />,
   (c) => (
     <path
       d="M-5-8L-13 0-5 8M5-8L13 0 5 8"
@@ -277,6 +269,50 @@ const Hero = ({ t }: { t: number }) => {
             />
           ) : null}
         </g>
+      ))}
+    </>
+  );
+};
+
+/** Ouverture du film : à chaque insigne choisi, l'aventurier tourne sur lui-même et change de tenue. */
+const Opening = ({ t }: { t: number }) => {
+  const n = Math.min(3, Math.floor(t / 1.125));
+  const u = t - n * 1.125;
+  const spin = at(u, 0, 0.55, 'power2.out');
+  const flash = pulse(u, 0, 0.45);
+  const spots = [
+    [82, 122],
+    [82, 184],
+    [398, 122],
+    [398, 184],
+  ] as const;
+  return (
+    <>
+      <Hall t={t * 1.11} />
+      <Light x={240} y={150} r={60 + flash * 110} c="#9ff2ff" o={flash} />
+      <G x={240} y={220} s={0.72}>
+        <Pedestal glow={flash} />
+        <G
+          y={-Math.sin(spin * Math.PI) * 22}
+          sx={Math.cos((1 - spin) * Math.PI * 2) || 0.02}
+          sy={1 + flash * 0.05}
+        >
+          <Adventurer skin={n} t={t} />
+        </G>
+      </G>
+      {Array.from({ length: 14 }, (_, i) => {
+        const a = (i / 14) * Math.PI * 2 + n;
+        const r = 30 + spin * 95;
+        return spin < 1 ? (
+          <G key={i} x={240 + Math.cos(a) * r} y={150 + Math.sin(a) * r * 0.7} s={1 - spin} r={t * 300}>
+            <R x={-5} y={-5} w={10} h={10} r={1} f={TINTS[n]![0]!} />
+          </G>
+        ) : null;
+      })}
+      {spots.map(([x, y], i) => (
+        <G key={x + y} x={x} y={y} s={1 + (i === n ? 0.25 + flash * 0.35 : 0)}>
+          <Badge i={i} on={i === n ? 1 : 0} s={1.1} />
+        </G>
       ))}
     </>
   );
@@ -394,5 +430,6 @@ export const skills: Show = {
   title: { fr: 'COMPÉTENCES', en: 'SKILLS' },
   look: { font: 'jersey-15', size: 74, f: ['#ffffff', '#9ff2ff', '#4fb4f0'], edge: '#120c33', spacing: 1 },
   Hero,
+  Opening,
   shots: [Tree, Gauge],
 };

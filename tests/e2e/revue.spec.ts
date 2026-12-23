@@ -34,18 +34,26 @@ test('l’heure est écrite avant le chargement de l’application, sous le trai
   }
 });
 
-test('pages lancées : titre et bouton visibles sans défiler, fin de page dégagée', async ({ page }) => {
-  for (const { slug, action } of channels.filter(hasPage)) {
+test('pages lancées : plein écran, sans barre, la maison ne cache rien à la fin', async ({ page }) => {
+  for (const { slug } of channels.filter(hasPage)) {
     await page.goto(`/chaine/${slug}/details`);
-    const box = await page.evaluate(() => {
-      const at = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-      const title = at('.world h1');
+    await expect(page.locator('.actions')).toHaveCount(0);
+    await expect(page.locator('.home-button')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.world h1')).toBeInViewport({ ratio: 1 });
+    const covered = await page.evaluate(() => {
       document.querySelector('.screen-scroll')!.scrollTo(0, 1e6);
-      return { title: title.bottom, end: at('.world').bottom, bar: at('.actions').top };
+      const home = document.querySelector('.home-button')!.getBoundingClientRect();
+      return [...document.querySelectorAll('.world :is(a, button, p, dd, h2, h3)')]
+        .filter((element) => element.checkVisibility({ visibilityProperty: true }))
+        .filter((element) => {
+          const box = element.getBoundingClientRect();
+          return (
+            box.left < home.right && box.right > home.left && box.top < home.bottom && box.bottom > home.top
+          );
+        })
+        .map((element) => element.textContent);
     });
-    expect.soft(box.title, slug).toBeLessThan(box.bar);
-    expect.soft(box.end, slug).toBeLessThanOrEqual(box.bar + 1);
-    if (action) await expect(page.locator('.actions .pill-start')).toBeInViewport({ ratio: 1 });
+    expect.soft(covered, slug).toEqual([]);
   }
 });
 
@@ -94,11 +102,13 @@ test('clavier : tout le parcours, focus toujours visible et jamais sous la barre
         if (!element || element === document.body) return null;
         const radio = element.matches('.segments input') ? element.nextElementSibling! : element;
         const box = radio.getBoundingClientRect();
-        const bar = document.querySelector('.actions')!;
+        // Barre du bas, ou bouton maison sur les pages lancées.
+        const bar = document.querySelector('.actions, .home-button')!;
+        const over = bar.getBoundingClientRect();
         return {
           name: element.outerHTML.slice(0, 120),
           ring: getComputedStyle(radio).outlineStyle !== 'none',
-          covered: !bar.contains(element) && box.bottom > bar.getBoundingClientRect().top,
+          covered: !bar.contains(element) && box.bottom > over.top && box.left < over.right,
         };
       });
       if (!state || seen.has(state.name)) break;

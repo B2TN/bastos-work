@@ -33,11 +33,7 @@ export function BottomBar({ lang }: { lang: Lang }) {
           playSound('open');
         }}
       >
-        <span aria-hidden="true">
-          bastos
-          <br />
-          .work
-        </span>
+        <span aria-hidden="true">Bastos</span>
       </Link>
       <Clock lang={lang} inline />
       <MusicSign lang={lang} />

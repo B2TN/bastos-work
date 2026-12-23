@@ -6,7 +6,7 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 
 - **Maquettes absentes.** Les trois images de référence n'ont été trouvées ni à la première version, ni à la deuxième. L'interface suit leur description écrite : grille 4×3, barre argentée à courbe bleu clair, bouton rond Bastos à gauche, enveloppe avec badge à droite, horloge au centre.
 - **Mentions légales incomplètes.** Statut, SIRET, adresse et téléphone manquent dans `src/config/site.ts`. La page dit qu'ils seront publiés. Ils sont obligatoires pour une activité professionnelle.
-- **Projets du BUT informatique.** La chaîne Lab leur réserve une étagère, vide pour l'instant : aucun n'était décrit dans les documents fournis, et rien n'a été inventé. Ils s'ajoutent dans `src/data/lab.ts`.
+- **Projets du BUT informatique.** Trois projets sur l'étagère du Lab, avec les textes de `src/data/lab.ts`. Aidan Supama est nommé avec l'accord d'Emmanuel ; aucun enseignant ne l'est, aucun code privé n'est publié.
 
 ## Contenus
 
@@ -14,7 +14,7 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 - **Neuf chaînes.** « Ce site », « Compétences » et « À propos » sont à part dans `src/data/channels.ts` (`pinned`) : elles restent en dernier, dans cet ordre, quel que soit le nombre de projets. « Code ouvert » est retirée ; les liens GitHub restent sur chaque page détaillée et dans « Contact ».
 - **IA Agent et Gunbam Evolution : « Bientôt ».** Le bouton est éteint et ne mène nulle part. Leurs pages détaillées et les images tirées des films ont été retirées ; les anciennes adresses renvoient à la chaîne.
 - **Installer sans passer par GitHub.** Les boutons de la page pointent vers `/installer/…`, sur ce site, qui renvoie vers le fichier de la dernière version publiée. Une nouvelle version est donc servie sans rien changer ici. `bastos.work/tv` est l'adresse courte à taper sur une télé.
-- **Aero IPTV.** Les captures montrant des affiches, un visage d'acteur ou des logos de chaînes restent écartées. Celle du lecteur affichait le titre d'un film : seule sa barre de commandes est montrée, et la légende dit qu'elle est recadrée.
+- **Aero IPTV.** Toutes les captures du dépôt sont montrées, affiches de films et de séries comprises : décision d'Emmanuel. Les sept de la version 0.3.0 passent aussi à la télé du salon ; celles de la 0.2.0 sont rangées à part.
 - **Informations manquantes.** Rien de provisoire n'est visible : la ligne disparaît, et les textes légaux renvoient au formulaire tant qu'aucun e-mail public n'est donné. Un test le vérifie sur toutes les pages.
 - **Olympus Overlay** précise qu'il n'est pas affilié à Riot Games.
 
@@ -23,7 +23,7 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 - **Remotion et GSAP pour les films, animations natives sur le site.** Miniatures et films sont écrits en React dans `video/`, avec les courbes de GSAP, puis rendus en WebM et MP4. Rien n'en est envoyé au visiteur. Le zoom d'ouverture utilise les animations du navigateur : la bibliothèque Motion a été retirée.
 - **Vidéos en gamme de couleurs « télé » (BT.709, 16-235).** En gamme pleine, le décodeur matériel de Chrome sous Windows abandonnait le WebM après une image : miniatures figées et écrans de lancement vides, alors que les tests, sans carte graphique, passaient. `render.mjs` force la gamme, un test la vérifie, et le site passe au MP4 si le WebM échoue.
 - **Vidéos plutôt que dessins animés en direct.** Une boucle de 5 s ne coûte presque rien à l'affichage, et un film n'est chargé qu'à l'ouverture de sa chaîne. Quinze images par seconde, le rythme d'un dessin animé.
-- **Dessins vectoriels à grain, par calques.** Les toiles repeintes par programme faisaient fourmiller toute l'image et trembler les noms. Chaque objet est maintenant un calque qui bouge seul, avec son grain collé dessus. Les boucles pèsent moins de 110 Ko. Aucune image générée par une IA, aucun service extérieur.
+- **Dessins par calques, puis touche de peinture.** Chaque objet est un calque qui bouge seul ; l'image est ensuite repeinte par `video/peintre.py`, plus légèrement que la première fois, avec des coups de pinceau attachés aux formes pour que rien ne fourmille. Le nom de la chaîne n'est jamais peint. Une boucle pèse au plus 165 Ko, un film 960 Ko. Aucune image générée par une IA, aucun service extérieur.
 - **L'adresse des films porte l'empreinte de leur contenu** (`?v=…`, calculée à la compilation). Sans elle, Cloudflare et les navigateurs servaient les anciens films jusqu'à huit jours après une mise à jour.
 - **Phrases et noms hors de la vidéo.** Les phrases sont du HTML synchronisé, lisible par un lecteur d'écran. Le nom de la chaîne est un SVG tracé depuis une vraie police : net à toutes les tailles, immobile, et un seul film sert aux deux langues.
 - **Remotion** est gratuit pour une personne seule ou une petite entreprise ; au-delà, il faut une licence.
@@ -48,13 +48,15 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 - **Flèches toujours présentes**, serties d'argent ; bleues quand il y a une page de ce côté, grises sinon. `NEXT_PUBLIC_DEMO_PAGES=1` ajoute une deuxième page pour les essayer.
 - **Chaque chaîne est un jeu.** Ouvrir montre son film, avec « Menu » et « Démarrer ». « Démarrer » plonge dans l'image, coupe au noir, allume le tube sur le titre, puis ouvre la page, où un bouton Home ramène au menu. Tout se règle par chaîne avec `start` ; Studoo s'ouvre directement.
 - **Même vague en bas de tous les écrans.** La zone qui défile s'arrête au-dessus : rien ne passe dessous. Paramètres et Contact tiennent sur un écran d'ordinateur, sans défiler.
-- **La main est le curseur du système** (`cursor: url(…)`) : une seule main, sans retard, partout. Près des bords, Chrome refuse les grands curseurs : une main plus petite prend le relais. Si aucune image ne se charge, on retombe sur la main de Windows, jamais sur la flèche. Les captures faites par une extension de navigateur dessinent leur propre flèche : elles ne montrent pas ce que voit le visiteur.
+- **La main suit comme une télécommande à pointeur** : ressort, léger retard, inclinaison selon la vitesse, petit rebond (`HandCursor.tsx`). C'est toujours le vrai pointeur qui clique, et la main le rejoint d'un coup à l'appui. Avant le premier mouvement, `cursor: url(…)` montre la même main ; ensuite une seule est visible. Sans retard ni inclinaison avec les animations réduites, absente au doigt.
 - **Télévision éteinte à l'arrivée**, sur le menu seulement et une fois par onglet. L'écran noir est posé par le script de démarrage : sans JavaScript, pour un moteur de recherche ou sur le lien direct d'une chaîne, il n'existe pas. Il se coupe dans les paramètres.
-- **Le nom est bastos.work**, partout.
+- **Le nom est bastos.work** partout, sauf sur le bouton rond du bas à gauche, « Bastos ».
+- **Pages lancées en plein écran** : la barre du bas a disparu, une petite maison ramène au menu.
+- **À propos se parcourt en tirant le promeneur.** C'est aussi un curseur au clavier (flèches, Début, Fin), la molette et quatre boutons font pareil. Sans JavaScript, les quatre panneaux se lisent l'un sous l'autre.
 - **Ouverture : un vrai zoom.** L'image que la case montre à cet instant grandit jusqu'à la place exacte du film, puis le film apparaît dessus. Pas de blanc : on passe par un écran de télé éteint.
 - **Direction artistique** : voir [DESIGN.md](DESIGN.md). Un cadre commun, la console, et un univers par page lancée. Les onze familles de polices des univers ne sont pas préchargées : une page n'en télécharge que deux.
 - **Outils d'audit.** Impeccable pour détecter, antislop comme seule porte de sortie. Taste n'a servi que par ses règles écrites : ses scripts, trop volumineux pour être relus, n'ont pas été lancés.
-- **Logo.** Un B aux contours dédoublés, en attendant un choix parmi les cinq pistes de `logos/`.
+- **Logo.** Le B reste en place. Cinq nouvelles pistes, qui remplacent les cinq premières, sont montrées sur la page « Ce site » ; la main est conseillée.
 - **Effet télévision** : lignes de balayage, grille de phosphore, neige, bande qui descend, bords sombres et coins arrondis. Quatre dosages dans les paramètres, « Léger » au départ. À pleine force sur les illustrations, plus discret sur le reste de l'écran pour garder les petits textes nets. Les franges rouges et bleues ont été retirées. Sur téléphone et avec les animations réduites, il reste fixe. Les tests d'accessibilité mesurent les contrastes effet éteint, car aucun outil ne sait les mesurer à travers un calque.
 - **Musique** : trente-deux mesures originales à 76 à la minute, soit 101 secondes avant de revenir au début. Nappes, lames douces et clochettes, avec beaucoup d'air. Tout est synthétisé, sans fichier audio.
 - **Échap** ferme la page depuis une case, un choix ou le volume. Dans un champ de texte, il quitte d'abord la saisie.

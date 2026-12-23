@@ -289,8 +289,8 @@ const Workshop = ({ t }: { t: number }) => {
 export const gunbam: Show = {
   title: 'GUNBAM',
   look: {
-    font: 'black-ops-one',
-    size: 54,
+    font: 'russo-one',
+    size: 56,
     f: ['#fff3c4', '#ffb52e', '#e4501f'],
     edge: '#3d1228',
     spacing: 1,

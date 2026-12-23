@@ -1,4 +1,23 @@
-import { at, Backdrop, cycle, E, G, Grain, L, Light, P, Pool, poly, pulse, R, Tag, tube, wave } from './kit';
+import {
+  at,
+  Backdrop,
+  cycle,
+  E,
+  G,
+  Grain,
+  L,
+  Light,
+  P,
+  Pool,
+  mix,
+  poly,
+  pulse,
+  R,
+  smooth,
+  Tag,
+  tube,
+  wave,
+} from './kit';
 import { MARK } from './about';
 import { BLACK, CREAM, LyingPencil, SILVER, WOOD } from './props';
 import type { Show } from './show';
@@ -45,24 +64,43 @@ const Condenser = ({ x, y, f = ['#5aa9d8', '#1f5f94'] }: { x: number; y: number;
     </Grain>
   </>
 );
-export const Fan = ({ t, r = 25 }: { t: number; r?: number }) => (
+/** Pale de ventilateur : large, incurvée dans le sens de la rotation, jamais un pétale. */
+const blade = (r: number) => {
+  const p = (a: number, k: number) =>
+    `${(Math.sin(a) * r * k).toFixed(2)} ${(-Math.cos(a) * r * k).toFixed(2)}`;
+  return `M${p(-0.25, 0.3)}Q${p(-0.1, 0.62)} ${p(0.28, 0.93)}A${r * 0.93} ${r * 0.93} 0 0 1 ${p(0.86, 0.93)}Q${p(0.62, 0.6)} ${p(0.42, 0.3)}Z`;
+};
+export const Blades = ({ r = 25 }: { r?: number }) => (
+  <>
+    {Array.from({ length: 7 }, (_, i) => (
+      <G key={i} r={(i * 360) / 7}>
+        <P d={blade(r)} f={['#aab8c4', '#5b6975']} dir="d" />
+      </G>
+    ))}
+    <Grain>
+      <E rx={r * 0.32} f={['#4a5561', '#20262e']} />
+    </Grain>
+    <circle r={r * 0.17} fill="#e8edf0" />
+    <path d={`M${-r * 0.08} 0H${r * 0.08}`} stroke="#c8402a" strokeWidth={r * 0.07} />
+  </>
+);
+/** Ventilateur : cadre carré vissé, puits rond, pales. `blades={false}` : la page fait tourner l'hélice elle-même. */
+export const Fan = ({ t, r = 25, blades = true }: { t: number; r?: number; blades?: boolean }) => (
   <>
     <Grain>
-      <E rx={r} f={['#2c333d', '#12161c']} />
+      <R x={-r - 3} y={-r - 3} w={r * 2 + 6} h={r * 2 + 6} r={5} f={['#3a434d', '#1c2229']} />
+      <E rx={r} f={['#0b0f14', '#161c23']} />
     </Grain>
-    <G r={t * 360}>
-      {[0, 1, 2, 3, 4].map((i) => (
-        <G key={i} r={i * 72}>
-          <path
-            d={`M-3 0C${-r * 0.5} ${-r * 0.4} ${-r * 0.3} ${-r * 0.85} ${r * 0.1} ${-r * 0.86}C${r * 0.24} ${-r * 0.5} ${r * 0.16} ${-r * 0.2} 3 0Z`}
-            fill="#8fa0ad"
-          />
-        </G>
-      ))}
-    </G>
-    <Grain>
-      <E rx={r * 0.28} f={SILVER} />
-    </Grain>
+    {[-1, 1].flatMap((x) =>
+      [-1, 1].map((y) => (
+        <circle key={`${x}${y}`} cx={x * (r - 1)} cy={y * (r - 1)} r={2.2} fill="#c2ccd3" />
+      )),
+    )}
+    {blades ? (
+      <G r={t * 360}>
+        <Blades r={r} />
+      </G>
+    ) : null}
   </>
 );
 const Screw = ({ x, y, r = 20 }: { x: number; y: number; r?: number }) => (
@@ -98,6 +136,7 @@ const Mat = () => (
     <Light x={150} y={40} r={300} c="#ffe2a8" o={0.5} />
   </Backdrop>
 );
+/** Pistes : les mêmes que PULSES dans src/components/worlds/Site.tsx, où la page y fait courir la lumière. */
 const TRACES = [
   'M170 124H206L218 136V150',
   'M170 136H196L214 154H222',
@@ -109,7 +148,7 @@ const TRACES = [
 ] as const;
 
 /** La console du site, capot retiré : carte mère, ventilateur, nappe, vis rangées à côté. */
-const Hero = ({ t }: { t: number }) => (
+export const Open = ({ t, still = false }: { t: number; still?: boolean }) => (
   <>
     <Mat />
     {/* Capot posé derrière. */}
@@ -145,6 +184,7 @@ const Hero = ({ t }: { t: number }) => (
         <L d={d} c="#8fe0b4" w={1.5} o={0.55} />
         <path
           d={d}
+          opacity={still ? 0 : 1}
           fill="none"
           stroke="#fff6b8"
           strokeWidth={2.6}
@@ -156,7 +196,7 @@ const Hero = ({ t }: { t: number }) => (
       </g>
     ))}
     <G x={146} y={130}>
-      <Fan t={t / 2.5} />
+      <Fan t={t / 2.5} blades={!still} />
     </G>
     <G x={250} y={156}>
       <Chip w={60} h={40} name="bastos" size={13} lit={0.5 + 0.5 * wave(t, 2.5)} />
@@ -187,27 +227,47 @@ const Hero = ({ t }: { t: number }) => (
     ].map(([x, y], i) => (
       <Screw key={i} x={x!} y={y!} r={i * 25} />
     ))}
-    {/* Nappe reliée au capot, tournevis et vis posés sur le tapis. */}
-    <Grain>
-      <P
-        d={tube(
-          [
-            [288, 202],
-            [330, 232],
-            [392, 224],
-            [414, 184],
-          ],
-          [9, 9, 9, 9],
-        )}
-        f={['#ffb067', '#d2551f']}
-      />
-    </Grain>
-    <G x={56} y={104} r={78}>
-      <rect x={-50} y={2} width={120} height={8} rx={4} fill="#04141c" opacity="0.55" filter="url(#soft)" />
+    {/* Nappe plate vers le capot : elle reste au-dessus du boîtier, ses fils sont dessinés un par un. */}
+    {(() => {
+      const line = [
+        [286, 200],
+        [312, 212],
+        [346, 206],
+        [372, 184],
+        [394, 170],
+      ] as const;
+      return (
+        <>
+          <Grain>
+            <P d={tube(line, [13, 13, 13, 13, 13])} f={['#ffb067', '#d2551f']} />
+          </Grain>
+          {[-4, -1.4, 1.4, 4].map((n) => (
+            <L
+              key={n}
+              d={smooth(line.map(([x, y]) => [x + n * 0.35, y + n] as const))}
+              c="#8a2f0e"
+              w={0.8}
+              o={0.7}
+            />
+          ))}
+          <Grain>
+            <R x={386} y={158} w={20} h={18} r={2} f={['#f4f5f2', '#b8c0c4']} />
+          </Grain>
+        </>
+      );
+    })()}
+    {/* Tournevis : manche rainuré, tige, lame plate. */}
+    <G x={56} y={98} r={78}>
+      <rect x={-50} y={2} width={136} height={8} rx={4} fill="#04141c" opacity="0.55" filter="url(#soft)" />
       <Grain>
-        <R x={8} y={-2.5} w={62} h={5} r={1} f={SILVER} />
-        <R x={-46} y={-8} w={56} h={16} r={7} f={['#f26a3a', '#c6381d', '#8a2512']} />
+        <R x={8} y={-2.8} w={58} h={5.6} r={1} f={SILVER} />
+        <P d="M64-2.800L72-5.400H84L86-4V4L84 5.400H72L64 2.800Z" f={['#eef3f6', '#7d8a95']} />
+        <P
+          d="M-46-6C-46-10-30-10-22-8H2C8-8 12-5 12-3V3C12 5 8 8 2 8H-22C-30 10-46 10-46 6Z"
+          f={['#f26a3a', '#c6381d', '#8a2512']}
+        />
       </Grain>
+      <L d="M-38-4H-4M-38 0H-4M-38 4H-4" c="#7a1e0d" w={1.4} o={0.7} />
     </G>
     <circle cx={352} cy={222} r={3} fill="#5fd4ff" />
     <circle cx={352} cy={222} r={8} fill="#5fd4ff" opacity={0.25 + 0.2 * wave(t, 2.5)} />
@@ -220,6 +280,8 @@ const Hero = ({ t }: { t: number }) => (
     ))}
   </>
 );
+
+const Hero = ({ t }: { t: number }) => <Open t={t} />;
 
 /** Planche à dessin : le menu, tracé à la main. */
 const Draft = ({ t }: { t: number }) => {
@@ -287,9 +349,22 @@ const Draft = ({ t }: { t: number }) => {
           k={at(t, 1.9, 0.8, 'power1.inOut')}
         />
       </G>
-      <G x={400} y={236} r={-9}>
-        <LyingPencil long={70} />
-      </G>
+      {/* Le crayon court d'une case à l'autre pendant le tracé, puis se repose. */}
+      {(() => {
+        const n = Math.max(0, Math.min(11.99, (t - 0.3) / 0.13));
+        const i = Math.floor(n);
+        const a = (n - i) * Math.PI * 2;
+        const rest = at(t, 2.2, 0.6, 'power2.inOut');
+        const [x, y] = [
+          142 + (i % 4) * 66 + Math.cos(a) * 26,
+          74 + Math.floor(i / 4) * 42 + Math.sin(a) * 15,
+        ];
+        return (
+          <G x={mix(x, 372, rest)} y={mix(y, 246, rest)} r={mix(-52, -9, rest)}>
+            <LyingPencil long={70} />
+          </G>
+        );
+      })()}
       <G x={60} y={226} r={-4}>
         <Grain>
           <R x={-40} y={-10} w={250} h={20} r={1} f={['#f6cf82', '#c98a3a']} />
@@ -305,6 +380,10 @@ const Draft = ({ t }: { t: number }) => {
 /** Clavier, souris, doigt : trois façons de faire pareil. */
 const Controls = ({ t }: { t: number }) => {
   const turn = (i: number) => pulse(t, 0.6 + i * 1.15, 0.7);
+  /** Les quatre flèches s'enfoncent l'une après l'autre, la souris glisse, la page du téléphone défile. */
+  const key = (i: number) => Math.max(pulse(t, 0.25 + i * 0.42, 0.42), pulse(t, 2.3 + i * 0.42, 0.42));
+  const slide = Math.sin(t * 2.4);
+  const swipe = at(t, 1.2, 0.7, 'power3.inOut') - at(t, 3.1, 0.7, 'power3.inOut');
   return (
     <>
       <Backdrop f={['#0d3a55', '#12607a', '#1b7f86']}>
@@ -314,7 +393,7 @@ const Controls = ({ t }: { t: number }) => {
         <R x={-40} y={186} w={560} h={120} f={['#a8602f', '#5d2d13']} />
       </Grain>
       <Pool x={112} y={196} w={170} />
-      <G x={112} y={142}>
+      <G x={112} y={142 - Math.max(key(0), key(3)) * 2}>
         <Grain>
           <P d={poly(-76, 30, -66, -24, 66, -24, 76, 30)} f={['#f3f3ee', '#c5cacc', '#8b939a']} />
           <R x={-76} y={30} w={152} h={10} r={2} f={['#aeb6ba', '#646d75']} />
@@ -327,9 +406,9 @@ const Controls = ({ t }: { t: number }) => {
             [26, 12],
           ] as const
         ).map(([x, y], i) => {
-          const down = i === 3 ? turn(0) : 0;
+          const down = key(i);
           return (
-            <G key={i} x={x} y={y + down * 3}>
+            <G key={i} x={x} y={y + down * 4}>
               <Grain>
                 <R
                   x={-11}
@@ -346,8 +425,8 @@ const Controls = ({ t }: { t: number }) => {
         })}
       </G>
       <Pool x={250} y={196} w={90} />
-      <G x={250} y={152}>
-        <L d="M0-46C-4-80 20-90 16-130" c="#2b2f38" w={3.4} />
+      <G x={250 + slide * 17} y={152 + Math.cos(t * 4.8) * 3} r={slide * 9}>
+        <L d={`M0-46C-4-80 ${20 - slide * 16}-90 ${16 - slide * 22}-140`} c="#2b2f38" w={3.4} />
         <Grain>
           <P
             d="M-28 6C-28-30-20-46 0-46S28-30 28 6 20 44 0 44-28 42-28 6Z"
@@ -359,7 +438,7 @@ const Controls = ({ t }: { t: number }) => {
         <L d="M-28-3H28M0-46V-34" c="#6d767d" w={1.2} />
       </G>
       <Pool x={382} y={198} w={110} />
-      <G x={382} y={132} r={3}>
+      <G x={382} y={132 - swipe * 4} r={3 - swipe * 9}>
         <Grain>
           <R x={-34} y={-62} w={68} h={124} r={9} f={BLACK} />
           <R x={-29} y={-52} w={58} h={102} r={3} f={['#fdfdfb', '#dfe5e8']} />

@@ -25,28 +25,85 @@ import type { Show } from './show';
 const STONE = ['#5a5a72', '#2c2c40', '#17172a', '#0c0c18'] as const;
 const GOLD = ['#fff0b0', '#f2b53c', '#a8620f', '#5e2f06'] as const;
 
-/** Colonne de marbre noir veiné d'or, chapiteau et base dorés. Origine au milieu de la base. */
-export const Column = ({ h = 176 }: { h?: number }) => (
+/** Flamme de brasero : trois langues qui se couchent et se redressent. Origine à la base du feu. */
+export const Flame = ({ t, s = 1, halo = true }: { t: number; s?: number; halo?: boolean }) => (
+  <G s={s}>
+    {halo ? <Light x={0} y={-16} r={54 + wave(t, 0.625) * 5} c="#ff9d2e" o={0.8} /> : null}
+    {(
+      [
+        [26, 17, ['#ff7a2a', '#d1301a']],
+        [20, 12, ['#ffb52e', '#f2662a']],
+        [12, 7, ['#fffbe0', '#ffd25c']],
+      ] as const
+    ).map(([h, w, f], i) => {
+      const lean = wave(t, 1.25, i * 0.21) * 5 + wave(t, 0.625, i * 0.4) * 2;
+      const top = h * (1 + wave(t, 0.625, i * 0.3) * 0.16);
+      return (
+        <P
+          key={i}
+          d={`M${-w} 0C${-w - 3} ${-top * 0.5} ${lean - w * 0.3} ${-top * 0.6} ${lean} ${-top * 1.35}C${lean + w * 0.4} ${-top * 0.7} ${w + 3} ${-top * 0.5} ${w} 0Z`}
+          f={f}
+        />
+      );
+    })}
+  </G>
+);
+/** Colonne de marbre noir veiné d'or, coiffée d'une vasque : elle porte un feu, le chapiteau n'est plus en l'air. */
+export const Column = ({ h = 176, bowl = true }: { h?: number; bowl?: boolean }) => (
   <>
     <Grain>
-      <R x={-18} y={-h + 18} w={36} h={h - 28} f={STONE} dir="c" />
-      {[-11, -4, 3, 10].map((n) => (
-        <R key={n} x={n} y={-h + 20} w={1.8} h={h - 32} f="#05050c" o={0.6} />
+      <P d={poly(-15, -h + 12, 15, -h + 12, 19, -8, -19, -8)} f={STONE} dir="c" />
+      {[-9, -3.5, 2, 7.5].map((n) => (
+        <P
+          key={n}
+          d={poly(n, -h + 14, n + 1.6, -h + 14, n * 1.25 + 1.9, -10, n * 1.25, -10)}
+          f="#05050c"
+          o={0.6}
+        />
       ))}
     </Grain>
     <L
-      d={`M-14 ${-h * 0.72}L-5 ${-h * 0.6} -9 ${-h * 0.48} 4 ${-h * 0.34} 0 ${-h * 0.22}M-5 ${-h * 0.6}L8 ${-h * 0.54}`}
+      d={`M-13 ${-h * 0.72}L-5 ${-h * 0.6} -9 ${-h * 0.48} 4 ${-h * 0.34} 0 ${-h * 0.22}M-5 ${-h * 0.6}L8 ${-h * 0.54}`}
       c="#d9a441"
       w={1.1}
       o={0.75}
     />
     <Grain>
-      <R x={-25} y={-h + 8} w={50} h={11} r={3} f={GOLD} />
-      <R x={-31} y={-h} w={62} h={9} r={1} f={GOLD} />
-      <E x={-25} y={-h + 13} rx={6} f={GOLD} />
-      <E x={25} y={-h + 13} rx={6} f={GOLD} />
+      <P d={poly(-15, -h + 16, 15, -h + 16, 25, -h + 3, -25, -h + 3)} f={GOLD} />
+      <R x={-28} y={-h - 4} w={56} h={9} r={1.5} f={GOLD} />
       <R x={-23} y={-14} w={46} h={7} r={3} f={GOLD} />
       <R x={-28} y={-8} w={56} h={9} r={1} f={STONE} />
+      {bowl ? (
+        <P
+          d={`M-26 ${-h - 20}H26C24 ${-h - 9} 12 ${-h - 4} 0 ${-h - 4}S-24 ${-h - 9} -26 ${-h - 20}Z`}
+          f={GOLD}
+        />
+      ) : null}
+    </Grain>
+  </>
+);
+/** Lance de bronze, pointe en haut. */
+export const Spear = () => (
+  <Grain>
+    <R x={-3} y={-66} w={6} h={230} f={['#c07a48', '#7a3d1c', '#3a190b']} dir="c" />
+    <P d="M0-114L12-80 5-60H-5L-12-80Z" f={SILVER} dir="c" />
+    <R x={-5.5} y={-66} w={11} h={9} r={2} f={GOLD} />
+  </Grain>
+);
+/** Épaules cuirassées et manteau rouge gonflé par le vent. `gust` : écart du vent. */
+export const Cloak = ({ gust = 0 }: { gust?: number }) => (
+  <>
+    <Grain>
+      <P
+        d={`M-30 44C-74 56-98 84-${126 + gust} 128H${112 - gust * 0.6}C94 84 70 56 30 44Z`}
+        f={['#e2402f', '#9c1a22', '#4a0b1a']}
+      />
+      {[-0.62, -0.28, 0.2, 0.6].map((k) => (
+        <L key={k} d={`M${k * 42} 54Q${k * 100} 84 ${k * (150 + gust)} 126`} c="#3d0815" w={3.4} o={0.7} />
+      ))}
+    </Grain>
+    <Grain>
+      <P d="M-44 62C-34 46-18 44 0 52 18 44 34 46 44 62L38 78C16 70-16 70-38 78Z" f={GOLD} />
     </Grain>
   </>
 );
@@ -67,7 +124,7 @@ const Storm = ({ t, period = 5 }: { t: number; period?: number }) => {
       </Grain>
       <rect x={-40} y={-40} width={560} height={350} fill="#aab6ff" opacity={flash * 0.13} />
       {flash > 0.05 ? (
-        <G x={side ? 112 : 368} y={48} s={1.2} o={clamp(flash)} sx={side ? 1.2 : -1.2}>
+        <G x={side ? 176 : 304} y={36} s={1.2} o={clamp(flash)} sx={side ? 1.2 : -1.2}>
           <path d={BOLT} fill="#8fa8ff" opacity="0.6" filter="url(#soft)" />
           <path d={BOLT} fill="#fffbe6" />
         </G>
@@ -107,49 +164,62 @@ const Floor = () => (
   </>
 );
 
-/** Le casque, seul au centre de l'arène, éclairé par la foudre. */
+/** Le gardien se balance de gauche à droite ; à mi-course, ses lances se croisent et la foudre tombe. */
 const Hero = ({ t }: { t: number }) => {
-  const u = cycle(t, 2.5) * 2.5;
-  const flash = pulse(u, 0.7, 0.75);
+  const turn = wave(t, 5);
+  const clash = pulse(cycle(t, 2.5) * 2.5, 0.42, 0.62);
   return (
     <>
       <Storm t={t} />
-      <Light x={240} y={150} r={150} c="#ffcf6a" o={0.45} />
-      {[
-        [108, 0.78],
-        [372, 0.78],
-        [34, 1],
-        [446, 1],
-      ].map(([x, s]) => (
+      <Light x={240} y={150} r={150} c="#ffcf6a" o={0.4} />
+      {(
+        [
+          [118, 0.62, 0.3],
+          [362, 0.62, 0.7],
+          [36, 0.88, 0],
+          [444, 0.88, 0.5],
+        ] as const
+      ).map(([x, s, late]) => (
         <G key={x} x={x} y={212} s={s}>
+          <G y={-194}>
+            <Flame t={t + late * 5} s={1.15} />
+          </G>
           <Column />
         </G>
       ))}
       <Floor />
-      <Pool x={240} y={226} w={190} c="#05050c" o={0.8} />
-      <G x={240} y={210}>
-        <Grain>
-          <R x={-64} y={4} w={128} h={18} r={2} f={STONE} dir="c" />
-          <R x={-72} y={20} w={144} h={14} r={2} f={STONE} dir="c" />
-          <R x={-66} y={0} w={132} h={6} r={2} f={GOLD} />
-        </Grain>
-      </G>
-      <G x={240} y={164} s={0.84}>
-        <Helmet t={t} glow={0.55 + flash * 0.45} />
-      </G>
-      {Array.from({ length: 12 }, (_, i) => {
-        const k = cycle(t, 5, rnd(i));
+      {Array.from({ length: 11 }, (_, i) => {
+        const k = cycle(t, 2.5, i / 11);
         return (
-          <circle
+          <G
             key={i}
-            cx={60 + rnd(i + 4) * 360 + wave(k, 0.5, rnd(i)) * 8}
-            cy={214 - k * 150}
-            r={1.2 + rnd(i + 8) * 1.3}
-            fill="#ffc648"
-            opacity={Math.sin(k * Math.PI) * 0.9}
-          />
+            x={mix(-30, 510, k)}
+            y={86 + rnd(i) * 120 + wave(k, 0.5, rnd(i)) * 14}
+            r={k * 720 + i * 40}
+            s={0.62}
+          >
+            <P d="M0 0C-7-7-7-18 0-26 7-18 7-7 0 0Z" f={GOLD} />
+          </G>
         );
       })}
+      <Pool x={236 + turn * 20} y={262} w={270} c="#05050c" o={0.8} />
+      <G x={236 + turn * 24} y={170 - clash * 6} r={turn * 5} s={0.94}>
+        <Cloak gust={wave(t, 2.5) * 12} />
+        <G x={-88} y={40} r={mix(-13, 25, clash)}>
+          <Spear />
+        </G>
+        <G x={88} y={40} r={mix(13, -25, clash)}>
+          <Spear />
+        </G>
+        <G x={turn * 9} y={-6} r={turn * 9} cy={50} s={0.98}>
+          <Helmet t={t} glow={0.6 + clash * 0.4} turn={turn} />
+        </G>
+      </G>
+      {clash > 0.86 ? (
+        <G x={236 + turn * 24} y={74} s={clash * 1.1} r={t * 90}>
+          <P d="M0-26L5-6 24-14 8 2 22 16 4 8 0 28-5 8-23 15-8 1-22-14-5-6Z" f={['#fffbe0', '#ffd25c']} />
+        </G>
+      ) : null}
     </>
   );
 };
@@ -208,11 +278,15 @@ const Adapt = ({ t }: { t: number }) => {
               <G o={i === 1 ? next : at(t, 0.3 + i * 0.25, 0.4)}>
                 <Light x={0} y={92} r={62} c="#ffe08a" o={0.6} />
               </G>
-              <G y={[102, 108, 110][i]! + drop * 190} r={drop * 120} s={at(t, 0.15 + i * 0.2, 0.6) * 1.05}>
+              <G
+                y={[100, 104, 106][i]! + drop * 190 + wave(t, 2.25, i / 3) * 5}
+                r={drop * 120}
+                s={at(t, 0.15 + i * 0.2, 0.6) * 1.05}
+              >
                 {items[i]}
               </G>
               {i === 1 ? (
-                <G y={103 - (1 - next) * 120} o={clamp(next * 3)} s={1.1}>
+                <G y={100 - (1 - next) * 120 + wave(t, 2.25, 0.3) * 5} o={clamp(next * 3)} s={1.1}>
                   <Grain>
                     <P
                       d="M-24-28C-8-22-4-22 0-30 4-22 8-22 24-28 28 6 16 26 0 36-16 26-28 6-24-28Z"

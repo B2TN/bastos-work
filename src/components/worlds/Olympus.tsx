@@ -1,5 +1,7 @@
 import { localize } from '@/data/channels';
+import { Depth } from './Depth';
 import { Art, Captures, End, Facts, Install, type WorldProps } from './parts';
+import { Sprite } from './Sprite';
 
 /** Une carte par fonction, dans l'ordre de `features`. */
 const RELICS = [
@@ -8,23 +10,40 @@ const RELICS = [
   { name: 'or', width: 360, height: 300 },
 ];
 
-/** Arène de marbre noir et d'or, la nuit, sous l'orage. Les fonctions sont des cartes de champion. */
+const Bolt = () => (
+  <svg viewBox="-20 -6 60 108">
+    <path d="M0 0L-10 28 0 27-13 60 6 56-8 96 26 44 9 46 24 18 10 20 18 0Z" />
+  </svg>
+);
+
+/** Arène de marbre noir et d'or, la nuit, sous l'orage. Le gardien suit le visiteur du regard. */
 export function Olympus({ channel, lang }: WorldProps) {
   const fr = lang === 'fr';
   return (
     <>
-      <header className="oly-hero">
-        <div className="oly-storm" aria-hidden="true">
-          <svg viewBox="-20 -6 60 108">
-            <path d="M0 0L-10 28 0 27-13 60 6 56-8 96 26 44 9 46 24 18 10 20 18 0Z" />
-          </svg>
-          <svg viewBox="-20 -6 60 108">
-            <path d="M0 0L-10 28 0 27-13 60 6 56-8 96 26 44 9 46 24 18 10 20 18 0Z" />
-          </svg>
+      <Depth className="oly-hero">
+        <div className="oly-stage" aria-hidden="true">
+          <div className="oly-storm">
+            <Bolt />
+            <Bolt />
+          </div>
+          {['far', 'far', 'near', 'near'].map((depth, i) => (
+            <div key={i} className={`oly-column oly-${depth}`} data-side={i % 2 ? 'right' : 'left'}>
+              <Sprite name="flamme" width={1600} height={260} className="oly-flame" />
+              <Art name="colonne" width={300} height={960} eager={i > 1} />
+            </div>
+          ))}
+          <div className="oly-guard">
+            <Art name="lance" width={140} height={1240} className="oly-spear" eager />
+            <Art name="lance" width={140} height={1240} className="oly-spear" eager />
+            <Art name="cape" width={1000} height={400} className="oly-cape" eager />
+            <Art name="casque" width={720} height={720} className="oly-helmet" eager />
+          </div>
+          {Array.from({ length: 12 }, (_, i) => (
+            <i key={i} className="oly-leaf" />
+          ))}
         </div>
-        <Art name="colonne" width={300} height={900} className="oly-column" eager />
         <div className="oly-words">
-          <Art name="casque" width={720} height={720} className="oly-helmet" eager />
           <h1 tabIndex={-1}>{localize(channel.title, lang)}</h1>
           <p className="oly-tag">{channel.pitch[0][lang]}</p>
           <p>{channel.description[lang]}</p>
@@ -34,8 +53,7 @@ export function Olympus({ channel, lang }: WorldProps) {
             </a>
           </p>
         </div>
-        <Art name="colonne" width={300} height={900} className="oly-column" eager />
-      </header>
+      </Depth>
       <div className="oly-body">
         <section aria-labelledby="cards-title">
           <h2 id="cards-title">{fr ? 'Trois atouts en main' : 'Three cards in hand'}</h2>

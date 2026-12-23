@@ -221,34 +221,58 @@ test('Échap pendant l’ouverture ne bloque rien', async ({ page }) => {
   await expect(tile(page, 'lab')).toBeVisible();
 });
 
-test('curseur main : la main est le curseur du système, partout, jamais la flèche', async ({ page }) => {
-  const others = () =>
-    page.evaluate(() => {
-      const all = [document.documentElement, ...document.querySelectorAll('body *:not(source)')];
-      return all
-        .map((element) => getComputedStyle(element).cursor)
-        .filter((cursor) => !cursor.includes('/curseur/main') || !cursor.endsWith('pointer'));
-    });
-  for (const path of [
-    '/',
-    '/chaine/a-propos/details',
-    '/contact',
-    '/chaine/ia-agent',
-    '/chaine/aero-iptv/details',
-  ]) {
-    await page.goto(path, { waitUntil: 'commit' });
-    // Dès le premier affichage, avant même que l'application réponde.
-    await expect(page.locator('html[data-cursor="hand"]')).toBeAttached();
-    await ready(page);
-    expect(await others(), path).toEqual([]);
-  }
+test('curseur main : une seule main, en retard puis exacte, texte dans les champs', async ({ page }) => {
+  await page.goto('/', { waitUntil: 'commit' });
+  // Avant tout mouvement, le curseur du système montre déjà la main : jamais de flèche.
+  await expect(page.locator('html[data-cursor="hand"]')).toBeAttached();
+  await ready(page);
+  const cursors = () =>
+    page.evaluate(() => [
+      ...new Set([...document.querySelectorAll('body *')].map((element) => getComputedStyle(element).cursor)),
+    ]);
+  for (const cursor of await cursors()) expect(cursor).toContain('/curseur/main');
   for (const name of ['main', 'main-appui', 'petite', 'petite-appui'])
     expect((await page.request.get(`/curseur/${name}.png`)).status()).toBe(200);
-  // Aucune deuxième main dessinée dans la page.
-  await expect(page.locator('.hand')).toHaveCount(0);
+
+  const hand = page.locator('.hand');
+  /** Écart entre la main et le vrai pointeur, en pixels. */
+  const gap = (x: number, y: number) =>
+    hand.evaluate(
+      (element, goal) => {
+        const { e, f } = new DOMMatrix(getComputedStyle(element).transform);
+        return Math.hypot(e - goal[0]!, f - goal[1]!);
+      },
+      [x, y],
+    );
+  await page.mouse.move(300, 200);
+  await expect(hand).toHaveAttribute('data-visible', '');
+  // La main dessinée est alors la seule visible.
+  expect(await cursors()).toEqual(['none']);
+  // Elle traîne derrière un geste vif, puis se pose pile dessus.
+  const late = await page.evaluate(async () => {
+    const element = document.querySelector('.hand')!;
+    window.dispatchEvent(
+      new PointerEvent('pointermove', { clientX: 900, clientY: 500, pointerType: 'mouse' }),
+    );
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return 900 - new DOMMatrix(getComputedStyle(element).transform).e;
+  });
+  expect(late).toBeGreaterThan(20);
+  await expect.poll(() => gap(900, 500)).toBeLessThan(1);
+  // Un appui la ramène tout de suite sous le vrai pointeur.
+  await page.mouse.move(420, 780);
+  await page.mouse.down();
+  expect(await gap(420, 780)).toBeLessThan(6);
+  await page.mouse.up();
+
+  await page.goto('/contact');
+  await page.getByLabel('Nom').hover();
+  await expect(page.getByLabel('Nom')).toHaveCSS('cursor', 'text');
+  await expect(hand).not.toHaveAttribute('data-visible');
   await page.goto('/parametres');
   await page.getByRole('switch', { name: 'Curseur main' }).click();
   await expect(page.locator('html[data-cursor="arrow"]')).toBeAttached();
+  await expect(hand).toHaveCount(0);
   await expect(page.locator('.pill').first()).toHaveCSS('cursor', 'pointer');
 });
 

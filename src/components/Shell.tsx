@@ -12,6 +12,7 @@ import { usePower } from '@/lib/power';
 import { Boot } from './Boot';
 import { BottomBar } from './BottomBar';
 import { ConsentBanner } from './Consent';
+import { HandCursor } from './HandCursor';
 import { Power } from './Power';
 import { Tube } from './Tube';
 
@@ -107,6 +108,7 @@ export function Shell({ lang, grid, children }: { lang: Lang; grid: ReactNode; c
       <Boot lang={lang} />
       <ConsentBanner lang={lang} />
       <Tube />
+      <HandCursor />
     </>
   );
 }

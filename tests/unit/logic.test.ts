@@ -55,7 +55,8 @@ test('compétences : chaque cran de jauge renvoie à un projet qui existe', () =
 });
 
 test('films : chaque chaîne a sa boucle et son film, légers, avec image d’attente', () => {
-  const limits = { webm: 120, mp4: 130, webp: 20, '-film.webm': 520, '-film.mp4': 700, '-film.webp': 75 };
+  // La touche peinte et les mouvements plus francs pèsent davantage que l'aplat d'avant.
+  const limits = { webm: 165, mp4: 175, webp: 28, '-film.webm': 960, '-film.mp4': 920, '-film.webp': 78 };
   for (const { film } of channels) {
     for (const [suffix, limit] of Object.entries(limits)) {
       const name = `public/films/${film}${suffix.startsWith('-') ? '' : '.'}${suffix}`;

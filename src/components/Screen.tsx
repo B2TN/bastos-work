@@ -105,7 +105,7 @@ interface Props {
   action?: Action | null;
   /** Écran de lancement : le film occupe tout, sans défilement. */
   immersive?: boolean;
-  /** Page lancée comme un jeu : le bouton de gauche est « Home ». */
+  /** Page lancée comme un jeu : plein écran, sans barre, une petite maison en bas à gauche. */
   launched?: boolean;
   /** Lien secondaire de la barre, par exemple « Paramètres » depuis une page légale. */
   secondary?: { href: string; label: string };
@@ -152,8 +152,8 @@ export function Screen({
     root.current?.querySelector<HTMLElement>(isFirstLoad() ? 'main' : 'h1')?.focus({ preventScroll: true });
 
     const open = async () => {
-      const [screen, content, back, picture] = [root.current, inner.current, shade.current, canvas.current];
-      if (!screen || !content || !back || !picture || motionReduced()) return setCovered(true);
+      const [screen, content, black, picture] = [root.current, inner.current, shade.current, canvas.current];
+      if (!screen || !content || !black || !picture || motionReduced()) return setCovered(true);
       const rect = recentOrigin(origin);
       const tile = originElement(origin);
       if (rect && !origin.startsWith('channel:')) {
@@ -165,7 +165,7 @@ export function Screen({
           // L'image de la case grandit jusqu'à la place exacte du film, puis le film apparaît dessus.
           const hidden = content.animate([{ opacity: 0 }, { opacity: 0 }], { duration: 1, fill: 'both' });
           running.current.push(hidden);
-          void play(back, [{ opacity: 0 }, { opacity: 1 }], 520, 'ease-in');
+          void play(black, [{ opacity: 0 }, { opacity: 1 }], 520, 'ease-in');
           if (!(await play(picture, [zoom.tile, zoom.full], 680))) return;
         }
         if (zoom || !isFirstLoad()) {
@@ -228,8 +228,21 @@ export function Screen({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [close]);
 
+  const back = {
+    href: home(lang),
+    onPointerEnter: () => playSound('hover'),
+    onClick: (event: MouseEvent) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+      event.preventDefault();
+      void close();
+    },
+  };
+
   return (
-    <div ref={root} className={immersive ? 'screen screen-immersive' : 'screen'}>
+    <div
+      ref={root}
+      className={immersive ? 'screen screen-immersive' : launched ? 'screen screen-launched' : 'screen'}
+    >
       <div ref={shade} className="screen-shade" />
       <canvas ref={canvas} className="screen-zoom" width={640} height={360} aria-hidden="true" />
       <div ref={inner} className="screen-inner">
@@ -245,48 +258,40 @@ export function Screen({
         >
           {children}
         </main>
-        <nav className="actions" aria-label={t.actions}>
-          <Wave />
-          <a
-            className={launched ? 'home-button' : 'pill'}
-            href={home(lang)}
-            onPointerEnter={() => playSound('hover')}
-            onClick={(event) => {
-              if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-              event.preventDefault();
-              void close();
-            }}
-          >
-            {launched ? (
-              <>
-                <span className="home-dome">
-                  <HouseIcon />
-                </span>
-                {t.home}
-                <span className="sr-only">, {t.homeHint}</span>
-              </>
-            ) : (
-              t.menu
-            )}
-          </a>
-          <Clock lang={lang} />
-          {secondary ? (
-            <a
-              className="pill"
-              href={secondary.href}
-              onClick={(event) => {
-                if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-                event.preventDefault();
-                leaveScreen();
-                playSound('click');
-                router.push(secondary.href, { scroll: false });
-              }}
-            >
-              {secondary.label}
+        {launched ? (
+          <nav className="home-corner" aria-label={t.actions}>
+            <a className="home-button" {...back}>
+              <HouseIcon />
+              <span className="sr-only">
+                {t.home}, {t.homeHint}
+              </span>
             </a>
-          ) : null}
-          {action ? <ActionButton lang={lang} action={action} /> : null}
-        </nav>
+          </nav>
+        ) : (
+          <nav className="actions" aria-label={t.actions}>
+            <Wave />
+            <a className="pill" {...back}>
+              {t.menu}
+            </a>
+            <Clock lang={lang} />
+            {secondary ? (
+              <a
+                className="pill"
+                href={secondary.href}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                  event.preventDefault();
+                  leaveScreen();
+                  playSound('click');
+                  router.push(secondary.href, { scroll: false });
+                }}
+              >
+                {secondary.label}
+              </a>
+            ) : null}
+            {action ? <ActionButton lang={lang} action={action} /> : null}
+          </nav>
+        )}
       </div>
     </div>
   );
