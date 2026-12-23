@@ -38,6 +38,43 @@ const useCovered = () =>
     () => false,
   );
 
+const onVisibility = (listener: () => void) => {
+  document.addEventListener('visibilitychange', listener);
+  return () => document.removeEventListener('visibilitychange', listener);
+};
+/** Onglet caché : les vidéos s'arrêtent, elles ne décodent plus rien pour personne. */
+const useTab = () =>
+  useSyncExternalStore(
+    onVisibility,
+    () => !document.hidden,
+    () => true,
+  );
+
+/**
+ * Met en pause les animations CSS d'une page lancée dont le décor est sorti de l'écran, et les reprend à son retour.
+ * On surveille le parent de chaque élément animé : un nuage qui attend hors champ doit pouvoir y entrer.
+ */
+export function restOffscreen(root: Element) {
+  const groups = new Map<Element, Animation[]>();
+  for (const animation of root.getAnimations({ subtree: true })) {
+    const effect = animation.effect;
+    const target = effect instanceof KeyframeEffect ? effect.target : null;
+    if (!target || !(animation instanceof CSSAnimation) || effect!.getTiming().iterations !== Infinity)
+      continue;
+    const host = (effect as KeyframeEffect).pseudoElement ? target : (target.parentElement ?? target);
+    groups.set(host, [...(groups.get(host) ?? []), animation]);
+  }
+  const observer = new IntersectionObserver(
+    (entries) =>
+      entries.forEach(({ target, isIntersecting }) =>
+        groups.get(target)?.forEach((animation) => (isIntersecting ? animation.play() : animation.pause())),
+      ),
+    { rootMargin: '-8px' },
+  );
+  groups.forEach((_, host) => observer.observe(host));
+  return () => observer.disconnect();
+}
+
 function useOnScreen(ref: RefObject<Element | null>) {
   const [visible, setVisible] = useState(false);
   useEffect(() => {
@@ -59,5 +96,6 @@ export function usePlaying(ref: RefObject<Element | null>, layer: Layer) {
   const front = useCovered() ? 'screen' : 'menu';
   const reduced = useReduced();
   const visible = useOnScreen(ref);
-  return ready && visible && !reduced && layer === front;
+  const tab = useTab();
+  return ready && tab && visible && !reduced && layer === front;
 }

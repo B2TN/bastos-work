@@ -27,7 +27,7 @@ test('Compétences : chaque langage a sa tenue', async ({ page }) => {
   }
 });
 
-test('À propos : le promeneur se tire, se pilote au clavier et aux boutons', async ({ page }) => {
+test('À propos : le promeneur se tire, se pilote au clavier et à ses deux flèches', async ({ page }) => {
   await page.goto('/chaine/a-propos/details');
   await ready(page);
   const walker = page.getByRole('slider');
@@ -49,8 +49,13 @@ test('À propos : le promeneur se tire, se pilote au clavier et aux boutons', as
   await at('La boîte aux lettres');
   await walker.press('ArrowLeft');
   await at('L’atelier');
-  await page.getByRole('button', { name: 'La maison' }).click();
+  await page.getByRole('button', { name: 'Aller à : L’école' }).click();
+  await at('L’école');
+  // Au clavier, sans avoir à viser le personnage.
+  await page.evaluate(() => (document.activeElement as HTMLElement).blur());
+  await page.keyboard.press('ArrowLeft');
   await at('La maison');
+  await expect(page.getByRole('button', { name: 'Bout de la rue' })).toBeDisabled();
   await page.mouse.move(700, 300);
   // Un cran de molette, un lieu.
   await page.mouse.wheel(0, 100);

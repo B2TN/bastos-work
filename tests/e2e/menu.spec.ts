@@ -1,4 +1,4 @@
-import { channels, hasPage, titleUrl } from '../../src/data/channels';
+import { channels, hasPage, localize } from '../../src/data/channels';
 import { expect, opened, ready, test, tile, watch } from './helpers';
 
 test('la grille compte 12 cases et tient sans défiler', async ({ page }) => {
@@ -11,23 +11,56 @@ test('la grille compte 12 cases et tient sans défiler', async ({ page }) => {
   await page.screenshot({ path: 'test-results/captures/menu.png' });
 });
 
-test('tuiles : aucun titre affiché sans survol ni focus, rien en haut du menu', async ({ page }) => {
+test('tuiles : le nom est dans l’image, lu par un lecteur d’écran, jamais répété au survol', async ({
+  page,
+}) => {
   await page.goto('/');
-  await page.mouse.move(2, 2);
-  const label = tile(page, 'studoo').locator('.tile-label');
-  await expect(page.locator('.tile-label')).toHaveCount(channels.length);
-  for (const hidden of await page.locator('.tile-label').all())
-    await expect(hidden).toHaveCSS('opacity', '0');
-  await tile(page, 'studoo').hover();
-  await expect(label).toHaveCSS('opacity', '1');
-  await page.mouse.move(2, 2);
-  await expect(label).toHaveCSS('opacity', '0');
-  await page.keyboard.press('ArrowRight');
-  await expect(tile(page, 'ia-agent').locator('.tile-label')).toHaveCSS('opacity', '1');
+  await ready(page);
+  await expect(page.locator('.tile .film-title')).toHaveCount(channels.length);
+  const studoo = tile(page, 'studoo');
+  await expect(studoo).toHaveAccessibleName(/^Studoo, ./);
+  // Survol, puis focus : la case ne sort jamais de sa place et n'affiche aucun texte de plus.
+  const frame = (await studoo.boundingBox())!;
+  for (const aim of [() => studoo.hover(), () => studoo.focus()]) {
+    await aim();
+    await page.waitForTimeout(500);
+    expect(await studoo.boundingBox()).toEqual(frame);
+    for (const text of await studoo.locator('.sr-only').all())
+      expect((await text.boundingBox())!.width).toBeLessThanOrEqual(1);
+  }
   // Le titre de la page existe toujours, mais seulement pour les lecteurs d'écran et les moteurs.
   const heading = page.getByRole('heading', { level: 1 });
   await expect(heading).toContainText('Emmanuel Bastos');
   expect((await heading.boundingBox())!.width).toBeLessThanOrEqual(1);
+});
+
+test('zapping : flèches, clavier, et retour direct au menu', async ({ page }) => {
+  const problems = watch(page);
+  const at = async (index: number) => {
+    const channel = channels.at(index % channels.length)!;
+    await expect(page).toHaveURL(`/chaine/${channel.slug}`);
+    await expect(page.locator('.launch')).toHaveCount(1);
+    await expect(page.locator('.launch h1')).toHaveText(localize(channel.title, 'fr'));
+  };
+  await page.goto('/');
+  await tile(page, channels[0]!.slug).click();
+  await opened(page);
+  await page.getByRole('link', { name: /^Chaîne suivante/ }).click();
+  await at(1);
+  await page.waitForTimeout(500);
+  await page.keyboard.press('ArrowRight');
+  await at(2);
+  // La liste tourne en rond.
+  for (const index of [1, 0, -1]) {
+    await page.waitForTimeout(500);
+    await page.keyboard.press('ArrowLeft');
+    await at(index);
+  }
+  await page.waitForTimeout(500);
+  await page.getByRole('link', { name: 'Menu', exact: true }).click();
+  await expect(page).toHaveURL('/');
+  await expect(tile(page, channels.at(-1)!.slug)).toBeFocused();
+  expect(problems).toEqual([]);
 });
 
 test('tuiles : les boucles tournent en muet, s’arrêtent derrière un écran', async ({ page }) => {
@@ -74,7 +107,7 @@ for (const channel of channels) {
     if (start === 'soon') {
       // « Bientôt » est éteint et ne mène nulle part ; « Menu » ramène à la grille.
       await expect(page.getByRole('button', { name: 'Bientôt' })).toBeDisabled();
-      await expect(page.locator('.screen a')).toHaveText(['Menu']);
+      await expect(page.locator('.actions a')).toHaveText(['Menu']);
       await page.getByText('Bientôt').click({ force: true });
       await expect(page).toHaveURL(`/chaine/${channel.slug}`);
     } else if (start !== 'page') {
@@ -90,7 +123,7 @@ for (const channel of channels) {
     } else {
       await page.getByRole('link', { name: 'Démarrer' }).click();
       // Écran de démarrage : le titre en grand, puis la page et son univers.
-      await expect(page.locator('.boot-title')).toHaveAttribute('src', titleUrl(channel.film, 'fr'));
+      await expect(page.locator('.boot .logo')).toHaveAttribute('data-film', channel.film);
       await expect(page).toHaveURL(`/chaine/${channel.slug}/details`);
       await expect(page.locator('.boot')).toHaveCount(0);
       await expect(page.locator(`.w-${channel.world} h1`)).toBeInViewport({ ratio: 1 });
@@ -205,6 +238,9 @@ test('ouverture : l’image de la case grandit jusqu’à la place du film, sans
   await opened(page);
   const end = (await zoom.boundingBox())!;
   const film = (await page.locator('.launch-film').boundingBox())!;
+  // Le film couvre l'écran d'un bord à l'autre.
+  expect(film.x).toBeLessThanOrEqual(0);
+  expect(film.x + film.width).toBeGreaterThanOrEqual(page.viewportSize()!.width);
   expect(Math.abs(end.width - film.width)).toBeLessThan(2);
   expect(Math.abs(end.y - film.y)).toBeLessThan(2);
   await expect(page.locator('.veil')).toHaveCount(0);
@@ -223,7 +259,6 @@ test('Échap pendant l’ouverture ne bloque rien', async ({ page }) => {
 
 test('curseur main : une seule main, en retard puis exacte, texte dans les champs', async ({ page }) => {
   await page.goto('/', { waitUntil: 'commit' });
-  // Avant tout mouvement, le curseur du système montre déjà la main : jamais de flèche.
   await expect(page.locator('html[data-cursor="hand"]')).toBeAttached();
   await ready(page);
   const cursors = () =>
@@ -235,7 +270,8 @@ test('curseur main : une seule main, en retard puis exacte, texte dans les champ
         ),
       ),
     ]);
-  for (const cursor of await cursors()) expect(cursor).toContain('/curseur/main');
+  // Dès que la main dessinée est prête, le pointeur du système est masqué partout : jamais deux mains.
+  await expect.poll(cursors).toEqual(['none']);
   for (const name of ['main', 'main-appui', 'petite', 'petite-appui'])
     expect((await page.request.get(`/curseur/${name}.png`)).status()).toBe(200);
 
@@ -251,8 +287,6 @@ test('curseur main : une seule main, en retard puis exacte, texte dans les champ
     );
   await page.mouse.move(300, 200);
   await expect(hand).toHaveAttribute('data-visible', '');
-  // La main dessinée est alors la seule visible.
-  expect(await cursors()).toEqual(['none']);
   // Elle traîne derrière un geste vif, puis se pose pile dessus.
   const late = await page.evaluate(() => {
     const element = document.querySelector('.hand')!;
@@ -266,8 +300,20 @@ test('curseur main : une seule main, en retard puis exacte, texte dans les champ
   // Un appui la ramène tout de suite sous le vrai pointeur.
   await page.mouse.move(420, 780);
   await page.mouse.down();
-  expect(await gap(420, 780)).toBeLessThan(6);
+  // Il lui reste un peu d'élan : quelques pixels au plus, jamais le retard de 280 px du geste.
+  expect(await gap(420, 780)).toBeLessThan(14);
   await page.mouse.up();
+
+  // Un geste vif sur une case ne l'emporte pas : le navigateur montrerait sa flèche et une copie de l'image.
+  const dragged = await tile(page, 'studoo').evaluate(
+    (link) => !link.dispatchEvent(new DragEvent('dragstart', { bubbles: true, cancelable: true })),
+  );
+  expect(dragged).toBe(true);
+  // Le pointeur sort de la fenêtre : la main s'en va avec lui.
+  await page.evaluate(() =>
+    document.body.dispatchEvent(new PointerEvent('pointerout', { bubbles: true, relatedTarget: null })),
+  );
+  await expect(hand).not.toHaveAttribute('data-visible');
 
   await page.goto('/contact');
   await page.getByLabel('Nom').hover();

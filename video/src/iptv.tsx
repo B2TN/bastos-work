@@ -240,4 +240,5 @@ export const iptv: Show = {
   look: { font: 'audiowide', size: 41, f: ['#ffffff', '#d8f4ff', '#7fcdf2'], edge: '#0b4a94', spacing: 1 },
   Hero,
   shots: [Control, Resume],
+  frames: [{ w: 280 }, { x: 266, w: 340 }, { w: 300 }],
 };

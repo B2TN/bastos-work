@@ -17,6 +17,7 @@ import {
   Smoke,
   tube,
   wave,
+  useTall,
 } from './kit';
 import { createContext, useContext } from 'react';
 import { Letter } from './agent';
@@ -153,28 +154,31 @@ export const House = ({
     </>
   );
 };
-export const Street = ({ y = 216 }: { y?: number }) => (
-  <>
-    <Grain soft>
-      <R x={-40} y={y} w={560} h={100} f={['#5a5590', '#312c5c']} />
-      <R x={-40} y={y} w={560} h={6} f={['#8f88c4', '#6a63a2']} />
-    </Grain>
-    {Array.from({ length: 4 }, (_, row) =>
-      Array.from({ length: 20 }, (_, i) => (
-        <rect
-          key={`${row}${i}`}
-          x={-20 + i * 27 + (row % 2) * 13}
-          y={y + 12 + row * 13}
-          width={22}
-          height={9}
-          rx={4}
-          fill={rnd(i * 3 + row * 17) > 0.72 ? '#f0b86a' : '#8a83c0'}
-          opacity={rnd(i * 3 + row * 17) > 0.72 ? 0.4 : 0.32}
-        />
-      )),
-    )}
-  </>
-);
+export const Street = ({ y = 216 }: { y?: number }) => {
+  const rows = useTall() ? 24 : 4;
+  return (
+    <>
+      <Grain soft>
+        <R x={-40} y={y} w={560} h={100} f={['#5a5590', '#312c5c']} />
+        <R x={-40} y={y} w={560} h={6} f={['#8f88c4', '#6a63a2']} />
+      </Grain>
+      {Array.from({ length: rows }, (_, row) =>
+        Array.from({ length: 20 }, (_, i) => (
+          <rect
+            key={`${row}${i}`}
+            x={-20 + i * 27 + (row % 2) * 13}
+            y={y + 12 + row * 13}
+            width={22}
+            height={9}
+            rx={4}
+            fill={rnd(i * 3 + row * 17) > 0.72 ? '#f0b86a' : '#8a83c0'}
+            opacity={rnd(i * 3 + row * 17) > 0.72 ? 0.4 : 0.32}
+          />
+        )),
+      )}
+    </>
+  );
+};
 export const StreetLamp = ({ h = 84 }: { h?: number }) => (
   <>
     <Light x={0} y={-h} r={62} c="#ffd98a" o={0.8} />
@@ -552,4 +556,5 @@ export const about: Show = {
   look: { font: 'berkshire-swash', size: 56, f: ['#fffbe6', '#ffe08a', '#ffb347'], edge: '#1a1240' },
   Hero,
   shots: [Shelf, Post],
+  frames: [{ w: 285 }, { w: 330 }, { x: 262, w: 320 }],
 };

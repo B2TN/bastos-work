@@ -199,7 +199,7 @@ export const Open = ({ t, still = false }: { t: number; still?: boolean }) => (
       <Fan t={t / 2.5} blades={!still} />
     </G>
     <G x={250} y={156}>
-      <Chip w={60} h={40} name="bastos" size={13} lit={0.5 + 0.5 * wave(t, 2.5)} />
+      <Chip w={74} h={42} name="bastos.work" size={11} lit={0.5 + 0.5 * wave(t, 2.5)} />
     </G>
     <G x={332} y={122}>
       <Chip w={42} h={18} />
@@ -494,4 +494,5 @@ export const site: Show = {
   },
   Hero,
   shots: [Draft, Controls],
+  frames: [{ w: 330 }, { w: 350 }, { w: 390 }],
 };

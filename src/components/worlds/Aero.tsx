@@ -1,9 +1,9 @@
 import Image from 'next/image';
 import { localize, type Capture } from '@/data/channels';
 import type { Lang } from '@/i18n/routes';
-import { AeroTv } from './AeroTv';
+import { AeroTv } from '../lazy';
 import { Depth } from './Depth';
-import { Art, Small, End, Facts, Install, type WorldProps } from './parts';
+import { Art, far, Small, End, Facts, Install, type WorldProps } from './parts';
 
 /** Rangée de fenêtres de verre, en relief : elle se fait glisser, au doigt, à la molette ou aux flèches. */
 function Windows({ shots, lang, label }: { shots: Capture[]; lang: Lang; label: string }) {
@@ -56,12 +56,12 @@ export function Aero({ channel, lang }: WorldProps) {
       <Depth className="aero-hero">
         <div className="aero-room" aria-hidden="true">
           <div className="aero-sky">
-            <i className="aero-sun" />
+            <i className="aero-sun" {...far(-14, -8)} />
             <i className="aero-cloud" />
             <i className="aero-cloud" />
             <i className="aero-cloud" />
-            <i className="aero-hill" />
-            <i className="aero-hill" />
+            <i className="aero-hill" {...far(-10)} />
+            <i className="aero-hill" {...far(-20)} />
           </div>
           <Small name="salon">
             <Art name="salon" width={1920} height={1080} className="aero-walls" eager />
@@ -88,8 +88,8 @@ export function Aero({ channel, lang }: WorldProps) {
         />
         <div className="aero-front" aria-hidden="true">
           <Art name="neon" width={260} height={540} className="aero-lamp" />
-          <Art name="canape" width={1100} height={500} className="aero-sofa" />
-          <div className="aero-tank">
+          <Art name="canape" width={1100} height={500} className="aero-sofa" {...far(12)} />
+          <div className="aero-tank" {...far(9)}>
             <i className="aero-fish" />
             <i className="aero-fish" />
             <Art name="aquarium" width={640} height={560} />

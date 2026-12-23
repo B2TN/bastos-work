@@ -11,6 +11,15 @@ import { playSound } from '@/lib/sound';
 const OPENING = 2100;
 const FADE = 260;
 
+/** Images des cases décodées avant l'ouverture, pour qu'elles naissent avec le décor. On n'attend pas plus de 0,6 s. */
+const picturesReady = () =>
+  Promise.race([
+    Promise.allSettled(
+      [...document.querySelectorAll<HTMLImageElement>('.menu .tile img')].map((image) => image.decode()),
+    ),
+    new Promise((resolve) => setTimeout(resolve, 600)),
+  ]);
+
 /**
  * Télévision éteinte à l'arrivée sur le menu. Le bouton l'allume et, du même geste, autorise le son.
  * Toujours présent dans le HTML mais masqué : `data-power="off"`, posé avant l'affichage, le montre.
@@ -37,8 +46,8 @@ export function Power({ lang }: { lang: Lang }) {
         className="power-button"
         disabled={power === 'on'}
         onClick={() => {
-          setPower('starting');
           playSound('power');
+          void picturesReady().then(() => setPower('starting'));
         }}
       >
         {/* Bouton de façade : pastille de plastique blanc, anneau de lumière rouge en veille, vert à l'appui. */}

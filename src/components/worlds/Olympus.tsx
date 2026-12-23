@@ -1,6 +1,6 @@
 import { localize } from '@/data/channels';
 import { Depth } from './Depth';
-import { Art, Captures, End, Facts, Install, type WorldProps } from './parts';
+import { Art, Captures, End, Facts, far, Install, Small, type WorldProps } from './parts';
 import { Sprite } from './Sprite';
 
 /** Une carte par fonction, dans l'ordre de `features`. */
@@ -21,6 +21,21 @@ export function Olympus({ channel, lang }: WorldProps) {
   const fr = lang === 'fr';
   return (
     <>
+      {/* Le manteau est le plus grand élément de la page : demandé avant la feuille de style. */}
+      <link
+        rel="preload"
+        as="image"
+        href="/pages/manteau-petite.webp"
+        media="(max-width: 899px)"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        as="image"
+        href="/pages/manteau.webp"
+        media="(min-width: 900px)"
+        fetchPriority="high"
+      />
       <Depth className="oly-hero">
         <div className="oly-stage" aria-hidden="true">
           <div className="oly-storm">
@@ -28,16 +43,23 @@ export function Olympus({ channel, lang }: WorldProps) {
             <Bolt />
           </div>
           {['far', 'far', 'near', 'near'].map((depth, i) => (
-            <div key={i} className={`oly-column oly-${depth}`} data-side={i % 2 ? 'right' : 'left'}>
+            <div
+              key={i}
+              className={`oly-column oly-${depth}`}
+              data-side={i % 2 ? 'right' : 'left'}
+              {...far(depth === 'far' ? -7 : -16)}
+            >
               <Sprite name="flamme" width={1600} height={260} className="oly-flame" />
-              <Art name="colonne" width={300} height={960} eager={i > 1} />
+              <Art name="colonne" width={300} height={960} />
             </div>
           ))}
           <div className="oly-guard">
-            <Art name="lance" width={140} height={1240} className="oly-spear" eager />
-            <Art name="lance" width={140} height={1240} className="oly-spear" eager />
-            <Art name="cape" width={1000} height={400} className="oly-cape" eager />
-            <Art name="casque" width={720} height={720} className="oly-helmet" eager />
+            <Art name="lance" width={140} height={1240} className="oly-spear" />
+            <Art name="lance" width={140} height={1240} className="oly-spear" />
+            <Small name="manteau">
+              <Art name="manteau" width={1100} height={1300} className="oly-cape" eager />
+            </Small>
+            <Art name="casque" width={720} height={720} className="oly-helmet" eager {...far(22, 8, 7)} />
           </div>
           {Array.from({ length: 12 }, (_, i) => (
             <i key={i} className="oly-leaf" />

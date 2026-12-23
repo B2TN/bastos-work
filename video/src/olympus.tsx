@@ -107,6 +107,28 @@ export const Cloak = ({ gust = 0 }: { gust?: number }) => (
     </Grain>
   </>
 );
+/** Le même manteau, en pied : il descend jusqu'au bas de la première page d'Olympus et se perd dans l'ombre. */
+export const LongCloak = () => (
+  <>
+    <Grain>
+      <P
+        d="M-30 44C-70 56-96 90-122 150-142 210-160 330-172 470H172C160 330 142 210 122 150 96 90 70 56 30 44Z"
+        f={['#e2402f', '#b3252a', '#7c1522', '#4a0b1a', '#2c0713']}
+      />
+      {[-0.86, -0.6, -0.34, -0.1, 0.14, 0.38, 0.62, 0.86].map((k, i) => (
+        <P
+          key={k}
+          d={`M${k * 40} 56Q${k * 96} 130 ${k * 128} 250T${k * 170} 470L${k * 170 + 11 + (i % 3) * 5} 470Q${k * 128 + 9} 330 ${k * 128 + 6} 250T${k * 40 + 2} 56Z`}
+          f={['#5c0d1c', '#3d0815', '#22050f']}
+          o={0.75}
+        />
+      ))}
+    </Grain>
+    <Grain>
+      <P d="M-44 62C-34 46-18 44 0 52 18 44 34 46 44 62L38 78C16 70-16 70-38 78Z" f={GOLD} />
+    </Grain>
+  </>
+);
 export const BOLT = 'M0 0L-10 28 0 27-13 60 6 56-8 96 26 44 9 46 24 18 10 20 18 0Z';
 
 /** Nuit d'orage au-dessus de l'arène : un éclair toutes les 2,5 s. */
@@ -122,7 +144,7 @@ const Storm = ({ t, period = 5 }: { t: number; period?: number }) => {
       <Grain soft>
         <P d="M-40 226L70 142 130 182 200 120 280 184 350 138 520 226V310H-40Z" f={['#1c1b42', '#0d0d22']} />
       </Grain>
-      <rect x={-40} y={-40} width={560} height={350} fill="#aab6ff" opacity={flash * 0.13} />
+      <R x={-40} y={-40} w={560} h={350} f="#aab6ff" o={flash * 0.13} />
       {flash > 0.05 ? (
         <G x={side ? 176 : 304} y={36} s={1.2} o={clamp(flash)} sx={side ? 1.2 : -1.2}>
           <path d={BOLT} fill="#8fa8ff" opacity="0.6" filter="url(#soft)" />
@@ -154,7 +176,7 @@ const Floor = () => (
     {[-3, -2, -1, 0, 1, 2, 3].map((i) => (
       <path
         key={i}
-        d={`M${240 + i * 76} 212L${240 + i * 190} 310`}
+        d={`M${240 + i * 76} 212L${240 + i * 713} 760`}
         stroke="#d9a441"
         strokeWidth={1}
         opacity={0.35}
@@ -377,4 +399,5 @@ export const olympus: Show = {
   },
   Hero,
   shots: [Adapt, Gold],
+  frames: [{ w: 280 }, { w: 400 }, { w: 330 }],
 };

@@ -13,8 +13,9 @@ export type World = 'aero' | 'olympus' | 'skills' | 'site' | 'lab' | 'about';
 
 /** Nom de la chaîne en tracés fixes (video/titres.mjs), posé sur la vidéo. Un second fichier quand l'anglais diffère. */
 const TRANSLATED: FilmId[] = ['agent', 'site', 'skills', 'about'];
-export const titleUrl = (film: FilmId, lang: Lang) =>
-  `/titres/${film}${lang === 'en' && TRANSLATED.includes(film) ? '-en' : ''}.svg`;
+export const logoKey = (film: FilmId, lang: Lang) =>
+  `${film}${lang === 'en' && TRANSLATED.includes(film) ? '-en' : ''}`;
+export const titleUrl = (film: FilmId, lang: Lang) => `/titres/${logoKey(film, lang)}.svg`;
 
 /** Durée d'une scène de film, en secondes. À garder égale à SCENE dans video/src/kit.tsx. */
 export const FILM_SCENE = 4.5;

@@ -297,4 +297,5 @@ export const gunbam: Show = {
   },
   Hero,
   shots: [Duel, Workshop],
+  frames: [{ w: 285 }, { x: 250, w: 380 }, { w: 270 }],
 };

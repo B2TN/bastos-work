@@ -44,7 +44,7 @@ const Hall = ({ t }: { t: number }) => (
     {Array.from({ length: 11 }, (_, i) => (
       <path
         key={i}
-        d={`M${240 + (i - 5) * 46} 206L${240 + (i - 5) * 130} 320`}
+        d={`M${240 + (i - 5) * 46} 206L${240 + (i - 5) * 460} 768`}
         stroke="#6d57c4"
         strokeWidth={1.2}
         opacity={0.5}
@@ -159,6 +159,8 @@ export const Pedestal = ({ glow = 0.5 }: { glow?: number }) => (
   </>
 );
 
+/** Trait d'un insigne allumé. */
+const INK = '#1b1230';
 /** Dessins des insignes : C, Python, web, bases de données, puis TypeScript, Dart et Luau. */
 const signs: ((c: string) => ReactNode)[] = [
   (c) => (
@@ -166,7 +168,14 @@ const signs: ((c: string) => ReactNode)[] = [
       C
     </Tag>
   ),
-  (c) => <Snakes a={c} b="#fff8dc" />,
+  (c) =>
+    c === INK ? (
+      <G s={1.12}>
+        <Snakes a="#2f6da3" b="#f2b100" eye="#fff" />
+      </G>
+    ) : (
+      <Snakes a={c} b={c} eye="#241c50" />
+    ),
   (c) => (
     <path
       d="M-5-8L-13 0-5 8M5-8L13 0 5 8"
@@ -195,7 +204,7 @@ for (const name of ['TS', 'D', 'Lu'])
   ));
 const TINTS = [
   ['#7fbfe4', '#2f72ab'],
-  ['#ffe07a', '#e8a21c'],
+  ['#ffffff', '#cddbe8'],
   ['#ffa27a', '#dc4f22'],
   ['#8fe3b0', '#2a9a62'],
   ['#9dbcff', '#3f66d8'],
@@ -208,7 +217,7 @@ export const Badge = ({ i, on = 1, s = 1 }: { i: number; on?: number; s?: number
       <P d="M0-26L22-13V13L0 26-22 13V-13Z" f={on > 0.5 ? GOLD : ['#6d5fae', '#43367f']} />
       <P d="M0-20L17-10V10L0 20-17 10V-10Z" f={on > 0.5 ? TINTS[i]! : ['#332a68', '#241c50']} />
     </Grain>
-    {signs[i]!(on > 0.5 ? '#1b1230' : '#7a6cc0')}
+    {signs[i]!(on > 0.5 ? INK : '#7a6cc0')}
   </G>
 );
 
@@ -432,4 +441,5 @@ export const skills: Show = {
   Hero,
   Opening,
   shots: [Tree, Gauge],
+  frames: [{ w: 250 }, { w: 390 }, { w: 300 }],
 };

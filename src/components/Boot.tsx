@@ -7,6 +7,7 @@ import { getDictionary } from '@/i18n/dictionary';
 import type { Lang } from '@/i18n/routes';
 import { endLaunch, useGame, type Game } from '@/lib/boot';
 import { Mark } from './Icons';
+import { Logo } from './Logo';
 
 /** L'écran devient noir, puis la page change dessous. */
 const BLACK = 460;
@@ -59,8 +60,7 @@ function Card({ game, lang }: { game: Game; lang: Lang }) {
         {getDictionary(lang).booting} {game.title}
       </p>
       <div className="boot-tube" aria-hidden="true" style={{ backgroundImage: `url(${game.band})` }}>
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="boot-title" src={game.name} alt="" />
+        <Logo film={game.film} lang={lang} />
         <p className="boot-maker">
           <Mark size={44} />
           {site.studio}

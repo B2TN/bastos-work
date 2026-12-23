@@ -1,7 +1,7 @@
 import { localize } from '@/data/channels';
 import type { Localized } from '@/i18n/routes';
 import { site } from '@/config/site';
-import { KitBoard } from './KitBoard';
+import { KitBoard } from '../lazy';
 import { Art, End, Out, type WorldProps } from './parts';
 
 /** Composants de la carte. `x`, `y` : repère sur public/pages/console.webp, en pour cent. */

@@ -5,22 +5,20 @@ import { Terms } from '@/content/Terms';
 import { Accessibility } from '@/content/Accessibility';
 import { worldFonts } from '@/app/world-fonts';
 import { site } from '@/config/site';
-import { bandUrl, channels, findChannel, localize, paginate, titleUrl, type Channel } from '@/data/channels';
+import { bandUrl, channels, findChannel, localize, paginate, type Channel } from '@/data/channels';
 import { getDictionary } from '@/i18n/dictionary';
 import { channelPath, detailsPath, screenPath, type Lang, type ScreenId } from '@/i18n/routes';
 import { ChannelGrid } from './ChannelGrid';
 import { ChannelTile } from './ChannelTile';
 import { Contact } from './Contact';
 import { Launch } from './Launch';
+import { About, Lab, Skills } from './lazy';
 import { Loop } from './Loop';
 import { Screen } from './Screen';
 import { Settings } from './Settings';
-import { About } from './worlds/About';
 import { Aero } from './worlds/Aero';
-import { Lab } from './worlds/Lab';
 import { Olympus } from './worlds/Olympus';
 import { Site } from './worlds/Site';
-import { Skills } from './worlds/Skills';
 
 /** Grille du menu, rendue une fois par langue dans le layout. */
 export function Grid({ lang }: { lang: Lang }) {
@@ -57,6 +55,11 @@ export function LaunchPage({ slug, lang }: { slug: string; lang: Lang }) {
   if (!channel) return null;
   const t = getDictionary(lang);
   const { start } = channel;
+  /** La liste tourne en rond : après la dernière chaîne vient la première. */
+  const around = (step: number) => {
+    const next = channels[(channels.indexOf(channel) + step + channels.length) % channels.length]!;
+    return { href: channelPath(next.slug, lang), title: localize(next.title, lang) };
+  };
   return (
     <Screen
       key={slug}
@@ -71,17 +74,18 @@ export function LaunchPage({ slug, lang }: { slug: string; lang: Lang }) {
                 game: {
                   href: detailsPath(slug, lang),
                   title: localize(channel.title, lang),
-                  name: titleUrl(channel.film, lang),
+                  film: channel.film,
                   band: bandUrl(channel.film),
                 },
               }
             : { kind: 'site', href: start.href }
       }
       immersive
+      neighbours={[around(-1), around(1)]}
     >
       <Launch
         film={channel.film}
-        name={titleUrl(channel.film, lang)}
+        lang={lang}
         band={bandUrl(channel.film)}
         title={localize(channel.title, lang)}
         pitch={channel.pitch.map((sentence) => sentence[lang])}

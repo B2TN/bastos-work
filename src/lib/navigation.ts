@@ -30,6 +30,18 @@ export function leaveScreen() {
   fromMenu = false;
 }
 
+/** Zapping : la chaîne d'après entre par le côté de la flèche utilisée. -1 : à gauche, 1 : à droite. */
+let zap = 0;
+export const startZap = (side: -1 | 1) => {
+  zap = side;
+  origin = null;
+};
+export const takeZap = () => {
+  const side = zap;
+  zap = 0;
+  return side;
+};
+
 export const openedFromMenu = () => fromMenu;
 
 export function recentOrigin(id: OriginId): DOMRect | null {

@@ -393,4 +393,5 @@ export const studoo: Show = {
   look: { font: 'bowlby-one', size: 48, f: ['#fff9d0', '#ffd23c', '#f59a2a'], edge: '#4a1f0a', spacing: 1 },
   Hero,
   shots: [Make, Learn],
+  frames: [{ w: 330 }, { x: 236, w: 340 }, { w: 270 }],
 };

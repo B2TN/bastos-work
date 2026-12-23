@@ -10,6 +10,9 @@ export interface WorldProps {
   lang: Lang;
 }
 
+/** Relief d'un calque de `Depth` : son écart en pixels à chaque bout de l'écran, et son penchant en degrés. */
+export const far = (x: number, y = 0, turn = 0) => ({ 'data-depth': `${x} ${y} ${turn}` });
+
 /** Calque dessiné (video/src/art.tsx). Décor par défaut, donc sans texte de remplacement. */
 export const Art = ({
   name,
@@ -18,6 +21,7 @@ export const Art = ({
   className,
   alt = '',
   eager = false,
+  ...rest
 }: {
   name: string;
   width: number;
@@ -25,6 +29,7 @@ export const Art = ({
   className?: string;
   alt?: string;
   eager?: boolean;
+  'data-depth'?: string;
 }) => (
   // Image déjà à la bonne taille : next/image n'apporterait rien en export statique.
   // eslint-disable-next-line @next/next/no-img-element
@@ -37,6 +42,7 @@ export const Art = ({
     loading={eager ? 'eager' : 'lazy'}
     fetchPriority={eager ? 'high' : undefined}
     decoding={eager ? 'sync' : 'async'}
+    {...rest}
   />
 );
 

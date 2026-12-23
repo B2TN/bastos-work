@@ -319,15 +319,15 @@ export const SKINS: Skin[] = [
 ];
 
 /** Deux serpents imbriqués : l'emblème de Python, simplifié. */
-export function Snakes({ a, b }: { a: string; b: string }) {
+export function Snakes({ a, b, eye }: { a: string; b: string; eye?: string }) {
   const d =
     'M-.2-12.500C-5.500-12.500-6.200-10-6.200-8V-5.200H.4V-4H-8.800C-11.500-4-13-1.800-13 1S-11.500 6.200-9 6.200H-6.600V3C-6.600.8-4.800-.8-2.600-.8H3.600C5.600-.8 6.800-2.200 6.800-4V-8C6.800-10.700 4.200-12.500-.2-12.500Z';
   return (
     <>
       <path d={d} fill={a} />
       <path d={d} fill={b} transform="rotate(180)" />
-      <circle cx={-3} cy={-9} r={1.4} fill={b} />
-      <circle cx={3} cy={9} r={1.4} fill={a} />
+      <circle cx={-3} cy={-9} r={1.4} fill={eye ?? b} />
+      <circle cx={3} cy={9} r={1.4} fill={eye ?? a} />
     </>
   );
 }

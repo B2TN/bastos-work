@@ -1,5 +1,5 @@
 import gsap from 'gsap';
-import { useId, type ReactNode } from 'react';
+import { createContext, useContext, useId, type ReactNode } from 'react';
 import { useCurrentFrame, useVideoConfig } from 'remotion';
 
 /**
@@ -48,6 +48,18 @@ export const rnd = (n: number) => {
 
 export const useKey = () => `k${useId().replace(/[^a-z0-9]/gi, '')}`;
 
+/* ---------- Format vertical ---------- */
+
+/**
+ * Films de téléphone (9/16) : la même scène, recadrée sur son sujet, et un décor qui continue au-dessus et
+ * au-dessous. Tout ce qui touche le bord du dessin (y = -40 en haut, 310 en bas) est prolongé jusqu'ici.
+ */
+const Tall = createContext(false);
+export const useTall = () => useContext(Tall);
+const [SKY, GROUND] = [-420, 760];
+const stretch = (d: string) =>
+  d.replace(/V-40(?![.\d])/g, `V${SKY}`).replace(/(^|[ VL])310(?![.\d])/g, `$1${GROUND}`);
+
 /* ---------- Peinture ---------- */
 
 /** Couleur unie, ou dégradé du clair vers le sombre. */
@@ -87,10 +99,11 @@ interface Look {
 }
 export function P({ d, f, dir = 'v', o, t }: Look & { d: string; t?: string }) {
   const [def, fill] = usePaint(f, dir);
+  const tall = useTall();
   return (
     <>
       {def}
-      <path d={d} fill={fill} opacity={o} transform={t} />
+      <path d={tall ? stretch(d) : d} fill={fill} opacity={o} transform={t} />
     </>
   );
 }
@@ -105,6 +118,11 @@ export function R({
   o,
 }: Look & { x: number; y: number; w: number; h: number; r?: number }) {
   const [def, fill] = usePaint(f, dir);
+  if (useTall() && w >= 400) {
+    const bottom = y + h >= 300 ? GROUND : y + h;
+    if (y <= -30) y = SKY;
+    h = bottom - y;
+  }
   return (
     <>
       {def}
@@ -229,7 +247,7 @@ export const Backdrop = ({ f, children }: { f: readonly string[]; children?: Rea
   <>
     <R x={-40} y={-40} w={560} h={350} f={f} />
     {children}
-    <rect x="-40" y="-40" width="560" height="350" fill="url(#vignette)" />
+    {useTall() ? null : <rect x="-40" y="-40" width="560" height="350" fill="url(#vignette)" />}
   </>
 );
 
@@ -476,13 +494,40 @@ export function elbow(
   ];
 }
 
-export const Svg = ({ children }: { children: ReactNode }) => (
-  <svg viewBox={`0 0 ${W} ${H}`} width="100%" height="100%" style={{ position: 'absolute', inset: 0 }}>
-    <Defs />
-    <Shade />
-    {children}
-  </svg>
+export const Svg = ({ tall = false, children }: { tall?: boolean; children: ReactNode }) => (
+  <Tall value={tall}>
+    <svg
+      viewBox={tall ? '0 0 270 480' : `0 0 ${W} ${H}`}
+      width="100%"
+      height="100%"
+      style={{ position: 'absolute', inset: 0 }}
+    >
+      <Defs />
+      <Shade />
+      {children}
+    </svg>
+  </Tall>
 );
+
+/** Cadre vertical d'une scène : abscisse du sujet, et largeur de décor visible. */
+export interface Frame {
+  x?: number;
+  w?: number;
+}
+/** Plan vertical : le sujet au milieu, le ciel pour le nom de la chaîne, le sol pour la phrase et les boutons. */
+export function TallShot({ t, x = W / 2, w = 300, children }: Frame & { t: number; children: ReactNode }) {
+  if (t < 0 || t >= SCENE) return null;
+  const settle = at(t, 0, 0.9, 'power3.out');
+  const go = t / SCENE;
+  const s = (270 / w) * (mix(1.18, 1, settle) + go * 0.05);
+  return (
+    <g
+      transform={`translate(135 ${232 + mix(14, 0, settle)}) rotate(${mix(-1.6, 0, settle)}) scale(${s}) translate(${-x + mix(4, -4, go)} ${-H / 2 - 12})`}
+    >
+      {children}
+    </g>
+  );
+}
 
 /** Plan de film : coupe franche, la caméra se pose, puis elle continue d'avancer en dérivant. */
 export function Shot({ t, titled = false, children }: { t: number; titled?: boolean; children: ReactNode }) {

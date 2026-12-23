@@ -428,4 +428,5 @@ export const lab: Show = {
   },
   Hero,
   shots: [Trials, Grow],
+  frames: [{ w: 300 }, { w: 390 }, { w: 350 }],
 };

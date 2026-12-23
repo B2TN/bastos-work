@@ -2,7 +2,7 @@ import { useContext, type ReactNode } from 'react';
 import { House, Layer, Mailbox, Street, StreetLamp, Walker, Window } from './about';
 import { cycle, Defs, E, G, Grain, L, Light, P, Pool, poly, R, Shade, Tag } from './kit';
 import { Drawers, Flask, Frame, Gear, Terminal } from './lab';
-import { Cloak, Coin, Column, Flame, Shield, Spear, Sword } from './olympus';
+import { LongCloak, Coin, Column, Flame, Shield, Spear, Sword } from './olympus';
 import { Cloud, DeskLamp, Helmet, Programme, TvSet } from './props';
 import { Aquarium, Fish, Lamp, Room, Sofa, Television } from './room';
 import { Blades, Open } from './site';
@@ -286,7 +286,7 @@ export const art: Record<string, Art> = {
     )),
   ),
   lance: draw(140, 1240, '-16 -118 32 284', <Spear />),
-  cape: draw(1000, 400, '-136 38 262 98', <Cloak />),
+  manteau: draw(1100, 1300, '-176 40 352 416', <LongCloak />),
   casque: draw(720, 720, '-82 -108 164 176', <Helmet t={0.4} />),
   epee: draw(300, 420, '-20 -44 40 92', <Sword />),
   bouclier: draw(360, 360, '-36 -36 72 72', <Shield />),

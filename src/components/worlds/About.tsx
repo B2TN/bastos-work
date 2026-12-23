@@ -13,9 +13,11 @@ import {
 } from 'react';
 import { identity, site } from '@/config/site';
 import { detailsPath, screenPath, type Lang } from '@/i18n/routes';
+import { animate, settle as leave } from '@/lib/frame';
 import { motionReduced } from '@/lib/prefs';
 import { playSound } from '@/lib/sound';
 import { atRest, spring, stepSpring } from '@/lib/spring';
+import { PageArrow } from '../Icons';
 import { Art } from './parts';
 import { Sprite } from './Sprite';
 
@@ -43,26 +45,32 @@ const streetAt = (place: number) => {
 
 /**
  * Promenade dans un village la nuit. On attrape le promeneur et on le tire dans la rue : la maison, l'école,
- * l'atelier, la boîte aux lettres. Mêmes trajets à la molette, au doigt sur la rue, aux flèches et aux boutons.
+ * l'atelier, la boîte aux lettres. Mêmes trajets à la molette, au doigt sur la rue, et aux flèches : les deux qui
+ * l'encadrent à l'écran, ou celles du clavier.
  * Sans JavaScript, les quatre panneaux se lisent l'un sous l'autre.
  */
 export function About({ title, lead, lang }: { title: string; lead: string; lang: Lang }) {
   const fr = lang === 'fr';
   const root = useRef<HTMLDivElement>(null);
   const street = useRef<HTMLDivElement>(null);
+  const walker = useRef<HTMLDivElement>(null);
+  const far = useRef<HTMLDivElement>(null);
+  const steps = useRef<HTMLElement>(null);
   const [place, setPlace] = useState(0);
   /** Le visiteur a compris : la bulle s'efface. */
   const [used, setUsed] = useState(false);
   const [held, setHeld] = useState(false);
-  const world = useRef({ at: spring(0), goal: 0, hold: false, frame: 0, last: 0, walked: 0, x: 0, side: 1 });
+  const world = useRef({ at: spring(0), goal: 0, hold: false, walked: 0, x: 0, side: 1, lit: '' });
   const grab = useRef({ x: 0, from: 0, scale: 1, speed: 0, time: 0, seen: 0 });
 
   /** Où se trouve le promeneur à l'écran : à gauche au début de la rue, à droite au bout. */
-  const share = (at: number) => (innerWidth < 900 ? mix(0.26, 0.74, at / LAST) : mix(0.2, 0.8, at / LAST));
+  const share = (at: number) => (innerWidth < 900 ? mix(0.29, 0.71, at / LAST) : mix(0.2, 0.8, at / LAST));
 
   const paint = useCallback(() => {
-    const [element, road] = [root.current, street.current];
-    if (!element || !road) return;
+    const [element, road, person] = [root.current, street.current, walker.current];
+    const [hills, body] = [far.current?.firstElementChild, person?.querySelector<HTMLElement>('.town-body')];
+    const legs = body?.querySelector('img');
+    if (!element || !road || !person || !body || !legs || !(hills instanceof HTMLElement)) return;
     const w = world.current;
     const at = w.at.value;
     const [view, width] = [element.clientWidth, road.offsetHeight * RATIO];
@@ -77,32 +85,34 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
     const stride = road.offsetHeight * 0.042;
     const walking = w.hold || Math.abs(w.at.speed) > 0.05;
     const pose = walking ? Math.floor(w.walked / stride) % 8 : 0;
-    const set = (name: string, value: string) => element.style.setProperty(name, value);
-    set('--camera', `${(-camera).toFixed(1)}px`);
-    set('--far', `${(-camera * 0.15).toFixed(1)}px`);
-    set('--x', `${x.toFixed(1)}px`);
-    set('--pose', String(pose));
-    set('--side', String(w.side));
-    set('--bob', walking && pose % 4 < 2 ? '-1.5%' : '0%');
+    // Écrit sur chaque calque, jamais en variable CSS sur la page : seul ce qui bouge est recalculé.
+    road.style.transform = `translate3d(${(-camera).toFixed(1)}px, 0, 0)`;
+    hills.style.transform = `translate3d(${(-camera * 0.15).toFixed(1)}px, 0, 0)`;
+    person.style.transform = `translate3d(${x.toFixed(1)}px, ${walking && pose % 4 < 2 ? '-1.5%' : '0'}, 0)`;
+    if (steps.current) steps.current.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
+    body.style.transform = `scaleX(${w.side})`;
+    legs.style.transform = `translateX(${pose * -12.5}%)`;
     // Les fenêtres s'allument au passage.
-    road.querySelectorAll<HTMLElement>('.town-lit').forEach((slice, i) => {
-      slice.toggleAttribute('data-on', Math.abs((i + 0.5) / SLICES - position / width) < 0.13);
-    });
+    const near = Array.from({ length: SLICES }, (_, i) =>
+      Math.abs((i + 0.5) / SLICES - position / width) < 0.13 ? 1 : 0,
+    );
+    if (near.join('') === w.lit) return;
+    w.lit = near.join('');
+    road.querySelectorAll('.town-lit').forEach((slice, i) => slice.toggleAttribute('data-on', near[i] === 1));
   }, []);
 
   const tick = useCallback(
-    function step(now: number) {
+    (seconds: number) => {
       const w = world.current;
-      const seconds = w.last ? (now - w.last) / 1000 : 1 / 60;
-      w.last = now;
       if (!w.hold) stepSpring(w.at, w.goal, 0.85, 0.92, seconds);
       paint();
       if (!w.hold && atRest(w.at, w.goal, 0.002)) {
         w.at.value = w.goal;
         w.at.speed = 0;
-        w.frame = w.last = 0;
         paint();
-      } else w.frame = requestAnimationFrame(step);
+        return false;
+      }
+      return true;
     },
     [paint],
   );
@@ -115,7 +125,7 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
       if (motionReduced()) {
         w.at.value = w.goal;
         paint();
-      } else w.frame ||= requestAnimationFrame(tick);
+      } else animate(tick);
     },
     [paint, tick],
   );
@@ -132,6 +142,14 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
     if (!element) return;
     paint();
     const onResize = () => paint();
+    /** Flèches gauche et droite, où que soit le focus : le village entier leur répond. */
+    const onKey = (event: globalThis.KeyboardEvent) => {
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+      if (!step || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
+      event.preventDefault();
+      setUsed(true);
+      go(Math.round(w.goal) + step);
+    };
     let settle: ReturnType<typeof setTimeout>;
     const onWheel = (event: WheelEvent) => {
       const sign = event.target instanceof Element ? event.target.closest('.town-sign') : null;
@@ -145,18 +163,19 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
       settle = setTimeout(() => go(Math.round(w.goal + Math.sign(pixels) * 0.35)), 220);
     };
     window.addEventListener('resize', onResize);
+    window.addEventListener('keydown', onKey);
     element.addEventListener('wheel', onWheel, { passive: false });
     return () => {
       clearTimeout(settle);
-      cancelAnimationFrame(w.frame);
-      w.frame = w.last = 0;
+      leave(tick);
       window.removeEventListener('resize', onResize);
+      window.removeEventListener('keydown', onKey);
       element.removeEventListener('wheel', onWheel);
     };
-  }, [go, paint]);
+  }, [go, paint, tick]);
 
-  /** `walker` : on tire le personnage. `street` : on tire la rue sous lui, dans l'autre sens. */
-  const onDown = (what: 'walker' | 'street') => (event: PointerEvent<HTMLElement>) => {
+  /** `data-drag` vaut `walker` : on tire le personnage. `street` : on tire la rue sous lui, dans l'autre sens. */
+  const onDown = (event: PointerEvent<HTMLElement>) => {
     if (event.button !== 0 || !root.current || !street.current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     const w = world.current;
@@ -166,7 +185,7 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
     grab.current = {
       x: event.clientX,
       from: w.at.value,
-      scale: what === 'walker' ? 1 / across : -1 / along,
+      scale: event.currentTarget.dataset.drag === 'walker' ? 1 / across : -1 / along,
       speed: 0,
       time: event.timeStamp,
       seen: event.clientX,
@@ -174,7 +193,7 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
     w.hold = true;
     w.at.speed = 0;
     setHeld(true);
-    if (!motionReduced()) w.frame ||= requestAnimationFrame(tick);
+    if (!motionReduced()) animate(tick);
   };
   const onMove = (event: PointerEvent<HTMLElement>) => {
     const w = world.current;
@@ -201,12 +220,7 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
     w.at.speed = clamp(grab.current.speed, -4, 4);
     go(Math.round(clamp(w.at.value + w.at.speed * 0.22, 0, LAST)));
   };
-  const drag = (what: 'walker' | 'street') => ({
-    onPointerDown: onDown(what),
-    onPointerMove: onMove,
-    onPointerUp: onUp,
-    onPointerCancel: onUp,
-  });
+  const drag = { onPointerDown: onDown, onPointerMove: onMove, onPointerUp: onUp, onPointerCancel: onUp };
   const onKeyDown = (event: KeyboardEvent) => {
     const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 1, PageDown: -1 }[
       event.key
@@ -312,11 +326,13 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
       />
       <link rel="preload" as="image" href="/pages/lointain.webp" fetchPriority="high" />
       <link rel="preload" as="image" href="/pages/rue.webp" media="(min-width: 900px)" fetchPriority="high" />
-      <div className="town-view" aria-hidden="true" {...drag('street')}>
+      <div className="town-view" aria-hidden="true" data-drag="street" {...drag}>
         <i className="town-stars" />
         <i className="town-comet" />
         <i className="town-moon" />
-        <Art name="lointain" width={1800} height={360} className="town-far" eager />
+        <div ref={far} className="contents">
+          <Art name="lointain" width={1800} height={360} className="town-far" eager />
+        </div>
         <div className="town-street" ref={street}>
           {Array.from({ length: SLICES }, (_, i) => (
             <i key={i} className="town-lit" style={{ '--i': i } as React.CSSProperties} />
@@ -351,6 +367,7 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
         </section>
       ))}
       <div
+        ref={walker}
         className="town-walker"
         role="slider"
         tabIndex={0}
@@ -361,7 +378,8 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
         aria-valuetext={places[place]!.name}
         onKeyDown={onKeyDown}
         onPointerEnter={() => playSound('hover')}
-        {...drag('walker')}
+        data-drag="walker"
+        {...drag}
       >
         <Sprite name="marcheur" width={2400} height={408} className="town-body" small />
         {used ? null : (
@@ -373,17 +391,35 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
           </span>
         )}
       </div>
-      <nav className="town-map" aria-label={fr ? 'Les lieux du village' : 'Places in the village'}>
-        {places.map(({ id, name }, index) => (
-          <button
-            key={id}
-            type="button"
-            aria-current={index === place || undefined}
-            onClick={() => visit(index)}
-          >
-            {name}
-          </button>
-        ))}
+      {/* Une flèche de chaque côté du promeneur : un clic, un lieu. */}
+      <nav
+        ref={steps}
+        className="town-steps"
+        aria-label={fr ? 'Se déplacer dans le village' : 'Move around the village'}
+      >
+        {([-1, 1] as const).map((step) => {
+          const next = places[place + step];
+          const side = step < 0 ? 'left' : 'right';
+          return (
+            <button
+              key={side}
+              type="button"
+              className={`arrow arrow-${side}`}
+              disabled={!next}
+              aria-label={
+                next
+                  ? `${fr ? 'Aller à' : 'Go to'} : ${next.name}`
+                  : fr
+                    ? 'Bout de la rue'
+                    : 'End of the street'
+              }
+              onPointerEnter={() => playSound('hover')}
+              onClick={() => visit(place + step)}
+            >
+              <PageArrow side={side} />
+            </button>
+          );
+        })}
       </nav>
     </div>
   );

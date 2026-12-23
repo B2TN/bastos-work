@@ -1,7 +1,7 @@
 import { Composition, Folder } from 'remotion';
 import './fonts';
 import { art, bands } from './art';
-import { LOOP, SCENE, Shot, Svg, useTime } from './kit';
+import { LOOP, SCENE, Shot, Svg, TallShot, useTime } from './kit';
 import { shows } from './shows';
 
 function Thumb({ id }: { id: string }) {
@@ -28,6 +28,21 @@ function Film({ id }: { id: string }) {
   );
 }
 
+/** Le même film, composé pour un téléphone tenu droit. */
+function TallFilm({ id }: { id: string }) {
+  const t = useTime();
+  const { Hero, Opening = Hero, shots, frames = [] } = shows[id]!;
+  return (
+    <Svg tall>
+      {[Opening, ...shots].map((Scene, i) => (
+        <TallShot key={i} t={t - SCENE * i} {...frames[i]}>
+          <Scene t={t - SCENE * i} />
+        </TallShot>
+      ))}
+    </Svg>
+  );
+}
+
 /** 15 images par seconde : le rythme d'une animation faite à la main. */
 const FPS = 15;
 const size = { width: 1280, height: 720, fps: FPS };
@@ -48,6 +63,15 @@ export const Root = () => (
           component={Film}
           durationInFrames={Math.round(SCENE * 3 * FPS)}
           {...size}
+          defaultProps={{ id }}
+        />
+        <Composition
+          id={`${id}-haut`}
+          component={TallFilm}
+          durationInFrames={Math.round(SCENE * 3 * FPS)}
+          width={720}
+          height={1280}
+          fps={FPS}
           defaultProps={{ id }}
         />
       </Folder>

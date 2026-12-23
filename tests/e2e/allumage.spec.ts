@@ -27,6 +27,41 @@ test('allumage : au clavier, la musique part et le menu répond', async ({ page 
   expect(problems).toEqual([]);
 });
 
+test('allumage : ni éclair blanc ni case avant le décor', async ({ page }) => {
+  await page.goto('/');
+  await ready(page);
+  await expect(page.locator('.menu')).toHaveCSS('visibility', 'hidden');
+  /** Fige toutes les animations de l'allumage à cet instant, puis lit la couleur moyenne et la plus claire. */
+  await page.getByRole('button', { name: 'Allumer' }).click();
+  await expect(page.locator('html[data-power="starting"]')).toBeAttached();
+  const light = async (time: number) => {
+    await page.evaluate(
+      (at) =>
+        document.getAnimations().forEach((animation) => (animation.pause(), (animation.currentTime = at))),
+      time,
+    );
+    const shot = (await page.screenshot({ type: 'jpeg', quality: 60 })).toString('base64');
+    return page.evaluate(async (data) => {
+      const image = await createImageBitmap(
+        // Pas de `fetch` : la CSP du site l'interdit, à raison.
+        new Blob([Uint8Array.from(atob(data), (char) => char.charCodeAt(0))], { type: 'image/jpeg' }),
+      );
+      const canvas = new OffscreenCanvas(32, 18);
+      const context = canvas.getContext('2d')!;
+      context.drawImage(image, 0, 0, 32, 18);
+      const { data: pixels } = context.getImageData(0, 0, 32, 18);
+      return pixels.reduce((sum, value, i) => (i % 4 === 3 ? sum : sum + value), 0) / (32 * 18 * 3);
+    }, shot);
+  };
+  // Le décor porte sa propre couleur : rien de blanc derrière lui.
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(5, 7, 9)');
+  const levels = [];
+  for (const time of [300, 880, 1100, 1500, 2090]) levels.push(await light(time));
+  // La lumière monte sans jamais dépasser celle du menu installé.
+  expect(levels[0]!).toBeLessThan(40);
+  expect(Math.max(...levels)).toBeLessThanOrEqual(levels.at(-1)! + 4);
+});
+
 test('allumage : un lien direct ouvre sa page sans passer par le bouton', async ({ page }) => {
   for (const path of ['/chaine/studoo', '/chaine/lab/details', '/contact', '/en/channel/aero-iptv']) {
     await page.goto(path);

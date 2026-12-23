@@ -22,7 +22,7 @@ Ce fichier tranche. Quand un outil ou une recommandation générale le contredit
 | Compétences | Sélection du personnage                                     | Jersey 15 / Barlow            | violet nuit `#33257a`   | une tenue par langage, pirouette au changement                        |
 | À propos    | Village éclairé, la nuit                                    | Berkshire Swash / Alegreya    | nuit `#1d2a68`          | le promeneur que l'on tire, les fenêtres qui s'allument, les passants |
 
-- Rien n'est partagé entre deux univers, sauf la structure des blocs communs (installation, captures) et le petit bouton maison. Pas de barre du bas dans un univers : il occupe tout l'écran.
+- Rien n'est partagé entre deux univers, sauf la structure des blocs communs (installation, captures) et le bouton Home, porté par la languette gauche de la barre argentée. Un univers occupe tout l'écran, et son décor va jusqu'au bas de la page.
 - Styles dans `src/app/worlds.css`, composants dans `src/components/worlds/`, polices dans `src/app/world-fonts.ts`.
 
 ## La console
@@ -43,12 +43,12 @@ Ce fichier tranche. Quand un outil ou une recommandation générale le contredit
 ## Illustrations
 
 - Dessinées en code (SVG, `video/src`), jamais prises ailleurs, jamais d'élément de Nintendo, aucune image générée.
-- Formes pleines sans contour, trois tons par matière, lumière d'un seul côté, puis **repeintes au pinceau** par `video/peintre.py` : la touche suit la forme. Dosage 0,62 ; 0,3 pour le plastique et le verre d'Aero. Les miniatures de Ce site et de Compétences restent comme elles sont.
+- Formes pleines sans contour, trois tons par matière, lumière d'un seul côté, puis **repeintes au pinceau** par `video/peintre.py` : la touche suit la forme. Dosage 0,62, un peu plus pour les scènes sombres ou en aplats (`FILM_DOSES`), pour que toutes les miniatures montrent la même peinture ; 0,3 pour le plastique et le verre d'Aero. Les miniatures de Ce site et de Compétences restent comme elles sont.
 - Mains, pieds et bases des maisons complets. Rien de coupé, rien qui flotte.
 - Un objet précis par projet, qui raconte ce que le projet fait.
 - **Le nom de la chaîne n'est pas dans l'image.** C'est un tracé fixe, d'une vraie police, posé par-dessus par le site.
 - Sur l'écran de lancement, le nom prend toute la largeur ; la première scène lui laisse la place.
-- Les animations bougent des calques séparés, franchement : un bras, un ventilateur, une bulle. Jamais toute l'image, jamais le titre.
+- Les animations bougent des calques séparés, franchement : un bras, un ventilateur, une bulle. Jamais toute l'image, jamais le nom d'une miniature. Le nom d'un lancement, lui, est un logo dont chaque lettre bouge.
 - Méthode : capturer, critiquer, corriger, recommencer.
 
 ## Mouvement
@@ -66,4 +66,6 @@ Ce fichier tranche. Quand un outil ou une recommandation générale le contredit
 - Tiret cadratin dans les textes du site. Chiffres, avis ou promesses inventés.
 - Deux curseurs à l'écran. La main traîne et penche comme une télécommande, mais le clic reste au pixel ; dans un champ, le curseur de texte revient.
 - Un bouton qui a l'air de marcher et ne fait rien. Une chaîne pas prête affiche « Bientôt », éteint.
-- Éclair blanc pendant une transition. Seule exception : l'allumage, supprimé avec les animations réduites.
+- Éclair blanc pendant une transition, allumage compris : l'image naît sombre et monte en lumière.
+- Un décor qui s'arrête avant le bas de la page, une bande de couleur entre deux sections.
+- Un `filter` ou une variable CSS animés à chaque image.

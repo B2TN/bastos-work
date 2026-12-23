@@ -2,7 +2,15 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useLayoutEffect, useRef, type MouseEvent, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type MouseEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react';
 import type { MainAction } from '@/data/channels';
 import { getDictionary } from '@/i18n/dictionary';
 import { home, screenPath, type Lang } from '@/i18n/routes';
@@ -13,22 +21,27 @@ import {
   originElement,
   recentOrigin,
   rememberOrigin,
+  startZap,
+  takeZap,
   type OriginId,
 } from '@/lib/navigation';
 import { launchGame, type Game } from '@/lib/boot';
 import { motionReduced, setPrefs } from '@/lib/prefs';
 import { playSound } from '@/lib/sound';
-import { setCovered } from '@/lib/stage';
+import { restOffscreen, setCovered } from '@/lib/stage';
 import { Clock } from './Clock';
-import { ExternalIcon, HouseIcon } from './Icons';
-import { Wave } from './Wave';
+import { ExternalIcon, HouseIcon, PageArrow } from './Icons';
+import { Tongue, Wave } from './Wave';
 
 const EASE = 'cubic-bezier(0.45, 0, 0.15, 1)';
+const OUT = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 /** Ce qui doit revenir à la case : l'image du film à l'écran, ou l'écran entier sur une page détaillée. */
 function stageRect(root: HTMLElement) {
   const film = root.querySelector('.launch-film')?.getBoundingClientRect();
-  if (film) return { x: film.x, y: film.y, width: film.width, height: film.height };
+  // Film de téléphone, plus haut que large : l'image de la case grandit jusqu'à en couvrir la hauteur.
+  if (film && film.width >= film.height)
+    return { x: film.x, y: film.y, width: film.width, height: film.height };
   const width = Math.max(innerWidth, (innerHeight * 16) / 9);
   const height = (width * 9) / 16;
   return { x: (innerWidth - width) / 2, y: (innerHeight - height) / 2, width, height };
@@ -88,6 +101,8 @@ function iris(rect: DOMRect) {
 const releaseMouseFocus = (event: MouseEvent<HTMLElement>) => {
   if (event.detail > 0) event.currentTarget.blur();
 };
+/** Un glissement du doigt plus court que ça, en pixels, ne change pas de chaîne. */
+const SWIPE = 56;
 /** Champs où Échap doit d'abord quitter la saisie. */
 const TEXT_FIELD = 'textarea, input:not([type=checkbox], [type=radio], [type=range])';
 
@@ -98,6 +113,12 @@ const TEXT_FIELD = 'textarea, input:not([type=checkbox], [type=radio], [type=ran
  */
 type Action = MainAction | { kind: 'game'; game: Game } | { kind: 'site'; href: string } | { kind: 'soon' };
 
+/** Chaîne voisine, au bout d'une flèche de l'écran de lancement. */
+interface Neighbour {
+  href: string;
+  title: string;
+}
+
 interface Props {
   lang: Lang;
   origin: OriginId;
@@ -105,7 +126,9 @@ interface Props {
   action?: Action | null;
   /** Écran de lancement : le film occupe tout, sans défilement. */
   immersive?: boolean;
-  /** Page lancée comme un jeu : plein écran, sans barre, une petite maison en bas à gauche. */
+  /** Écran de lancement : chaînes d'avant et d'après, pour zapper sans repasser par le menu. */
+  neighbours?: [Neighbour, Neighbour];
+  /** Page lancée comme un jeu : plein écran, sans barre, la languette du bouton Home en bas à gauche. */
   launched?: boolean;
   /** Lien secondaire de la barre, par exemple « Paramètres » depuis une page légale. */
   secondary?: { href: string; label: string };
@@ -118,6 +141,7 @@ export function Screen({
   action = null,
   immersive = false,
   launched = false,
+  neighbours,
   secondary,
   children,
 }: Props) {
@@ -154,6 +178,14 @@ export function Screen({
     const open = async () => {
       const [screen, content, black, picture] = [root.current, inner.current, shade.current, canvas.current];
       if (!screen || !content || !black || !picture || motionReduced()) return setCovered(true);
+      const side = takeZap();
+      if (side) {
+        // La chaîne suivante entre par le côté de la flèche ; l'image d'avant vient de partir de l'autre.
+        setCovered(true);
+        const from = `translate3d(${side * 100}%, 0, 0)`;
+        if (await play(content, [{ transform: from }, { transform: 'none' }], 380, OUT)) stop();
+        return;
+      }
       const rect = recentOrigin(origin);
       const tile = originElement(origin);
       if (rect && !origin.startsWith('channel:')) {
@@ -213,6 +245,107 @@ export function Screen({
     else router.push(home(lang), { scroll: false });
   }, [lang, origin, router, play, stop]);
 
+  /** Change de chaîne : -1 vers celle d'avant, 1 vers celle d'après. `from` : décalage laissé par le doigt. */
+  const zap = useCallback(
+    async (side: -1 | 1, from = 0) => {
+      const next = neighbours?.[side === 1 ? 1 : 0];
+      if (!next || closing.current) return;
+      closing.current = true;
+      playSound('open');
+      const content = inner.current;
+      if (content && !motionReduced()) {
+        stop();
+        content.style.transform = '';
+        await play(
+          content,
+          [
+            { transform: `translate3d(${from}px, 0, 0)` },
+            { transform: `translate3d(${side * -100}%, 0, 0)` },
+          ],
+          200,
+          'cubic-bezier(0.5, 0, 0.9, 0.6)',
+        );
+        startZap(side);
+      }
+      // On remplace l'adresse au lieu d'en empiler une : « Menu » et la touche Retour ramènent au menu du premier coup.
+      router.replace(next.href, { scroll: false });
+    },
+    [neighbours, play, router, stop],
+  );
+
+  // Les images des deux voisines sont prêtes avant qu'on les demande.
+  useEffect(() => {
+    if (!neighbours) return;
+    const timer = setTimeout(() => neighbours.forEach(({ href }) => router.prefetch(href)), 1200);
+    const onKeyDown = (event: KeyboardEvent) => {
+      const side = { ArrowLeft: -1, ArrowRight: 1 }[event.key] as -1 | 1 | undefined;
+      if (!side || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      void zap(side);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [neighbours, router, zap]);
+
+  /** Au doigt : l'écran suit, puis part ou revient selon la distance et l'élan. */
+  const swipe = useRef<{ id: number; x: number; y: number; time: number; on: boolean } | null>(null);
+  const slide = neighbours && {
+    onPointerDown: (event: PointerEvent) => {
+      if (event.pointerType !== 'touch' || !event.isPrimary) return;
+      swipe.current = {
+        id: event.pointerId,
+        x: event.clientX,
+        y: event.clientY,
+        time: event.timeStamp,
+        on: false,
+      };
+    },
+    onPointerMove: (event: PointerEvent<HTMLElement>) => {
+      const s = swipe.current;
+      if (!s || s.id !== event.pointerId || closing.current || !inner.current) return;
+      const dx = event.clientX - s.x;
+      if (!s.on && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(event.clientY - s.y)) {
+        s.on = true;
+        event.currentTarget.setPointerCapture(event.pointerId);
+      }
+      if (s.on && !motionReduced()) inner.current.style.transform = `translate3d(${dx}px, 0, 0)`;
+    },
+    onPointerUp: (event: PointerEvent) => {
+      const s = swipe.current;
+      swipe.current = null;
+      if (!s?.on || !inner.current) return;
+      const dx = event.clientX - s.x;
+      const speed = dx / Math.max(1, event.timeStamp - s.time);
+      if (Math.abs(dx) > SWIPE || Math.abs(speed) > 0.5) return void zap(dx < 0 ? 1 : -1, dx);
+      inner.current.style.transform = '';
+      if (!motionReduced())
+        void inner.current.animate([{ transform: `translate3d(${dx}px, 0, 0)` }, { transform: 'none' }], {
+          duration: 240,
+          easing: OUT,
+        });
+    },
+    onPointerCancel: () => {
+      swipe.current = null;
+      if (inner.current) inner.current.style.transform = '';
+    },
+  };
+
+  // Page lancée : ce qui sort de l'écran s'arrête.
+  useEffect(() => {
+    if (!launched || !inner.current || motionReduced()) return;
+    let release = () => {};
+    const timer = setTimeout(() => {
+      if (inner.current) release = restOffscreen(inner.current);
+    }, 600);
+    return () => {
+      clearTimeout(timer);
+      release();
+    };
+  }, [launched]);
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
@@ -250,6 +383,7 @@ export function Screen({
           id="contenu"
           tabIndex={-1}
           className="screen-scroll"
+          {...slide}
           onClick={(event) => {
             // Tout lien interne suivi depuis cet écran change la nature du retour.
             if (event.target instanceof Element && event.target.closest('a[href^="/"]:not([download])'))
@@ -258,9 +392,35 @@ export function Screen({
         >
           {children}
         </main>
+        {neighbours ? (
+          <nav className="contents" aria-label={t.zapping}>
+            {neighbours.map(({ href, title }, i) => {
+              const side = i ? 'right' : 'left';
+              return (
+                <Link
+                  key={side}
+                  href={href}
+                  replace
+                  scroll={false}
+                  className={`arrow arrow-${side} zap`}
+                  aria-label={`${i ? t.nextChannel : t.previousChannel} : ${title}`}
+                  onPointerEnter={() => playSound('hover')}
+                  onClick={(event) => {
+                    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+                    event.preventDefault();
+                    void zap(i ? 1 : -1);
+                  }}
+                >
+                  <PageArrow side={side} />
+                </Link>
+              );
+            })}
+          </nav>
+        ) : null}
         {launched ? (
           <nav className="home-corner" aria-label={t.actions}>
-            <a className="home-button" {...back}>
+            <Tongue />
+            <a className="round home-button" {...back}>
               <HouseIcon />
               <span className="sr-only">
                 {t.home}, {t.homeHint}

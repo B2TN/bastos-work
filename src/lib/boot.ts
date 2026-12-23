@@ -1,14 +1,15 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import type { FilmId } from '@/data/channels';
 
 /** Un « jeu » en cours de lancement. L'écran de démarrage vit dans la coque, il survit au changement de page. */
 export interface Game {
   /** Page à ouvrir. */
   href: string;
   title: string;
-  /** Tracé de son nom, voir `titleUrl`. */
-  name: string;
+  /** Son nom en logo peint, voir `Logo`. */
+  film: FilmId;
   /** Fond de la chaîne, voir `bandUrl`. */
   band: string;
 }

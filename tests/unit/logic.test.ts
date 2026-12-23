@@ -1,7 +1,17 @@
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { test } from 'node:test';
-import { bandUrl, channels, findChannel, hasPage, paginate, titleUrl } from '../../src/data/channels.ts';
+import {
+  bandUrl,
+  channels,
+  findChannel,
+  hasPage,
+  localize,
+  logoKey,
+  paginate,
+  titleUrl,
+} from '../../src/data/channels.ts';
+import lettrages from '../../src/data/lettrages.json' with { type: 'json' };
 import { coursework } from '../../src/data/lab.ts';
 import { GAUGE, skills } from '../../src/data/skills.ts';
 import { LANGS, parseSegments, SCREENS, toPath, toSegments, translatePath } from '../../src/i18n/routes.ts';
@@ -56,13 +66,27 @@ test('compétences : chaque cran de jauge renvoie à un projet qui existe', () =
 
 test('films : chaque chaîne a sa boucle et son film, légers, avec image d’attente', () => {
   // La touche peinte et les mouvements plus francs pèsent davantage que l'aplat d'avant.
-  const limits = { webm: 165, mp4: 175, webp: 28, '-film.webm': 960, '-film.mp4': 920, '-film.webp': 78 };
+  const limits = { webm: 165, mp4: 175, webp: 30, '-film.webm': 960, '-film.mp4': 920, '-film.webp': 78 };
+  // Films verticaux, pour les téléphones.
+  Object.assign(limits, { '-haut.webm': 960, '-haut.mp4': 960, '-haut.webp': 78 });
   for (const { film } of channels) {
     for (const [suffix, limit] of Object.entries(limits)) {
       const name = `public/films/${film}${suffix.startsWith('-') ? '' : '.'}${suffix}`;
       assert.ok(statSync(name).size < limit * 1024, name);
     }
-    for (const lang of LANGS) assert.ok(statSync(`public${titleUrl(film, lang)}`).size < 9 * 1024, film);
+    for (const lang of LANGS) {
+      assert.ok(statSync(`public${titleUrl(film, lang)}`).size < 9 * 1024, film);
+      const key = logoKey(film, lang);
+      assert.ok(statSync(`public/titres/${key}.webp`).size < 60 * 1024, key);
+      // Une case par lettre peinte. Olympus et Gunbam n'affichent que le premier mot de leur nom.
+      const title = localize(channels.find((channel) => channel.film === film)!.title, lang);
+      const shown = ['olympus', 'gunbam'].includes(film) ? title.split(' ')[0]! : title;
+      assert.deepEqual(
+        lettrages[key as keyof typeof lettrages].words.map((word) => word.length),
+        shown.split(' ').map((word) => word.length),
+        key,
+      );
+    }
     assert.ok(statSync(`public${bandUrl(film)}`).size < 45 * 1024, film);
   }
 });

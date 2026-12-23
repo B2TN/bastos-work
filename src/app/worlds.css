@@ -131,8 +131,6 @@
     color: #06325c;
   }
   .aero-hero {
-    --mx: 0;
-    --my: 0;
     position: relative;
     display: grid;
     align-content: start;
@@ -147,6 +145,16 @@
     inset: 0;
     z-index: -1;
     background: linear-gradient(transparent 60%, #58b43a 76%, #257a34);
+  }
+  /* Le tapis d'herbe s'arrête au bord de l'eau : une courbe bleue, de la couleur exacte de la suite de la page. */
+  .aero-room::after {
+    content: '';
+    position: absolute;
+    inset: auto -8% -2px;
+    height: clamp(34px, 5cqw, 84px);
+    border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+    background: #2f9fdc;
+    box-shadow: 0 -4px 0 rgb(255 255 255 / 0.75);
   }
   .aero-walls,
   .aero-sky {
@@ -175,7 +183,6 @@
     aspect-ratio: 1;
     border-radius: 50%;
     background: radial-gradient(circle, #fff 26%, rgb(255 250 205 / 0.75) 34%, transparent 68%);
-    transform: translate(calc(var(--mx) * -14px), calc(var(--my) * -8px));
   }
   .aero-cloud {
     top: 18%;
@@ -224,14 +231,12 @@
     height: 21%;
     border-radius: 50% 50% 0 0 / 100% 100% 0 0;
     background: linear-gradient(#9be04f, #3f9c34 80%);
-    transform: translateX(calc(var(--mx) * -10px));
   }
   .aero-hill + .aero-hill {
     left: 44%;
     width: 66%;
     height: 27%;
     background: linear-gradient(#c4f464, #58b838 60%, #2b7f2f);
-    transform: translateX(calc(var(--mx) * -20px));
   }
   /* Panneau de verre : reflet courbe en haut, lueur verte en bas. */
   .aero-words,
@@ -467,7 +472,6 @@
     bottom: -4%;
     left: 3%;
     width: 60%;
-    transform: translateX(calc(var(--mx) * 12px));
   }
   .world .aero-lamp {
     bottom: 10%;
@@ -479,14 +483,13 @@
   }
   @keyframes aero-lamp {
     50% {
-      filter: hue-rotate(80deg) brightness(1.12);
+      opacity: 0.72;
     }
   }
   .aero-tank {
     right: 3%;
     bottom: 4%;
     width: 32%;
-    transform: translateX(calc(var(--mx) * 9px));
   }
   .world .aero-tank img {
     position: relative;
@@ -649,7 +652,8 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(40px, 7vh, 72px);
-    padding: clamp(40px, 7vh, 70px) var(--side) clamp(190px, 26cqw, 330px);
+    padding: clamp(40px, 7vh, 70px) var(--side) clamp(150px, 18cqw, 260px);
+    background: linear-gradient(#2f9fdc, #1c86cf 40%, #0d6bb8 75%, #0a4f94);
     isolation: isolate;
     overflow: hidden;
   }
@@ -659,7 +663,7 @@
     position: absolute;
     inset: auto -30px -6px;
     z-index: -1;
-    height: clamp(120px, 15cqw, 210px);
+    height: clamp(90px, 10cqw, 150px);
     background: url('/pages/herbe.webp') 50% 100% / auto 100% repeat-x;
     transform-origin: 50% 100%;
   }
@@ -675,22 +679,8 @@
       transform: skewX(4deg);
     }
   }
-  /* La lisière du tapis, en grande courbe d'herbe. */
-  .aero-body::before {
-    content: '';
-    position: absolute;
-    inset: -2px 0 auto;
-    z-index: -1;
-    height: clamp(50px, 9cqw, 130px);
-    border-radius: 0 0 50% 50% / 0 0 100% 100%;
-    background: linear-gradient(#257a34, #58b43a 70%, #b4ee58);
-    box-shadow: 0 3px 0 rgb(255 255 255 / 0.55);
-  }
   .aero-body > .aero-air {
     z-index: -1;
-  }
-  .aero-body > section:first-child {
-    padding-top: clamp(24px, 6cqw, 90px);
   }
   /* Étiquettes de verre : lisibles sur tout le dégradé. */
   .aero-body > section:not(.w-install) > h2 {
@@ -874,16 +864,15 @@
   .w-olympus {
     --gold: #f0c05a;
     background:
+      radial-gradient(90% 620px at 50% 100%, rgb(150 28 44 / 0.55), transparent),
       url('/pages/marbre.svg') 0 0 / 900px,
-      linear-gradient(#0a0a1e, #15152f 900px, #0b0b16);
+      linear-gradient(#0a0a1e, #15152f 900px, #1b0f22);
     color: #ece5d6;
   }
   .w-olympus p {
     max-width: 58ch;
   }
   .oly-hero {
-    --mx: 0;
-    --my: 0;
     --unit: min(1dvh, 1.7cqw);
     position: relative;
     display: grid;
@@ -891,8 +880,6 @@
     align-content: end;
     min-height: 100dvh;
     padding: calc(var(--unit) * 50) 20px 30px;
-    border-bottom: 4px solid;
-    border-image: linear-gradient(90deg, #5e3a0a, #ffe9a6 30%, #c4872a 52%, #ffe9a6 74%, #5e3a0a) 1;
     overflow: hidden;
     isolation: isolate;
   }
@@ -910,14 +897,13 @@
     content: '';
     position: absolute;
     inset: 40% 0 0;
-    background: linear-gradient(transparent, rgb(8 8 20 / 0.86) 38%, #0a0a18 70%);
+    background: linear-gradient(transparent, rgb(8 8 20 / 0.7) 40%, rgb(8 8 20 / 0.84) 75%, #0a0a18);
   }
   .oly-column {
     position: absolute;
     top: calc(var(--unit) * 15);
     left: 3%;
     width: calc(var(--unit) * 19);
-    transform: translateX(calc(var(--mx) * -16px));
   }
   .oly-column[data-side='right'] {
     right: 3%;
@@ -928,7 +914,6 @@
     left: 20%;
     width: calc(var(--unit) * 10.5);
     filter: brightness(0.72);
-    transform: translateX(calc(var(--mx) * -7px));
   }
   .oly-far[data-side='right'] {
     right: 20%;
@@ -961,7 +946,8 @@
     left: 4%;
     width: 92%;
     margin-bottom: -10%;
-    filter: drop-shadow(0 0 22px rgb(255 140 40 / 0.85));
+    /* Lueur en dégradé : un `filter` serait recalculé à chaque image de la flamme. */
+    background: radial-gradient(closest-side, rgb(255 140 40 / 0.55), transparent);
   }
   .oly-column:nth-child(odd) .oly-flame img {
     animation-delay: -0.4s;
@@ -975,20 +961,21 @@
     aspect-ratio: 262 / 190;
     translate: -50% 0;
   }
-  .oly-guard > img {
+  .oly-guard img {
     position: absolute;
   }
-  .oly-cape {
-    bottom: 0;
-    left: 0;
-    width: 100%;
+  /* Le manteau descend plus bas que l'écran : son rouge n'a pas de bord, il se perd dans l'ombre du sol. */
+  .world .oly-cape {
+    top: 49.47%;
+    left: -15.27%;
+    width: 134.35%;
+    max-width: none;
   }
   .oly-helmet {
     top: 0;
     left: 25%;
     width: 50%;
-    filter: drop-shadow(0 0 30px rgb(255 190 80 / 0.42)) drop-shadow(0 12px 8px rgb(0 0 0 / 0.7));
-    transform: translate(calc(var(--mx) * 22px), calc(var(--my) * 8px)) rotate(calc(var(--mx) * 7deg));
+    background: radial-gradient(closest-side, rgb(255 190 80 / 0.34), transparent);
     transform-origin: 50% 90%;
   }
   .oly-spear {
@@ -1182,7 +1169,7 @@
     left: 27%;
     width: calc(var(--unit) * 17);
     fill: #f4f1ff;
-    filter: drop-shadow(0 0 18px #8fa0ff);
+    background: radial-gradient(closest-side, rgb(143 160 255 / 0.5), transparent);
     opacity: 0;
   }
   .oly-storm svg + svg {
@@ -1218,6 +1205,8 @@
     display: grid;
     gap: clamp(38px, 6vh, 64px);
     padding: clamp(32px, 5vh, 54px) var(--side) 100px;
+    /* Même noir que le bas de l'arène : on passe de l'une à l'autre sans ligne. */
+    background: linear-gradient(#0a0a18, transparent 420px);
   }
   .w-olympus h2 {
     font-size: clamp(1.7rem, 3.2vw, 2.5rem);
@@ -1345,6 +1334,7 @@
     .oly-hero {
       --unit: 1.55cqw;
       padding-top: calc(var(--unit) * 52);
+      padding-bottom: 104px;
     }
     .oly-column {
       left: -7%;
@@ -2244,12 +2234,6 @@
     overflow: visible;
   }
   .town {
-    --camera: -1000px;
-    --far: -150px;
-    --x: 20cqw;
-    --pose: 0;
-    --side: 1;
-    --bob: 0%;
     --street: 66dvh;
     position: relative;
   }
@@ -2312,7 +2296,7 @@
       0 0 40px 12px rgb(255 232 170 / 0.42),
       0 0 120px 50px rgb(255 232 170 / 0.16);
   }
-  /* La rue fait 4560 × 560 : sa hauteur règle tout, sa largeur suit. `--camera` vient de About.tsx. */
+  /* La rue fait 4560 × 560 : sa hauteur règle tout, sa largeur suit. About.tsx la fait défiler. */
   .town-street {
     position: absolute;
     bottom: 0;
@@ -2320,7 +2304,7 @@
     width: calc(var(--street) * 4560 / 560);
     height: var(--street);
     background: url('/pages/rue.webp') 0 0 / 100% 100%;
-    transform: translate3d(var(--camera), 0, 0);
+    transform: translate3d(-1000px, 0, 0);
     will-change: transform;
   }
   .world .town-far {
@@ -2332,7 +2316,7 @@
     height: 40dvh;
     object-fit: cover;
     object-position: 0 100%;
-    transform: translate3d(var(--far), 0, 0);
+    transform: translate3d(-150px, 0, 0);
   }
   /* Fenêtres : la même rue, lumières seules, en vingt-quatre tranches fondues l'une dans l'autre. */
   .town-lit {
@@ -2427,7 +2411,7 @@
       transform: scaleX(-1);
     }
   }
-  /* Le promeneur : attrapé, il se penche ; `--pose` choisit l'image du pas. */
+  /* Le promeneur. About.tsx écrit sa place, son sens et l'image du pas. */
   .town-walker {
     position: absolute;
     bottom: calc(var(--street) * 0.075);
@@ -2436,7 +2420,7 @@
     width: calc(var(--street) * 0.36);
     margin-left: calc(var(--street) * -0.18);
     border-radius: 20px;
-    transform: translate3d(var(--x), var(--bob), 0);
+    transform: translate3d(20cqw, 0, 0);
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -2448,10 +2432,6 @@
   }
   .town-body {
     pointer-events: none;
-    transform: scaleX(var(--side));
-  }
-  .town-body img {
-    transform: translateX(calc(var(--pose) * -12.5%));
   }
   .town-hint {
     position: absolute;
@@ -2494,35 +2474,24 @@
       transform: translateX(16px);
     }
   }
-  /* Plan du village : quatre plaques de rue. */
-  .town-map {
+  /* Deux flèches, une de chaque côté de lui : elles le suivent. */
+  .town-steps {
     position: absolute;
-    bottom: 18px;
-    left: 50%;
+    bottom: calc(var(--street) * 0.32);
+    left: 0;
     z-index: 4;
-    display: flex;
-    gap: 8px;
-    translate: -50% 0;
+    transform: translate3d(20cqw, 0, 0);
   }
-  .town-map button {
-    min-height: 46px;
-    padding: 4px 18px 6px;
-    border-radius: 8px;
-    background: linear-gradient(#24407c, #182a58);
-    box-shadow:
-      inset 0 0 0 2px #dfe6ff,
-      0 5px 9px rgb(6 6 30 / 0.6);
-    color: #fff;
-    font-weight: 700;
-    line-height: 1.15;
-    white-space: nowrap;
+  .town-steps .arrow {
+    position: absolute;
+    top: 0;
+    left: calc(var(--street) * 0.13);
+    width: clamp(46px, 4.4vw, 68px);
+    translate: 0 -50%;
   }
-  .town-map button[aria-current] {
-    background: linear-gradient(#ffe08a, #f0a93a);
-    box-shadow:
-      inset 0 0 0 2px #7a3f12,
-      0 5px 9px rgb(6 6 30 / 0.6);
-    color: #3a1a08;
+  .town-steps .arrow-left {
+    right: calc(var(--street) * 0.13);
+    left: auto;
   }
   .town-place {
     position: relative;
@@ -2598,7 +2567,7 @@
   }
   @media (scripting: none) {
     .town-walker,
-    .town-map {
+    .town-steps {
       display: none;
     }
   }
@@ -2632,7 +2601,7 @@
       top: 47%;
       right: 9%;
     }
-    /* La rue remonte : les boutons se posent sur les pavés, sous les pieds du promeneur. */
+    /* La rue remonte : la languette du bouton Home se pose sous les pieds du promeneur. */
     .town-street {
       bottom: 92px;
     }
@@ -2662,20 +2631,8 @@
     .town-walker {
       bottom: calc(92px + var(--street) * 0.06);
     }
-    .town-map {
-      right: 12px;
-      bottom: 12px;
-      left: 88px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      translate: none;
-    }
-    .town-map button {
-      min-height: 44px;
-      padding-inline: 6px;
-      font-size: 0.98rem;
-      white-space: normal;
+    .town-steps {
+      bottom: calc(92px + var(--street) * 0.31);
     }
     .town-hint {
       translate: -24% 0;

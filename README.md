@@ -72,7 +72,9 @@ cd video; npm install
 npm run studio                   # aperçu en direct
 npm run render -- studoo         # rend public/films/studoo.* ; sans nom, tous les films (environ cinq minutes)
 npm run render -- --pages rue    # décors des pages et fonds de chaîne, public/pages et public/bandes
-npm run titres                   # noms des chaînes en tracés fixes, public/titres
+npm run render -- --hauts lab    # seulement le film vertical, pour les téléphones (public/films/lab-haut.*)
+npm run render -- --compresser   # compresse à nouveau sans redessiner
+npm run titres                   # noms des chaînes : tracés des miniatures et logos peints des lancements, public/titres
 ```
 
 Il faut `ffmpeg` dans le PATH. Remotion est gratuit pour une personne seule ou une petite entreprise.

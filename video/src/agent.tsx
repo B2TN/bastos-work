@@ -388,4 +388,5 @@ export const agent: Show = {
   look: { font: 'righteous', size: 46, f: ['#fff3c8', '#ffc14d', '#f08a24'], edge: '#0a3a3c', spacing: 1 },
   Hero,
   shots: [Tools, Approve],
+  frames: [{ w: 320 }, { x: 262, w: 350 }, { x: 255, w: 350 }],
 };

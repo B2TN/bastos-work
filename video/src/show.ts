@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import type { Lettering } from './kit';
+import type { Frame, Lettering } from './kit';
 
 export type Lang = 'fr' | 'en';
 export interface Show {
@@ -12,4 +12,6 @@ export interface Show {
   Opening?: (props: { t: number }) => ReactNode;
   /** Deux autres scènes de 4,5 s ; le site affiche une phrase sous chacune. */
   shots: [(props: { t: number }) => ReactNode, (props: { t: number }) => ReactNode];
+  /** Cadrage des trois scènes dans le film vertical, quand le milieu de l'image ne suffit pas. */
+  frames?: [Frame?, Frame?, Frame?];
 }

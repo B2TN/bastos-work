@@ -1,4 +1,5 @@
-import { expect, opened, paths, test, tile } from './helpers';
+import { channels } from '../../src/data/channels';
+import { expect, opened, paths, ready, test, tile } from './helpers';
 
 test('aucune page ne déborde en largeur', async ({ page }) => {
   for (const width of [320, 412]) {
@@ -45,17 +46,57 @@ test('deux colonnes, barre toujours visible, position gardée au retour', async 
   expect(before).toBe(60);
   await expect(page.locator('.bar')).toBeInViewport({ ratio: 1 });
   await page.screenshot({ path: 'test-results/captures/menu-mobile.png' });
-  // Premier appui : le nom seulement. Deuxième appui : la chaîne s'ouvre.
-  const gunbam = tile(page, 'gunbam-evolution');
-  await gunbam.tap();
-  await expect(gunbam.locator('.tile-label')).toHaveCSS('opacity', '1');
-  await expect(page).toHaveURL('/');
-  // Playwright fait défiler la page s'il touche une case encore en mouvement : on attend la fin du rebond.
-  await page.waitForTimeout(600);
-  await gunbam.tap();
+  // Un seul appui : le nom est déjà dans l'image.
+  await tile(page, 'gunbam-evolution').tap();
   await opened(page);
   await page.screenshot({ path: 'test-results/captures/chaine-mobile.png' });
   await page.getByRole('link', { name: 'Menu', exact: true }).tap();
   await expect(page).toHaveURL('/');
   expect(await page.evaluate(() => scrollY)).toBe(before);
+});
+
+test('lancement : film vertical plein écran, logo entier, zapping au doigt', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const { slug, film } of channels) {
+    await page.goto(`/chaine/${slug}`);
+    const video = page.locator('.launch-film video');
+    await expect
+      .poll(() => video.evaluate((element: HTMLVideoElement) => element.currentTime), { message: slug })
+      .toBeGreaterThan(0);
+    const [name, ratio] = await video.evaluate((element: HTMLVideoElement) => [
+      element.currentSrc,
+      element.videoWidth / element.videoHeight,
+    ]);
+    expect(name).toContain(`/films/${film}-haut.`);
+    expect(ratio).toBeCloseTo(9 / 16, 1);
+    const box = (await page.locator('.launch-film').boundingBox())!;
+    expect(box.x, slug).toBeLessThanOrEqual(0);
+    expect(box.width, slug).toBeGreaterThanOrEqual(390);
+    expect(box.y + box.height, slug).toBeGreaterThan(740);
+    // Au repos, aucune lettre ne sort de l'écran.
+    const logo = (await page.locator('.logo').boundingBox())!;
+    expect(logo.x, slug).toBeGreaterThanOrEqual(0);
+    expect(logo.x + logo.width, slug).toBeLessThanOrEqual(390);
+  }
+  await ready(page);
+  await page.evaluate(() => {
+    const target = document.querySelector('.launch')!;
+    const send = (type: string, clientX: number) =>
+      target.dispatchEvent(
+        new PointerEvent(type, {
+          bubbles: true,
+          isPrimary: true,
+          pointerId: 7,
+          pointerType: 'touch',
+          clientX,
+          clientY: 400,
+        }),
+      );
+    // Un doigt simulé n'est pas « actif » : on ne peut pas le capturer.
+    Element.prototype.setPointerCapture = () => {};
+    send('pointerdown', 300);
+    for (const x of [270, 220, 160]) send('pointermove', x);
+    send('pointerup', 160);
+  });
+  await expect(page).toHaveURL(`/chaine/${channels[0]!.slug}`);
 });

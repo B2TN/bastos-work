@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
+import { animate, settle } from '@/lib/frame';
 import { motionReduced, usePrefs } from '@/lib/prefs';
 import { atRest, spring, stepSpring } from '@/lib/spring';
 
@@ -14,7 +15,8 @@ const TEXT =
  * Main tenue comme une télécommande à pointeur : elle suit avec un peu de retard, penche avec la vitesse
  * et se pose avec un léger rebond. Le clic, lui, reste au pixel : c'est toujours le vrai pointeur qui vise,
  * et la main le rejoint d'un coup dès que l'on appuie.
- * Avant le premier mouvement, `cursor: url()` (globals.css) montre déjà la même main : jamais de flèche.
+ * Une seule main à la fois : tant que la page se charge, celle de `cursor: url()` (globals.css) ; dès que ce
+ * composant est là, le pointeur du système est masqué partout et seule la main dessinée reste.
  */
 export function HandCursor() {
   return usePrefs().cursor ? <Hand /> : null;
@@ -31,15 +33,11 @@ function Hand() {
     const [x, y, tilt, press] = [spring(), spring(), spring(), spring(1)];
     let pressed = false;
     let shown = false;
-    let frame = 0;
-    let last = 0;
 
     const draw = () => {
       element.style.transform = `translate3d(${x.value.toFixed(2)}px, ${y.value.toFixed(2)}px, 0) rotate(${tilt.value.toFixed(2)}deg) scale(${press.value.toFixed(3)})`;
     };
-    const tick = (now: number) => {
-      const seconds = last ? (now - last) / 1000 : 1 / 60;
-      last = now;
+    const tick = (seconds: number) => {
       stepSpring(x, goal.x, 0.13, 0.72, seconds);
       stepSpring(y, goal.y, 0.13, 0.72, seconds);
       // La main penche dans le sens du geste, comme un poignet qui traîne derrière.
@@ -48,15 +46,9 @@ function Hand() {
       const grip = pressed ? 0.86 : element.hasAttribute('data-over') ? 1.08 : 1;
       stepSpring(press, grip, 0.2, 0.5, seconds);
       draw();
-      const still = atRest(x, goal.x) && atRest(y, goal.y) && atRest(tilt, 0) && atRest(press, grip, 0.002);
-      if (still) {
-        frame = 0;
-        last = 0;
-      } else frame = requestAnimationFrame(tick);
+      return !(atRest(x, goal.x) && atRest(y, goal.y) && atRest(tilt, 0) && atRest(press, grip, 0.002));
     };
-    const wake = () => {
-      frame ||= requestAnimationFrame(tick);
-    };
+    const wake = () => animate(tick);
     /** Rejoint le vrai pointeur sans délai. */
     const land = () => {
       [x.value, y.value] = [goal.x, goal.y];
@@ -67,18 +59,22 @@ function Hand() {
       shown = false;
       element.removeAttribute('data-visible');
     };
+    /** Barre de défilement, au bord droit : le navigateur y montre toujours sa flèche, la main s'efface. */
+    const onScrollbar = (event: PointerEvent) => {
+      if (event.clientX < innerWidth - 24) return false;
+      const scroller = document.querySelector('.screen-scroll') ?? document.documentElement;
+      return event.clientX >= scroller.clientWidth;
+    };
 
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === 'touch') {
         hide();
-        html.removeAttribute('data-hand');
         return;
       }
       [goal.x, goal.y] = [event.clientX, event.clientY];
       const under = event.target instanceof Element ? event.target : null;
-      html.setAttribute('data-hand', '');
       element.toggleAttribute('data-over', Boolean(under?.closest(TARGET)));
-      if (under?.closest(TEXT)) return hide();
+      if (under?.closest(TEXT) || onScrollbar(event)) return hide();
       if (!shown || motionReduced()) land();
       if (!shown) {
         shown = true;
@@ -103,19 +99,30 @@ function Hand() {
       element.removeAttribute('data-pressed');
       if (shown && !motionReduced()) wake();
     };
+    // Un lien ou une image « emporté » par un geste vif : le navigateur traînerait une copie, sous sa propre flèche.
+    const noGhost = (event: DragEvent) => event.preventDefault();
+    const onOut = (event: PointerEvent) => {
+      if (!event.relatedTarget) hide();
+    };
+    // Posé avant le premier mouvement : quand la main dessinée arrive, l'autre a déjà disparu.
+    html.setAttribute('data-hand', '');
     const options = { passive: true, capture: true } as const;
     window.addEventListener('pointermove', onMove, options);
     window.addEventListener('pointerdown', onDown, options);
     window.addEventListener('pointerup', onUp, options);
     window.addEventListener('pointercancel', onUp, options);
-    html.addEventListener('pointerleave', hide);
+    window.addEventListener('pointerout', onOut, options);
+    window.addEventListener('dragstart', noGhost);
+    window.addEventListener('blur', hide);
     return () => {
-      cancelAnimationFrame(frame);
+      settle(tick);
       window.removeEventListener('pointermove', onMove, options);
       window.removeEventListener('pointerdown', onDown, options);
       window.removeEventListener('pointerup', onUp, options);
       window.removeEventListener('pointercancel', onUp, options);
-      html.removeEventListener('pointerleave', hide);
+      window.removeEventListener('pointerout', onOut, options);
+      window.removeEventListener('dragstart', noGhost);
+      window.removeEventListener('blur', hide);
       html.removeAttribute('data-hand');
     };
   }, []);

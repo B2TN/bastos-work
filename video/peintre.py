@@ -194,10 +194,14 @@ class Painter:
         relief = np.zeros_like(smooth)
         relief[1:-1, 1:-1] = smooth[2:, 2:] - smooth[:-2, :-2]
         shade = np.clip(1 + (relief * 0.62 + self.weave * 0.022) * self.dose**0.7, 0.72, 1.32)[..., None]
+        # Dans le noir, éclaircir de quelques pour cent ne se voit pas : la crête des touches y accroche un peu de lumière.
+        luma = out @ np.array([0.299, 0.587, 0.114], np.float32)
+        glint = (np.clip(relief, -0.12, 0.2) * 0.34 * np.clip(1 - luma * 1.9, 0, 1) * self.dose)[..., None]
+        out = out + glint * (0.35 + out / np.maximum(out.max(axis=2, keepdims=True), 0.08))
         return (np.clip(out * shade, 0, 1) * 255 + 0.5).astype(np.uint8)
 
 
-def read(path):
+def read(path, W, H):
     raw = subprocess.run(
         ['ffmpeg', '-v', 'error', '-i', path, '-vf', f'scale={W}:{H}', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-'],
         capture_output=True, check=True).stdout
@@ -230,17 +234,19 @@ def main():
     parser.add_argument('sortie')
     parser.add_argument('--boucle', action='store_true', help='reprendre la peinture de la fin pour fermer la boucle')
     parser.add_argument('--dose', type=float, default=0.62)
+    parser.add_argument('--haut', action='store_true', help='film vertical, en 720 × 1280')
     args = parser.parse_args()
     cv2.setNumThreads(1)  # plusieurs peintres tournent côte à côte
     if args.entree.endswith('.png'):
         return still(args.entree, args.sortie, args.dose)
-    frames = read(args.entree)
-    painter = Painter(dose=args.dose)
+    size = (H, W) if args.haut else (W, H)
+    frames = read(args.entree, *size)
+    painter = Painter(*size, dose=args.dose)
     if args.boucle and len(frames) > 1:
         for frame in frames:
             painter.paint(frame)
     pipe = subprocess.Popen(
-        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{W}x{H}', '-r', str(FPS), '-i', '-',
+        ['ffmpeg', '-v', 'error', '-y', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{size[0]}x{size[1]}', '-r', str(FPS), '-i', '-',
          *(['-c:v', 'libx264rgb', '-crf', '6', '-preset', 'veryfast'] if len(frames) > 1 else ['-frames:v', '1']), args.sortie],
         stdin=subprocess.PIPE)
     for frame in frames:
