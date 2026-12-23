@@ -228,7 +228,12 @@ test('curseur main : une seule main, en retard puis exacte, texte dans les champ
   await ready(page);
   const cursors = () =>
     page.evaluate(() => [
-      ...new Set([...document.querySelectorAll('body *')].map((element) => getComputedStyle(element).cursor)),
+      // Les <source> d'une vidéo ne sont jamais affichées : elles n'ont pas de style.
+      ...new Set(
+        [...document.querySelectorAll('body :not(source)')].map(
+          (element) => getComputedStyle(element).cursor,
+        ),
+      ),
     ]);
   for (const cursor of await cursors()) expect(cursor).toContain('/curseur/main');
   for (const name of ['main', 'main-appui', 'petite', 'petite-appui'])
@@ -249,12 +254,11 @@ test('curseur main : une seule main, en retard puis exacte, texte dans les champ
   // La main dessinée est alors la seule visible.
   expect(await cursors()).toEqual(['none']);
   // Elle traîne derrière un geste vif, puis se pose pile dessus.
-  const late = await page.evaluate(async () => {
+  const late = await page.evaluate(() => {
     const element = document.querySelector('.hand')!;
     window.dispatchEvent(
       new PointerEvent('pointermove', { clientX: 900, clientY: 500, pointerType: 'mouse' }),
     );
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     return 900 - new DOMMatrix(getComputedStyle(element).transform).e;
   });
   expect(late).toBeGreaterThan(20);

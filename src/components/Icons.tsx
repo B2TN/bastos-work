@@ -60,16 +60,23 @@ export const HouseIcon = () => (
   </svg>
 );
 
-const B =
-  'M14 8H35C47 8 53 14 53 22.500 53 27.500 50.500 31 46.500 33 52 35 55.500 39.500 55.500 45.500 55.500 55 48 60 37 60H14ZM25 17V26H38C43 26 43 17 38 17ZM26 39L34 45.500 26 52H38C46 52 46 39 38 39Z';
+const HELLO =
+  'M62 12A24 24 0 0 1 86 36V104C100 96 116 92 134 92A76 76 0 0 1 134 244C80 244 38 212 38 160V36A24 24 0 0 1 62 12ZM112 138A12 15 0 1 0 112 168A12 15 0 1 0 112 138ZM164 138A12 15 0 1 0 164 168A12 15 0 1 0 164 138ZM104 186A6 6 0 0 1 115 183C124 199 152 199 161 183A6 6 0 0 1 172 186C162 216 114 216 104 186Z';
 /**
- * Marque de bastos.work : un B dont le ventre du haut est un écran, celui du bas un chevron de terminal.
- * Même tracé que public/favicon.svg et que MARK dans video/src/about.tsx.
+ * Marque de bastos.work : un petit personnage qui lève le bras pour saluer, et dont le corps est un b.
+ * Même tracé que public/favicon.svg, la piste E de logos/planche.mjs et MARK dans video/src/about.tsx.
  */
 export function Mark({ size = 64 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true" focusable="false" className="mark">
-      <path d={B} fillRule="evenodd" fill="currentColor" />
+    <svg
+      width={size}
+      height={size}
+      viewBox="4 8 240 240"
+      aria-hidden="true"
+      focusable="false"
+      className="mark"
+    >
+      <path d={HELLO} fillRule="evenodd" fill="currentColor" />
     </svg>
   );
 }

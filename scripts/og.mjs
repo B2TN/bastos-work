@@ -33,7 +33,7 @@ for (const slug of slugs) {
 }
 await page.setViewportSize({ width: 180, height: 180 });
 await page.setContent(
-  `<body style="margin:0;padding:22px;background:linear-gradient(#12507a,#0b2c4c)">${await readFile('public/favicon.svg', 'utf8')}</body>`,
+  `<body style="margin:0;padding:22px;background:linear-gradient(#fff6e6,#ffdfb0)">${await readFile('public/favicon.svg', 'utf8')}</body>`,
 );
 await page.screenshot({ path: 'public/apple-touch-icon.png' });
 await browser.close();

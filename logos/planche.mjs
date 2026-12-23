@@ -1,7 +1,7 @@
 /**
  * Cinq pistes de logo, deuxième série : écrit un SVG noir, un en couleur et un avec le nom, puis la planche logos/planche.png.
  * Les versions en couleur et avec le nom vont dans public/logos : la page « Ce site » les montre.
- * Rien ici n'est utilisé par le site : le logo en place ne change pas tant qu'une piste n'est pas choisie.
+ * La piste E, « Bonjour », a été choisie : c'est le logo du site.
  *
  *   node logos/planche.mjs
  */
@@ -141,7 +141,7 @@ const card = (logo, index) => `<article>
     <span class="inv">${logo.blanc}</span><span class="col">${logo.couleur}</span></div>
   <div class="cap"><i style="width:64px">64</i><i style="width:32px">32</i><i style="width:16px">16</i><i style="width:88px">inversé</i><i style="width:88px">couleur</i></div>
   <div class="nom">${logo.nom}</div>
-  <h2>${'ABCDE'[index]}. ${logo.name}${logo.id.startsWith('a') ? ' <b>conseillé</b>' : ''}</h2></article>`;
+  <h2>${'ABCDE'[index]}. ${logo.name}${logo.id.startsWith('e') ? ' <b>choisi</b>' : ''}</h2></article>`;
 const html = `<!doctype html><meta charset="utf-8"><style>
 *{margin:0;box-sizing:border-box}body{width:2000px;padding:56px;background:#e8e9e6;color:#14181d;font:500 21px/1.4 "Segoe UI",sans-serif}
 h1{font-size:44px;margin-bottom:6px}main{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:22px;margin-top:34px}
@@ -150,7 +150,7 @@ article{background:#fff;padding:26px 24px 30px}.big{height:270px;display:grid;pl
 .inv,.col{width:88px;height:88px;padding:14px}.inv{background:#14181d;margin-left:4px}.col{background:#f1f2ef}
 .cap{display:flex;gap:12px;font-size:14px;color:#555;margin-top:6px}.cap i{font-style:normal;text-align:center}
 .nom{height:70px;margin:22px 0 16px;display:flex;align-items:center}.nom svg{width:100%;max-height:64px}h2{font-size:27px;margin-bottom:6px}h2 b{padding:2px 10px 4px;background:#14181d;color:#fff;font-size:17px;vertical-align:4px}
-</style><h1>bastos.work : cinq pistes de logo</h1><p>Noir d’abord, puis 64, 32 et 16 pixels, inversé, en couleur, et avec le nom. Le logo actuel reste en place.</p><main>${files.map(card).join('')}</main>`;
+</style><h1>bastos.work : cinq pistes de logo</h1><p>Noir d’abord, puis 64, 32 et 16 pixels, inversé, en couleur, et avec le nom. « Bonjour » est le logo du site.</p><main>${files.map(card).join('')}</main>`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 2000, height: 900 } });
 await page.setContent(html);

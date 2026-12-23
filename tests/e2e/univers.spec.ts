@@ -52,7 +52,8 @@ test('À propos : le promeneur se tire, se pilote au clavier et aux boutons', as
   await page.getByRole('button', { name: 'La maison' }).click();
   await at('La maison');
   await page.mouse.move(700, 300);
-  for (let i = 0; i < 3; i++) await page.mouse.wheel(0, 160);
+  // Un cran de molette, un lieu.
+  await page.mouse.wheel(0, 100);
   await at('L’école');
 });
 
@@ -82,10 +83,10 @@ test('Aero : toutes les captures du dépôt, et une télé que l’on zappe', as
   await expect(screen).toHaveAttribute('src', shots[now]!.src);
 });
 
-test('Ce site : cinq logos à l’essai, une idée chacun, une seule recommandation', async ({ page }) => {
+test('Ce site : cinq pistes de logo, une idée chacune, une seule choisie', async ({ page }) => {
   await page.goto('/chaine/ce-site/details');
   await expect(page.locator('.kit-logos li')).toHaveCount(5);
-  await expect(page.locator('.kit-logos em')).toHaveCount(1);
+  await expect(page.locator('.kit-logos em')).toHaveText(['choisi']);
   for (const image of await page.locator('.kit-logos img').all())
     expect((await page.request.get((await image.getAttribute('src'))!)).status()).toBe(200);
   await page.getByRole('button', { name: /^B\./ }).click();

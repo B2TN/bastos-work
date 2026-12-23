@@ -92,7 +92,7 @@ const STEPS: { name: Localized; text: Localized }[] = [
   },
 ];
 
-/** Cinq pistes, dessinées par logos/planche.mjs. Le logo en place ne change pas tant qu'aucune n'est choisie. */
+/** Cinq pistes, dessinées par logos/planche.mjs. La dernière, « Bonjour », est le logo du site. */
 const LOGOS: { file: string; width: number; name: Localized; idea: Localized }[] = [
   {
     file: 'a-main',
@@ -192,11 +192,11 @@ export function Site({ channel, lang }: WorldProps) {
         </p>
       </section>
       <section aria-labelledby="logos-title" className="kit-logos">
-        <h2 id="logos-title">{fr ? 'Cinq logos à l’essai' : 'Five logos on trial'}</h2>
+        <h2 id="logos-title">{fr ? 'Le logo, choisi parmi cinq' : 'The logo, picked from five'}</h2>
         <p>
           {fr
-            ? 'Le B d’aujourd’hui reste en place en attendant le choix.'
-            : 'Today’s B stays in place until one is chosen.'}
+            ? 'Cinq dessins, une seule contrainte : que l’on y lise un b, même en tout petit.'
+            : 'Five drawings, one constraint: you must read a b, even at a tiny size.'}
         </p>
         <ol>
           {LOGOS.map(({ file, width, name, idea }, index) => (
@@ -221,7 +221,7 @@ export function Site({ channel, lang }: WorldProps) {
               {/* eslint-enable @next/next/no-img-element */}
               <h3>
                 {'ABCDE'[index]}. {name[lang]}
-                {index ? null : <em>{fr ? 'conseillé' : 'recommended'}</em>}
+                {file === 'e-bonjour' ? <em>{fr ? 'choisi' : 'chosen'}</em> : null}
               </h3>
               <p>{idea[lang]}</p>
             </li>
@@ -229,8 +229,8 @@ export function Site({ channel, lang }: WorldProps) {
         </ol>
         <p>
           {fr
-            ? 'Pourquoi la main : c’est le premier objet que l’on voit bouger ici, elle se lit comme une lettre et tient dans un onglet.'
-            : 'Why the hand: it is the first thing you see move here, it reads as a letter and it holds up in a browser tab.'}
+            ? '« Bonjour » vous salue maintenant dans l’onglet du navigateur, sur les cases vides du menu et au démarrage des chaînes.'
+            : '“Hello” now greets you in the browser tab, on the empty menu tiles and when a channel starts.'}
         </p>
       </section>
       <End channel={channel} lang={lang} />

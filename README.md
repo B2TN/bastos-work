@@ -81,9 +81,9 @@ Il faut `ffmpeg` dans le PATH. Remotion est gratuit pour une personne seule ou u
 
 `src/lib/music.ts` contient la partition et les instruments ; le navigateur joue tout en direct. `npm run musique` en écrit une version WAV à écouter, avec ses mesures (durée, niveau, clics).
 
-## Logos proposés
+## Logo
 
-`logos/planche.png` montre cinq pistes, visibles aussi sur la page « Ce site » (`public/logos`). Le logo en place ne change pas. `node logos/planche.mjs` refait la planche et les SVG.
+`logos/planche.png` montre cinq pistes, visibles aussi sur la page « Ce site » (`public/logos`). La piste E, « Bonjour », est le logo du site : son tracé est repris dans `public/favicon.svg`, `Icons.tsx`, `globals.css` (cases vides) et `video/src/about.tsx`. `node logos/planche.mjs` refait la planche et les SVG.
 
 ## Structure
 

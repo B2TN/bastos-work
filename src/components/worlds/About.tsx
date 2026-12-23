@@ -141,7 +141,8 @@ export function About({ title, lead, lang }: { title: string; lead: string; lang
       const pixels = (event.deltaY || event.deltaX) * (event.deltaMode === 1 ? 30 : 1);
       go(w.goal + clamp(pixels, -160, 160) / 420);
       clearTimeout(settle);
-      settle = setTimeout(() => go(Math.round(w.goal)), 220);
+      // Un seul cran de molette suffit pour avancer d'un lieu : sans cet élan, il revenait sur ses pas.
+      settle = setTimeout(() => go(Math.round(w.goal + Math.sign(pixels) * 0.35)), 220);
     };
     window.addEventListener('resize', onResize);
     element.addEventListener('wheel', onWheel, { passive: false });

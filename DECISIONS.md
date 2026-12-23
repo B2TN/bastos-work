@@ -39,7 +39,7 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 
 - Thème clair par défaut ; « Nuit » et « Système » dans les paramètres.
 - **Musique active dès la première visite, volume 50.** Le bouton « Allumer » est le geste que les navigateurs exigent avant tout son. Sur un lien direct vers une chaîne, elle part au premier clic, toucher ou appui de touche. Un fichier silencieux (`silence.wav`) sert à savoir si le son est permis : ouvrir le moteur audio pour rien figeait un téléphone lent. Seuls les réglages changés par le visiteur sont enregistrés.
-- **Cases vides** : un logement creusé, gris, marqué d'un B en relief. Sur téléphone, une seule est gardée, pour finir la dernière ligne.
+- **Cases vides** : un logement creusé, gris, marqué du petit b « Bonjour » en creux. Sur téléphone, une seule est gardée, pour finir la dernière ligne.
 - **Horloge écrite avant le premier affichage** par un court script placé juste après elle, autorisé par son empreinte dans la CSP. C'était aussi la cause de la lenteur mobile : l'horloge, plus grand élément de l'écran, attendait tout le JavaScript. Les noms de jours et de mois sont écrits dans le code : le premier appel à `Intl` bloquait un téléphone lent.
 - **Miniatures mises en route une seconde après l'activation de la page**, seulement si elles sont à l'écran. Elles s'arrêtent hors écran, derrière une chaîne ouverte, dans un onglet caché et si les animations sont réduites ; l'image d'attente reste alors affichée.
 - **L'heure et la date tiennent sous le trait bleu**, quelle que soit la taille d'écran.
@@ -56,7 +56,7 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 - **Ouverture : un vrai zoom.** L'image que la case montre à cet instant grandit jusqu'à la place exacte du film, puis le film apparaît dessus. Pas de blanc : on passe par un écran de télé éteint.
 - **Direction artistique** : voir [DESIGN.md](DESIGN.md). Un cadre commun, la console, et un univers par page lancée. Les onze familles de polices des univers ne sont pas préchargées : une page n'en télécharge que deux.
 - **Outils d'audit.** Impeccable pour détecter, antislop comme seule porte de sortie. Taste n'a servi que par ses règles écrites : ses scripts, trop volumineux pour être relus, n'ont pas été lancés.
-- **Logo.** Le B reste en place. Cinq nouvelles pistes, qui remplacent les cinq premières, sont montrées sur la page « Ce site » ; la main est conseillée.
+- **Logo.** « Bonjour » (piste E), choisi par Emmanuel le 23 décembre 2026 : un petit personnage qui salue et forme un b, orange `#e4570f`. Icône d'onglet, cases vides, écran de démarrage, capot de la console. La miniature « Ce site », validée telle quelle, garde l'ancien B sur son capot.
 - **Effet télévision** : lignes de balayage, grille de phosphore, neige, bande qui descend, bords sombres et coins arrondis. Quatre dosages dans les paramètres, « Léger » au départ. À pleine force sur les illustrations, plus discret sur le reste de l'écran pour garder les petits textes nets. Les franges rouges et bleues ont été retirées. Sur téléphone et avec les animations réduites, il reste fixe. Les tests d'accessibilité mesurent les contrastes effet éteint, car aucun outil ne sait les mesurer à travers un calque.
 - **Musique** : trente-deux mesures originales à 76 à la minute, soit 101 secondes avant de revenir au début. Nappes, lames douces et clochettes, avec beaucoup d'air. Tout est synthétisé, sans fichier audio.
 - **Échap** ferme la page depuis une case, un choix ou le volume. Dans un champ de texte, il quitte d'abord la saisie.

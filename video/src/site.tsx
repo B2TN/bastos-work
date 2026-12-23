@@ -167,8 +167,8 @@ export const Open = ({ t, still = false }: { t: number; still?: boolean }) => (
         <R x={-56} y={-66} w={112} h={132} r={14} f={['#fdfdfb', '#e4e8ea', '#b9c1c6']} />
         <R x={-40} y={40} w={80} h={7} r={3.5} f={['#59636c', '#2b3138']} />
       </Grain>
-      <G x={-13} y={-30} s={0.86}>
-        <path d={MARK} fill="#aeb8be" />
+      <G x={-13} y={-30} s={0.22}>
+        <path d={MARK} fill="#aeb8be" fillRule="evenodd" />
       </G>
     </G>
     <rect x={104} y={92} width={282} height={148} rx={18} fill="#04141c" opacity="0.6" filter="url(#soft)" />
