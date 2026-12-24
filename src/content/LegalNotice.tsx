@@ -85,9 +85,9 @@ export function LegalNotice({ lang }: { lang: Lang }) {
         <p>
           Olympus Overlay n’est ni approuvé ni sponsorisé par Riot Games ; League of Legends est une marque de
           Riot Games, Inc. Roblox est une marque de Roblox Corporation. Android TV et Google Drive sont des
-          marques de Google LLC, Fire TV est une marque d’Amazon.com, Inc., Windows et Azure sont des marques
-          de Microsoft Corporation. Toutes les marques citées appartiennent à leurs propriétaires et ne
-          servent qu’à décrire les projets.
+          marques de Google LLC, Fire TV est une marque d’Amazon.com, Inc., Windows est une marque de
+          Microsoft Corporation. Toutes les marques citées appartiennent à leurs propriétaires et ne servent
+          qu’à décrire les projets.
         </p>
         <h2>Crédits</h2>
         <ul>
@@ -152,7 +152,7 @@ export function LegalNotice({ lang }: { lang: Lang }) {
       <p>
         Olympus Overlay is not endorsed or sponsored by Riot Games; League of Legends is a trademark of Riot
         Games, Inc. Roblox is a trademark of Roblox Corporation. Android TV and Google Drive are trademarks of
-        Google LLC, Fire TV is a trademark of Amazon.com, Inc., Windows and Azure are trademarks of Microsoft
+        Google LLC, Fire TV is a trademark of Amazon.com, Inc., Windows is a trademark of Microsoft
         Corporation. All trademarks belong to their owners and are only used to describe the projects.
       </p>
       <h2>Credits</h2>

@@ -10,7 +10,7 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 
 ## Contenus
 
-- **Studoo** suit le README du projet : Microsoft Azure, et Gemini seulement avec la clé personnelle d'un élève. Le lien ouvre `studoo.bastos.work` depuis le 24/12/2026 ; avant, `studoo-app.vercel.app`, qui répond encore. `studoo.vercel.app`, affiché sur GitHub, renvoie une erreur 404.
+- **Studoo** suit sa page RGPD, https://studoo.bastos.work/rgpd (décision du 24/12/2026). Il tourne sur un serveur Contabo, dans l'Union européenne. LiteLLM y répartit les demandes entre des IA gratuites : Groq pour le texte et la transcription, puis Cloudflare Workers AI et OpenRouter en secours pour le texte. Les voix sont générées sur le serveur avec Pocket TTS. Gemini ne sert qu'avec la clé personnelle d'un élève. **Avant le 24/12/2026** : Vercel et Microsoft Azure, d'après le README du projet. Le lien ouvre `studoo.bastos.work` depuis le 24/12/2026 ; avant, `studoo-app.vercel.app`, qui répond encore. `studoo.vercel.app`, affiché sur GitHub, renvoie une erreur 404.
 - **Neuf chaînes.** « Ce site », « Compétences » et « À propos » sont à part dans `src/data/channels.ts` (`pinned`) : elles restent en dernier, dans cet ordre, quel que soit le nombre de projets. « Code ouvert » est retirée ; les liens GitHub restent sur chaque page détaillée et dans « Contact ».
 - **IA Agent et Gunbam Evolution : « Bientôt ».** Le bouton est éteint et ne mène nulle part. Leurs pages détaillées et les images tirées des films ont été retirées ; les anciennes adresses renvoient à la chaîne.
 - **Installer sans passer par GitHub.** Les boutons de la page pointent vers `/installer/…`, sur ce site, qui renvoie vers le fichier de la dernière version publiée. Une nouvelle version est donc servie sans rien changer ici. `bastos.work/tv` est l'adresse courte à taper sur une télé.
@@ -79,7 +79,7 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 
 - **Un seul port d'entrée** : Caddy. Base de données et Ollama ne publient aucun port.
 - **Ollama désactivé par défaut.** Modèle conseillé : `llama3.2:3b`. Qwen 2.5 3B est écarté, sa licence interdisant l'usage commercial.
-- **Le serveur de tâches de Studoo** (podcasts, vidéos) reste sur Azure : il télécharge 3 à 7 Go de modèles et pèserait trop lourd ici.
+- **Le serveur de tâches de Studoo** (podcasts, vidéos) est sur le serveur Contabo depuis le 24/12/2026. Avant, il restait sur Azure : il télécharge 3 à 7 Go de modèles et semblait trop lourd pour ce serveur.
 - **Sauvegardes** : restic, chiffrées, vers un stockage S3 extérieur à Contabo.
 
 ## Limites connues

@@ -11,7 +11,7 @@ export const site = {
   github: 'https://github.com/b2tn',
   repository: 'https://github.com/b2tn/bastos-work',
   /** Date de dernière révision des textes légaux (AAAA-MM-JJ). */
-  legalUpdated: '2026-12-22',
+  legalUpdated: '2026-12-24',
 } as const;
 
 interface Identity {

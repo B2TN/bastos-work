@@ -126,7 +126,7 @@ La dernière commande doit répondre `ok`.
 
 ### 5. Studoo, si tu veux le déplacer
 
-Aujourd'hui, Studoo tourne sur Vercel et ce lien fonctionne. Pour l'héberger ici :
+Depuis le 24/12/2026, Studoo tourne sur Contabo, à l'adresse `studoo.bastos.work`. Les étapes ci-dessous ont été écrites avant ce déménagement, quand il était sur Vercel et Azure ; elles n'ont pas été mises à jour :
 
 ```bash
 git clone https://github.com/b2tn/studoo projets/studoo

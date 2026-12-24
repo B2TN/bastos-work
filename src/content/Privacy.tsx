@@ -125,8 +125,10 @@ export function Privacy({ lang }: { lang: Lang }) {
         <h2>Les projets et l’intelligence artificielle</h2>
         <p>
           Ce portfolio n’utilise aucune IA. Certains projets présentés en utilisent une et ont leurs propres
-          règles. Studoo, par exemple, s’appuie sur des services de Microsoft Azure, et sur Google Gemini
-          seulement si l’élève ajoute sa propre clé : voir <StudooPolicy />.
+          règles. Studoo, par exemple, tourne sur un serveur loué chez Contabo, dans l’Union européenne. Son
+          IA passe par les services gratuits de sociétés américaines : Groq d’abord, puis Cloudflare et
+          OpenRouter en secours. Les voix de synthèse de ses podcasts et vidéos sont générées sur ce serveur.
+          Google Gemini ne sert que si l’élève ajoute sa propre clé : voir <StudooPolicy />.
         </p>
         <h2>Vos droits</h2>
         <p>Vous pouvez à tout moment, gratuitement :</p>
@@ -256,8 +258,10 @@ export function Privacy({ lang }: { lang: Lang }) {
       <h2>Projects and artificial intelligence</h2>
       <p>
         This portfolio uses no AI. Some of the projects shown do, and have their own rules. Studoo, for
-        example, relies on Microsoft Azure services, and on Google Gemini only if the student adds their own
-        key: see <StudooPolicy />.
+        example, runs on a server rented from Contabo, in the European Union. Its AI goes through free
+        services from US companies: Groq first, then Cloudflare and OpenRouter as backups. The synthetic
+        voices in its podcasts and videos are generated on that server. Google Gemini is only used if the
+        student adds their own key: see <StudooPolicy />.
       </p>
       <h2>Your rights</h2>
       <p>At any time and free of charge, you can:</p>

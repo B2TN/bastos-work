@@ -115,7 +115,7 @@ for (const channel of channels) {
       const button = page.getByRole('link', { name: 'Démarrer' });
       await expect(button).toHaveAttribute('href', start.href);
       await expect(button).toHaveAttribute('rel', /noopener/);
-      await context.route(/vercel\.app/, (route) => route.fulfill({ body: 'ok' }));
+      await context.route(`${start.href}/**`, (route) => route.fulfill({ body: 'ok' }));
       const popup = page.waitForEvent('popup');
       await button.click();
       expect((await popup).url()).toContain(new URL(start.href).host);
