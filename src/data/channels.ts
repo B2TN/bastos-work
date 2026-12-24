@@ -448,8 +448,8 @@ const projects: Channel[] = [
       {
         title: { fr: 'Transcrire un cours', en: 'Transcribe a lesson' },
         text: {
-          fr: 'La transcription indique qui parle, puis l’audio est effacé.',
-          en: 'The transcript shows who is speaking, then the audio is deleted.',
+          fr: 'La transcription écrit le cours, sans identifier qui parle, puis l’audio est effacé.',
+          en: 'The transcript writes the lesson down, without identifying who is speaking, then the audio is deleted.',
         },
       },
       {
