@@ -8,8 +8,8 @@ const Cnil = () => (
   </a>
 );
 const StudooPolicy = () => (
-  <a href="https://studoo-app.vercel.app/rgpd" target="_blank" rel="noopener">
-    studoo-app.vercel.app/rgpd
+  <a href="https://studoo.bastos.work/rgpd" target="_blank" rel="noopener">
+    studoo.bastos.work/rgpd
   </a>
 );
 

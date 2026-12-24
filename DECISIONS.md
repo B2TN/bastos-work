@@ -10,7 +10,7 @@ Choix faits sans attendre de validation. Chacun peut être changé.
 
 ## Contenus
 
-- **Studoo** suit le README du projet : Microsoft Azure, et Gemini seulement avec la clé personnelle d'un élève. Le lien ouvre `studoo-app.vercel.app` ; `studoo.vercel.app`, affiché sur GitHub, renvoie une erreur 404.
+- **Studoo** suit le README du projet : Microsoft Azure, et Gemini seulement avec la clé personnelle d'un élève. Le lien ouvre `studoo.bastos.work` depuis le 24/12/2026 ; avant, `studoo-app.vercel.app`, qui répond encore. `studoo.vercel.app`, affiché sur GitHub, renvoie une erreur 404.
 - **Neuf chaînes.** « Ce site », « Compétences » et « À propos » sont à part dans `src/data/channels.ts` (`pinned`) : elles restent en dernier, dans cet ordre, quel que soit le nombre de projets. « Code ouvert » est retirée ; les liens GitHub restent sur chaque page détaillée et dans « Contact ».
 - **IA Agent et Gunbam Evolution : « Bientôt ».** Le bouton est éteint et ne mène nulle part. Leurs pages détaillées et les images tirées des films ont été retirées ; les anciennes adresses renvoient à la chaîne.
 - **Installer sans passer par GitHub.** Les boutons de la page pointent vers `/installer/…`, sur ce site, qui renvoie vers le fichier de la dernière version publiée. Une nouvelle version est donc servie sans rien changer ici. `bastos.work/tv` est l'adresse courte à taper sur une télé.

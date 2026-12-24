@@ -403,7 +403,7 @@ const projects: Channel[] = [
   },
   {
     slug: 'studoo',
-    start: { href: 'https://studoo-app.vercel.app' },
+    start: { href: 'https://studoo.bastos.work' },
     title: 'Studoo',
     subtitle: { fr: 'Tes cours, au propre', en: 'Your lessons, neatly done' },
     description: {
@@ -425,7 +425,7 @@ const projects: Channel[] = [
     ],
     action: {
       kind: 'external',
-      href: 'https://studoo-app.vercel.app',
+      href: 'https://studoo.bastos.work',
       label: { fr: 'Ouvrir Studoo', en: 'Open Studoo' },
     },
     links: [
